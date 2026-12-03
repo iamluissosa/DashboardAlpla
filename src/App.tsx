@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Database, Factory, LogOut, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Database, Factory, LogOut, Plus, RotateCcw, ShieldAlert, Trash2, Users } from 'lucide-react';
 import { ConfirmClearReportsModal, type DeleteScope } from './components/ConfirmClearReportsModal';
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
@@ -10,6 +10,7 @@ import { MaintenanceLog } from './components/MaintenanceLog';
 import { OperatorsTable } from './components/OperatorsTable';
 import { ProductionStopsTable } from './components/ProductionStopsTable';
 import { ReportImporterModal } from './components/ReportImporterModal';
+import { UserManagementModal } from './components/UserManagementModal';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import {
   deleteReportsByIds,
@@ -19,12 +20,15 @@ import {
   saveParsedDrafts,
   updateDailyReport,
 } from './services/reportsService';
+import { fetchCurrentUserProfile, setActiveDemoUserId } from './services/usersService';
 import type { DailyReport, MotorMetric, OperatorProfile, ParsedReportDraft } from './types/alpla';
+import type { AppUser } from './types/users';
 import {
   buildDateFilterOptions,
   matchesDateFilter,
   type DateFilterMode,
 } from './utils/dateFilters';
+import { getAccessSummaryLabel, hasUserPermission } from './utils/userPermissions';
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -38,6 +42,9 @@ export function App() {
   const [selectedPeriod, setSelectedPeriod] = useState<string>('all');
   const [importerOpen, setImporterOpen] = useState(false);
   const [clearModalOpen, setClearModalOpen] = useState(false);
+  const [usersModalOpen, setUsersModalOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const [needsSqlSetup, setNeedsSqlSetup] = useState(false);
   const [editingTarget, setEditingTarget] = useState<{
     reportId: string;
     itemId?: string;
@@ -65,6 +72,7 @@ export function App() {
       if (!nextSession) {
         setReports([]);
         setOperators([]);
+        setCurrentUser(null);
       }
     });
 
@@ -81,21 +89,30 @@ export function App() {
     let cancelled = false;
     void (async () => {
       setLoading(true);
-      const [reportsRes, operatorsRes] = await Promise.all([
+      const [reportsRes, operatorsRes, userRes] = await Promise.all([
         fetchReports(),
         fetchOperators(),
+        fetchCurrentUserProfile(session?.user ?? null),
       ]);
       if (cancelled) return;
       setReports(reportsRes.reports);
       setOperators(operatorsRes.operators);
       setSource(reportsRes.source);
+      setCurrentUser(userRes.profile);
+      setNeedsSqlSetup(userRes.needsSqlSetup);
       if (reportsRes.error) setBannerError(reportsRes.error);
       setLoading(false);
     })();
     return () => {
       cancelled = true;
     };
-  }, [isAuthorized]);
+  }, [isAuthorized, session?.user?.id]);
+
+  const canView = hasUserPermission(currentUser, 'canView');
+  const canUpload = hasUserPermission(currentUser, 'canUpload');
+  const canEdit = hasUserPermission(currentUser, 'canEdit');
+  const canDelete = hasUserPermission(currentUser, 'canDelete');
+  const isAdmin = hasUserPermission(currentUser, 'isAdmin');
 
   const rawDates = useMemo(
     () => Array.from(new Set(reports.map((r) => r.reportDate))),
@@ -207,7 +224,14 @@ export function App() {
       await supabase.auth.signOut();
     } else {
       setDemoAuthorized(false);
+      setCurrentUser(null);
     }
+  };
+
+  const handleSwitchDemoUser = (userId: string) => {
+    const nextUser = setActiveDemoUserId(userId);
+    setCurrentUser(nextUser);
+    setUsersModalOpen(false);
   };
 
   if (authChecking) {
@@ -223,6 +247,42 @@ export function App() {
       <LoginScreen
         onDemoAccess={!isSupabaseConfigured ? () => setDemoAuthorized(true) : undefined}
       />
+    );
+  }
+
+  if (!loading && currentUser && (!currentUser.isActive || !canView)) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 text-center text-slate-100">
+        <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-slate-900/90 p-8 shadow-2xl">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <h1 className="text-lg font-bold text-white">Acceso restringido</h1>
+          <p className="mt-2 text-xs text-slate-400">
+            {!currentUser.isActive
+              ? 'Tu cuenta ha sido suspendida por un administrador.'
+              : 'Tu usuario no tiene permisos de visualización asignados.'}
+          </p>
+          <div className="mt-6 flex flex-col gap-2">
+            {source === 'local' && (
+              <button
+                type="button"
+                onClick={() => handleSwitchDemoUser('demo-admin-1')}
+                className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+              >
+                Volver a Administrador Demo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -303,7 +363,7 @@ export function App() {
               <option value="fresh">Línea Fresh · 500 ML</option>
             </select>
 
-            {source === 'local' && (
+            {source === 'local' && canUpload && (
               <button
                 type="button"
                 onClick={handleResetDemo}
@@ -315,25 +375,63 @@ export function App() {
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setClearModalOpen(true)}
-              disabled={loading || reports.length === 0}
-              title="Eliminar reportes por día, mes, año o todos"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Eliminar Data
-            </button>
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => setClearModalOpen(true)}
+                disabled={loading || reports.length === 0}
+                title="Eliminar reportes por día, mes, año o todos"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Eliminar Data
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => setImporterOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-sky-400"
-            >
-              <Plus className="h-4 w-4" />
-              Importar Reporte
-            </button>
+            {canUpload && (
+              <button
+                type="button"
+                onClick={() => setImporterOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-sky-400"
+              >
+                <Plus className="h-4 w-4" />
+                Importar Reporte
+              </button>
+            )}
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setUsersModalOpen(true)}
+                title="Administrar usuarios y permisos del dashboard"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/30 bg-violet-500/15 px-3 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/25"
+              >
+                <Users className="h-3.5 w-3.5" />
+                Usuarios
+              </button>
+            )}
+
+            {source === 'local' && !isAdmin && (
+              <button
+                type="button"
+                onClick={() => handleSwitchDemoUser('demo-admin-1')}
+                title="Volver al perfil Administrador Demo"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-500/20"
+              >
+                Modo Admin Demo
+              </button>
+            )}
+
+            {currentUser && (
+              <span
+                title={`${currentUser.fullName} (${currentUser.email})`}
+                className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-[11px] text-slate-300 sm:inline-flex"
+              >
+                <span className="font-medium text-white">{currentUser.fullName}</span>
+                <span className="text-slate-500">·</span>
+                <span className="text-sky-300">{getAccessSummaryLabel(currentUser)}</span>
+              </span>
+            )}
 
             <button
               type="button"
@@ -369,39 +467,61 @@ export function App() {
             />
             <ProductionStopsTable
               reports={filteredReports}
-              onEditReport={(reportId, itemId) => setEditingTarget({ reportId, itemId })}
+              onEditReport={
+                canEdit ? (reportId, itemId) => setEditingTarget({ reportId, itemId }) : undefined
+              }
             />
             <MaintenanceLog
               reports={filteredReports}
-              onEditReport={(reportId, itemId) => setEditingTarget({ reportId, itemId })}
+              onEditReport={
+                canEdit ? (reportId, itemId) => setEditingTarget({ reportId, itemId }) : undefined
+              }
             />
             <OperatorsTable operators={operators} />
           </>
         )}
       </main>
 
-      <ReportImporterModal
-        open={importerOpen}
-        onClose={() => setImporterOpen(false)}
-        onSave={handleSaveDrafts}
-      />
+      {canUpload && (
+        <ReportImporterModal
+          open={importerOpen}
+          onClose={() => setImporterOpen(false)}
+          onSave={handleSaveDrafts}
+        />
+      )}
 
-      <ConfirmClearReportsModal
-        open={clearModalOpen}
-        reports={reports}
-        source={source}
-        initialScope={initialDeleteScope}
-        initialPeriod={effectivePeriod !== 'all' ? effectivePeriod : undefined}
-        onClose={() => setClearModalOpen(false)}
-        onConfirmDelete={handleDeleteReports}
-      />
+      {canDelete && (
+        <ConfirmClearReportsModal
+          open={clearModalOpen}
+          reports={reports}
+          source={source}
+          initialScope={initialDeleteScope}
+          initialPeriod={effectivePeriod !== 'all' ? effectivePeriod : undefined}
+          onClose={() => setClearModalOpen(false)}
+          onConfirmDelete={handleDeleteReports}
+        />
+      )}
 
-      <EditReportModal
-        report={editingReport}
-        focusItemId={editingTarget?.itemId}
-        onClose={() => setEditingTarget(null)}
-        onSave={handleUpdateReport}
-      />
+      {canEdit && (
+        <EditReportModal
+          report={editingReport}
+          focusItemId={editingTarget?.itemId}
+          onClose={() => setEditingTarget(null)}
+          onSave={handleUpdateReport}
+        />
+      )}
+
+      {isAdmin && currentUser && (
+        <UserManagementModal
+          open={usersModalOpen}
+          source={source}
+          currentUser={currentUser}
+          needsSqlSetup={needsSqlSetup}
+          onClose={() => setUsersModalOpen(false)}
+          onCurrentUserUpdated={(updated) => setCurrentUser(updated)}
+          onSwitchDemoUser={source === 'local' ? handleSwitchDemoUser : undefined}
+        />
+      )}
     </div>
   );
 }
