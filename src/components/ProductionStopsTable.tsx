@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, AlertOctagon, Pencil } from 'lucide-react';
+import { CheckCircle2, AlertOctagon, Pencil, ChevronDown } from 'lucide-react';
 import type { DailyReport } from '../types/alpla';
 
 interface ProductionStopsTableProps {
@@ -15,6 +15,7 @@ const SHIFT_LABELS: Record<DailyReport['shift'], string> = {
 
 export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsTableProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'stops' | 'clean'>('all');
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const rows = reports
     .filter((r) => r.reportType === 'produccion')
@@ -35,12 +36,34 @@ export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsT
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-white">Bitácora de Paradas de Producción</h2>
-          <p className="text-xs text-slate-400">
-            Detalle por turno, operador, línea de envasado y motores afectados
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsCollapsed((prev) => !prev)}
+          aria-expanded={!isCollapsed}
+          aria-controls="production-stops-content"
+          className="group flex flex-1 min-w-0 items-center gap-3 rounded-lg text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 cursor-pointer"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-slate-400 transition-colors group-hover:border-slate-700 group-hover:text-slate-200">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                isCollapsed ? '-rotate-90' : 'rotate-0'
+              }`}
+            />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-semibold text-white group-hover:text-sky-200 transition-colors">
+                Bitácora de Paradas de Producción
+              </h2>
+              <span className="rounded-full border border-slate-800 bg-slate-950 px-2 py-0.5 text-[11px] font-medium text-slate-400">
+                {rows.length} {rows.length === 1 ? 'registro' : 'registros'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-400">
+              Detalle por turno, operador, línea de envasado y motores afectados
+            </p>
+          </div>
+        </button>
 
         <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs">
           {(
@@ -53,7 +76,10 @@ export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsT
             <button
               key={tab.id}
               type="button"
-              onClick={() => setStatusFilter(tab.id)}
+              onClick={() => {
+                setStatusFilter(tab.id);
+                if (isCollapsed) setIsCollapsed(false);
+              }}
               className={`rounded-md px-2.5 py-1 font-medium transition ${
                 statusFilter === tab.id
                   ? 'bg-sky-500/20 text-sky-300'
@@ -66,7 +92,8 @@ export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsT
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      {!isCollapsed && (
+        <div id="production-stops-content" className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
@@ -157,6 +184,7 @@ export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsT
           </tbody>
         </table>
       </div>
+      )}
     </section>
   );
 }
