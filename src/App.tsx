@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Database, Factory, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import type { Session } from '@supabase/supabase-js';
+import { Database, Factory, LogOut, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { ConfirmClearReportsModal, type DeleteScope } from './components/ConfirmClearReportsModal';
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
 import { KpiCards } from './components/KpiCards';
+import { LoginScreen } from './components/LoginScreen';
 import { MaintenanceLog } from './components/MaintenanceLog';
 import { OperatorsTable } from './components/OperatorsTable';
 import { ProductionStopsTable } from './components/ProductionStopsTable';
 import { ReportImporterModal } from './components/ReportImporterModal';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 import {
   deleteReportsByIds,
   fetchOperators,
@@ -24,6 +27,9 @@ import {
 } from './utils/dateFilters';
 
 export function App() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authChecking, setAuthChecking] = useState<boolean>(isSupabaseConfigured);
+  const [demoAuthorized, setDemoAuthorized] = useState<boolean>(false);
   const [reports, setReports] = useState<DailyReport[]>([]);
   const [operators, setOperators] = useState<OperatorProfile[]>([]);
   const [source, setSource] = useState<'supabase' | 'local'>('local');
@@ -40,19 +46,56 @@ export function App() {
   const [bannerError, setBannerError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthChecking(false);
+      return;
+    }
+
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setSession(data.session ?? null);
+      setAuthChecking(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      if (!nextSession) {
+        setReports([]);
+        setOperators([]);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const isAuthorized = isSupabaseConfigured ? Boolean(session) : demoAuthorized;
+
+  useEffect(() => {
+    if (!isAuthorized) return;
+    let cancelled = false;
     void (async () => {
       setLoading(true);
       const [reportsRes, operatorsRes] = await Promise.all([
         fetchReports(),
         fetchOperators(),
       ]);
+      if (cancelled) return;
       setReports(reportsRes.reports);
       setOperators(operatorsRes.operators);
       setSource(reportsRes.source);
       if (reportsRes.error) setBannerError(reportsRes.error);
       setLoading(false);
     })();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthorized]);
 
   const rawDates = useMemo(
     () => Array.from(new Set(reports.map((r) => r.reportDate))),
@@ -158,6 +201,30 @@ export function App() {
     const nextOptions = buildDateFilterOptions(rawDates, nextMode);
     setSelectedPeriod(nextOptions[0]?.value ?? 'all');
   };
+
+  const handleSignOut = async () => {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    } else {
+      setDemoAuthorized(false);
+    }
+  };
+
+  if (authChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">
+        Verificando sesión...
+      </div>
+    );
+  }
+
+  if (!isAuthorized) {
+    return (
+      <LoginScreen
+        onDemoAccess={!isSupabaseConfigured ? () => setDemoAuthorized(true) : undefined}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -266,6 +333,16 @@ export function App() {
             >
               <Plus className="h-4 w-4" />
               Importar Reporte
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title={session?.user?.email ? `Cerrar sesión (${session.user.email})` : 'Cerrar sesión'}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Salir
             </button>
           </div>
         </div>
