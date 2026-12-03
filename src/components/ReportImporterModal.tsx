@@ -1,0 +1,195 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FileText, Sparkles, X } from 'lucide-react';
+import type { ParsedReportDraft } from '../types/alpla';
+import { parseDailyReportsText } from '../utils/reportParser';
+
+interface ReportImporterModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSave: (drafts: ParsedReportDraft[]) => Promise<void>;
+}
+
+const EXAMPLE_TEXT = `Buenos días producción 25/11/26
+
+línea 08 Coca-Cola 2 lts
+parada motores 4,10
+tiempo 08 minutos
+
+línea 07 agua nevada 355 ML
+sin reporte
+
+operador César Linares`;
+
+export function ReportImporterModal({ open, onClose, onSave }: ReportImporterModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [rawText, setRawText] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  const drafts = useMemo(() => parseDailyReportsText(rawText), [rawText]);
+
+  const handleConfirmSave = async () => {
+    if (drafts.length === 0) return;
+    setSaving(true);
+    setErrorMsg(null);
+    try {
+      await onSave(drafts);
+      setRawText('');
+      onClose();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Error al guardar el reporte');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      className="m-auto w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+    >
+      <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+        <div className="flex items-center gap-2.5">
+          <span className="rounded-lg bg-sky-500/15 p-2 text-sky-400">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <div>
+            <h3 className="text-base font-semibold text-white">
+              Importar Reporte Diario (Texto Libre)
+            </h3>
+            <p className="text-xs text-slate-400">
+              Pega el mensaje de WhatsApp o correo de producción / mantenimiento
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar modal"
+          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="space-y-4 p-6">
+        <div className="flex items-center justify-between">
+          <label htmlFor="raw-report-input" className="text-xs font-medium text-slate-300">
+            Contenido del reporte
+          </label>
+          <button
+            type="button"
+            onClick={() => setRawText(EXAMPLE_TEXT)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400 hover:text-sky-300"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Cargar plantilla de ejemplo
+          </button>
+        </div>
+
+        <textarea
+          id="raw-report-input"
+          rows={7}
+          value={rawText}
+          onChange={(e) => setRawText(e.target.value)}
+          placeholder="Pega aquí tu reporte diario (ej: Buenos días producción 24/11/26...)"
+          className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+        />
+
+        {/* Vista previa en vivo del parser */}
+        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Vista Previa Estructurada ({drafts.length}{' '}
+            {drafts.length === 1 ? 'bloque detectado' : 'bloques detectados'})
+          </div>
+
+          {drafts.length === 0 ? (
+            <p className="mt-2 text-xs text-slate-500">
+              Escribe o pega un reporte arriba para detectar automáticamente fechas, turnos,
+              líneas, motores y tiempos de parada.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2.5 max-h-52 overflow-y-auto">
+              {drafts.map((d, i) => (
+                <div
+                  key={i}
+                  className="rounded-lg border border-slate-800 bg-slate-900/90 p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-white">
+                      {d.reportType === 'produccion' ? 'Producción' : 'Mantenimiento'} · Turno{' '}
+                      {d.shift}
+                    </span>
+                    <span className="font-mono text-slate-400">
+                      {d.reportDate} · {d.operatorName}
+                    </span>
+                  </div>
+
+                  {d.stops.length > 0 && (
+                    <ul className="mt-2 space-y-1 text-slate-300">
+                      {d.stops.map((s, j) => (
+                        <li key={j}>
+                          • <strong>{s.lineName}</strong> ({s.productName}):{' '}
+                          {s.hasStop
+                            ? s.motors.length > 0
+                              ? `Parada motores [${s.motors.join(', ')}] — ${s.downtimeMinutes} min`
+                              : `Parada reportada — ${s.downtimeMinutes} min`
+                            : 'Sin reporte'}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {d.activities.length > 0 && (
+                    <ul className="mt-2 space-y-1 text-slate-300">
+                      {d.activities.map((a, j) => (
+                        <li key={j}>
+                          • [{a.category}] {a.description}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {errorMsg && (
+          <p className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-300">
+            {errorMsg}
+          </p>
+        )}
+      </div>
+
+      <div className="flex items-center justify-end gap-3 border-t border-slate-800 px-6 py-4">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          disabled={drafts.length === 0 || saving}
+          onClick={handleConfirmSave}
+          className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {saving ? 'Guardando...' : `Guardar ${drafts.length || ''} reporte(s)`}
+        </button>
+      </div>
+    </dialog>
+  );
+}

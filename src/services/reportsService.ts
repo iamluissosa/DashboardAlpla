@@ -1,0 +1,474 @@
+import { SEED_OPERATORS, SEED_REPORTS } from '../data/seedData';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import type { DailyReport, OperatorProfile, OperatorRole, ParsedReportDraft } from '../types/alpla';
+
+const STORAGE_KEY = 'alpla_dashboard_reports_v1';
+
+interface SupabaseReportRow {
+  id: string;
+  report_date: string;
+  shift: DailyReport['shift'];
+  report_type: DailyReport['reportType'];
+  operator_name: string;
+  raw_text: string | null;
+  created_at: string;
+  production_stops?: Array<{
+    id: string;
+    report_id: string;
+    line_code: string;
+    product_name: string;
+    has_stop: boolean;
+    motors: number[];
+    downtime_minutes: number;
+    notes: string | null;
+  }>;
+  maintenance_activities?: Array<{
+    id: string;
+    report_id: string;
+    line_code: string;
+    category: DailyReport['activities'][number]['category'];
+    description: string;
+    motors_affected: number[];
+    all_motors: boolean;
+    is_external_damage: boolean;
+    responsible_party: string | null;
+  }>;
+}
+
+function formatLineName(code: string): string {
+  return code === 'fresh' ? 'Línea Fresh' : `Línea ${code}`;
+}
+
+function mapSupabaseRow(row: SupabaseReportRow): DailyReport {
+  return {
+    id: row.id,
+    reportDate: row.report_date,
+    shift: row.shift,
+    reportType: row.report_type,
+    operatorName: row.operator_name,
+    rawText: row.raw_text ?? undefined,
+    createdAt: row.created_at,
+    stops: (row.production_stops ?? []).map((s) => ({
+      id: s.id,
+      reportId: s.report_id,
+      lineCode: s.line_code,
+      lineName: formatLineName(s.line_code),
+      productName: s.product_name,
+      hasStop: s.has_stop,
+      motors: s.motors ?? [],
+      downtimeMinutes: s.downtime_minutes,
+      notes: s.notes ?? undefined,
+    })),
+    activities: (row.maintenance_activities ?? []).map((a) => ({
+      id: a.id,
+      reportId: a.report_id,
+      lineCode: a.line_code,
+      lineName: formatLineName(a.line_code),
+      category: a.category,
+      description: a.description,
+      motorsAffected: a.motors_affected ?? [],
+      allMotors: a.all_motors,
+      isExternalDamage: a.is_external_damage,
+      responsibleParty: a.responsible_party ?? undefined,
+    })),
+  };
+}
+
+function readLocalReports(): DailyReport[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_REPORTS));
+      return SEED_REPORTS;
+    }
+    return JSON.parse(raw) as DailyReport[];
+  } catch {
+    return SEED_REPORTS;
+  }
+}
+
+function writeLocalReports(reports: DailyReport[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+  } catch {
+    // Ignorar errores de cuota en modo privado
+  }
+}
+
+export async function fetchReports(): Promise<{
+  reports: DailyReport[];
+  source: 'supabase' | 'local';
+  error?: string;
+}> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('daily_reports')
+      .select('*, production_stops(*), maintenance_activities(*)')
+      .order('report_date', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      return {
+        reports: (data as SupabaseReportRow[]).map(mapSupabaseRow),
+        source: 'supabase',
+      };
+    }
+
+    return {
+      reports: readLocalReports(),
+      source: 'local',
+      error: error?.message ?? 'No se pudo consultar Supabase; usando respaldo local.',
+    };
+  }
+
+  return {
+    reports: readLocalReports(),
+    source: 'local',
+  };
+}
+
+export async function saveParsedDrafts(drafts: ParsedReportDraft[]): Promise<DailyReport[]> {
+  const created: DailyReport[] = [];
+
+  if (isSupabaseConfigured && supabase) {
+    // Inserción en lote (batch) para soportar cientos de reportes en pocos requests
+    const { data: insertedReports, error: repError } = await supabase
+      .from('daily_reports')
+      .insert(
+        drafts.map((draft) => ({
+          report_date: draft.reportDate,
+          shift: draft.shift,
+          report_type: draft.reportType,
+          operator_name: draft.operatorName,
+          raw_text: draft.rawText,
+        })),
+      )
+      .select('id');
+
+    if (repError || !insertedReports) {
+      throw new Error(repError?.message ?? 'Error al guardar cabeceras en Supabase');
+    }
+
+    const stopsPayload: Array<{
+      report_id: string;
+      line_code: string;
+      product_name: string;
+      has_stop: boolean;
+      motors: number[];
+      downtime_minutes: number;
+      notes: string | null;
+    }> = [];
+
+    const activitiesPayload: Array<{
+      report_id: string;
+      line_code: string;
+      category: string;
+      description: string;
+      motors_affected: number[];
+      all_motors: boolean;
+      is_external_damage: boolean;
+      responsible_party: string | null;
+    }> = [];
+
+    drafts.forEach((draft, idx) => {
+      const reportId = insertedReports[idx]?.id as string | undefined;
+      if (!reportId) return;
+
+      for (const s of draft.stops) {
+        stopsPayload.push({
+          report_id: reportId,
+          line_code: s.lineCode,
+          product_name: s.productName,
+          has_stop: s.hasStop,
+          motors: s.motors,
+          downtime_minutes: s.downtimeMinutes,
+          notes: s.notes ?? null,
+        });
+      }
+
+      for (const a of draft.activities) {
+        activitiesPayload.push({
+          report_id: reportId,
+          line_code: a.lineCode,
+          category: a.category,
+          description: a.description,
+          motors_affected: a.motorsAffected,
+          all_motors: a.allMotors,
+          is_external_damage: a.isExternalDamage,
+          responsible_party: a.responsibleParty ?? null,
+        });
+      }
+    });
+
+    if (stopsPayload.length > 0) {
+      const { error: stopErr } = await supabase.from('production_stops').insert(stopsPayload);
+      if (stopErr) throw new Error(stopErr.message);
+    }
+
+    if (activitiesPayload.length > 0) {
+      const { error: actErr } = await supabase
+        .from('maintenance_activities')
+        .insert(activitiesPayload);
+      if (actErr) throw new Error(actErr.message);
+    }
+
+    const refreshed = await fetchReports();
+    return refreshed.reports;
+  }
+
+  // Modo Local
+  const existing = readLocalReports();
+  for (const draft of drafts) {
+    const id = `rep-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const newReport: DailyReport = {
+      id,
+      reportDate: draft.reportDate,
+      shift: draft.shift,
+      reportType: draft.reportType,
+      operatorName: draft.operatorName,
+      rawText: draft.rawText,
+      createdAt: new Date().toISOString(),
+      stops: draft.stops.map((s, idx) => ({ ...s, id: `${id}-s-${idx}`, reportId: id })),
+      activities: draft.activities.map((a, idx) => ({ ...a, id: `${id}-a-${idx}`, reportId: id })),
+    };
+    created.push(newReport);
+  }
+
+  const next = [...created, ...existing];
+  writeLocalReports(next);
+  return next;
+}
+
+export function resetLocalDemoData(): DailyReport[] {
+  writeLocalReports(SEED_REPORTS);
+  return SEED_REPORTS;
+}
+
+export async function clearAllReports(): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase
+      .from('daily_reports')
+      .delete()
+      .not('id', 'is', null);
+
+    if (error) {
+      throw new Error(error.message ?? 'No se pudieron eliminar los reportes en Supabase.');
+    }
+    return;
+  }
+
+  writeLocalReports([]);
+}
+
+export async function deleteReportsByIds(reportIds: string[]): Promise<DailyReport[]> {
+  if (reportIds.length === 0) {
+    const current = await fetchReports();
+    return current.reports;
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase
+      .from('daily_reports')
+      .delete()
+      .in('id', reportIds);
+
+    if (error) {
+      throw new Error(error.message ?? 'No se pudieron eliminar los reportes seleccionados en Supabase.');
+    }
+
+    const refreshed = await fetchReports();
+    return refreshed.reports;
+  }
+
+  const idSet = new Set(reportIds);
+  const next = readLocalReports().filter((r) => !idSet.has(r.id));
+  writeLocalReports(next);
+  return next;
+}
+
+export async function updateDailyReport(updated: DailyReport): Promise<DailyReport[]> {
+  const operatorName = updated.operatorName.trim();
+  if (!operatorName) {
+    throw new Error('El nombre del operador o responsable es obligatorio.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(updated.reportDate)) {
+    throw new Error('La fecha del reporte debe tener formato YYYY-MM-DD.');
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { error: repError } = await supabase
+      .from('daily_reports')
+      .update({
+        report_date: updated.reportDate,
+        shift: updated.shift,
+        operator_name: operatorName,
+      })
+      .eq('id', updated.id);
+
+    if (repError) {
+      throw new Error(repError.message ?? 'No se pudo actualizar la cabecera del reporte.');
+    }
+
+    const { error: delStopsErr } = await supabase
+      .from('production_stops')
+      .delete()
+      .eq('report_id', updated.id);
+
+    if (delStopsErr) {
+      throw new Error(delStopsErr.message ?? 'No se pudieron actualizar las paradas de producción.');
+    }
+
+    if (updated.stops.length > 0) {
+      const stopsPayload = updated.stops.map((s) => ({
+        report_id: updated.id,
+        line_code: s.lineCode,
+        product_name: s.productName.trim() || formatLineName(s.lineCode),
+        has_stop: s.hasStop,
+        motors: s.hasStop ? s.motors : [],
+        downtime_minutes: s.hasStop ? Math.max(0, Math.round(s.downtimeMinutes)) : 0,
+        notes: s.notes?.trim() ? s.notes.trim() : null,
+      }));
+
+      const { error: insStopsErr } = await supabase
+        .from('production_stops')
+        .insert(stopsPayload);
+
+      if (insStopsErr) {
+        throw new Error(insStopsErr.message ?? 'Error al guardar las paradas corregidas.');
+      }
+    }
+
+    const { error: delActErr } = await supabase
+      .from('maintenance_activities')
+      .delete()
+      .eq('report_id', updated.id);
+
+    if (delActErr) {
+      throw new Error(delActErr.message ?? 'No se pudieron actualizar las actividades de mantenimiento.');
+    }
+
+    if (updated.activities.length > 0) {
+      const activitiesPayload = updated.activities.map((a) => ({
+        report_id: updated.id,
+        line_code: a.lineCode,
+        category: a.category,
+        description: a.description.trim(),
+        motors_affected: a.allMotors ? [] : a.motorsAffected,
+        all_motors: a.allMotors,
+        is_external_damage: a.isExternalDamage,
+        responsible_party: a.responsibleParty?.trim() ? a.responsibleParty.trim() : null,
+      }));
+
+      const { error: insActErr } = await supabase
+        .from('maintenance_activities')
+        .insert(activitiesPayload);
+
+      if (insActErr) {
+        throw new Error(insActErr.message ?? 'Error al guardar las actividades corregidas.');
+      }
+    }
+
+    const refreshed = await fetchReports();
+    return refreshed.reports;
+  }
+
+  const normalizedReport: DailyReport = {
+    ...updated,
+    operatorName,
+    stops: updated.stops.map((s, idx) => ({
+      ...s,
+      id: s.id || `${updated.id}-s-${Date.now()}-${idx}`,
+      reportId: updated.id,
+      lineName: formatLineName(s.lineCode),
+      productName: s.productName.trim() || formatLineName(s.lineCode),
+      motors: s.hasStop ? s.motors : [],
+      downtimeMinutes: s.hasStop ? Math.max(0, Math.round(s.downtimeMinutes)) : 0,
+      notes: s.notes?.trim() || undefined,
+    })),
+    activities: updated.activities.map((a, idx) => ({
+      ...a,
+      id: a.id || `${updated.id}-a-${Date.now()}-${idx}`,
+      reportId: updated.id,
+      lineName: formatLineName(a.lineCode),
+      description: a.description.trim(),
+      motorsAffected: a.allMotors ? [] : a.motorsAffected,
+      responsibleParty: a.responsibleParty?.trim() || undefined,
+    })),
+  };
+
+  const existing = readLocalReports();
+  const next = existing.map((r) => (r.id === updated.id ? normalizedReport : r));
+  writeLocalReports(next);
+  return next;
+}
+
+interface SupabaseOperatorRow {
+  id: string;
+  full_name: string;
+  role: OperatorRole;
+  role_label?: string | null;
+  work_group?: string | null;
+  shift_schedule?: string | null;
+  rotation_pattern?: string | null;
+  is_active: boolean;
+}
+
+const DEFAULT_ROLE_LABELS: Record<OperatorRole, string> = {
+  operador: 'Operador',
+  electronico: 'Electrónico',
+  electromecanico_supervisor: 'Electromecánico Supervisor',
+  tecnico: 'Técnico',
+  supervisor: 'Supervisor',
+};
+
+function mapSupabaseOperatorRow(row: SupabaseOperatorRow): OperatorProfile {
+  const isFixedWeek =
+    row.role === 'electronico' ||
+    row.role === 'electromecanico_supervisor' ||
+    row.role === 'supervisor';
+
+  return {
+    id: row.id,
+    fullName: row.full_name,
+    role: row.role,
+    roleLabel: row.role_label?.trim() || DEFAULT_ROLE_LABELS[row.role] || 'Operador',
+    workGroup: row.work_group?.trim() || undefined,
+    shiftSchedule:
+      row.shift_schedule?.trim() ||
+      (isFixedWeek
+        ? '7:00 am a 4:00 pm'
+        : 'Mañana: 6:00 am a 6:00 pm · Noche: 6:00 pm a 6:00 am'),
+    rotationPattern:
+      row.rotation_pattern?.trim() ||
+      (isFixedWeek
+        ? 'Lunes a viernes'
+        : '4to grupo (2 días de día, 2 días de noche, 4 días de descanso)'),
+    isActive: row.is_active,
+  };
+}
+
+export async function fetchOperators(): Promise<{
+  operators: OperatorProfile[];
+  source: 'supabase' | 'local';
+}> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('operators')
+      .select('*')
+      .eq('is_active', true)
+      .order('work_group', { ascending: true, nullsFirst: false })
+      .order('full_name', { ascending: true });
+
+    if (!error && data && data.length > 0) {
+      return {
+        operators: (data as SupabaseOperatorRow[]).map(mapSupabaseOperatorRow),
+        source: 'supabase',
+      };
+    }
+  }
+
+  return {
+    operators: SEED_OPERATORS,
+    source: 'local',
+  };
+}

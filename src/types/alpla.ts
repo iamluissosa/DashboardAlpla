@@ -1,0 +1,93 @@
+export type ShiftType = 'diurno' | 'vespertino' | 'nocturno';
+
+export type ReportType = 'produccion' | 'mantenimiento';
+
+export type MaintenanceCategory =
+  | 'preventivo'
+  | 'correctivo'
+  | 'limpieza'
+  | 'inspeccion'
+  | 'ajuste'
+  | 'dano_externo';
+
+export interface ProductionLine {
+  id: string;
+  code: string;
+  name: string;
+  defaultProduct: string;
+  isActive: boolean;
+}
+
+export interface ProductionStop {
+  id: string;
+  reportId: string;
+  lineCode: string;
+  lineName: string;
+  productName: string;
+  hasStop: boolean;
+  motors: number[];
+  downtimeMinutes: number;
+  notes?: string;
+}
+
+export interface MaintenanceActivity {
+  id: string;
+  reportId: string;
+  lineCode: string;
+  lineName: string;
+  category: MaintenanceCategory;
+  description: string;
+  motorsAffected: number[];
+  allMotors: boolean;
+  isExternalDamage: boolean;
+  responsibleParty?: string;
+}
+
+export interface DailyReport {
+  id: string;
+  reportDate: string; // YYYY-MM-DD
+  shift: ShiftType;
+  reportType: ReportType;
+  operatorName: string;
+  rawText?: string;
+  createdAt: string;
+  stops: ProductionStop[];
+  activities: MaintenanceActivity[];
+}
+
+export interface ParsedReportDraft {
+  reportDate: string;
+  shift: ShiftType;
+  reportType: ReportType;
+  operatorName: string;
+  rawText: string;
+  stops: Omit<ProductionStop, 'id' | 'reportId'>[];
+  activities: Omit<MaintenanceActivity, 'id' | 'reportId'>[];
+  warnings: string[];
+}
+
+export interface MotorMetric {
+  lineCode: string;
+  lineName: string;
+  motorNumber: number;
+  stopCount: number;
+  totalMinutes: number;
+}
+
+export type OperatorRole =
+  | 'operador'
+  | 'electronico'
+  | 'electromecanico_supervisor'
+  | 'tecnico'
+  | 'supervisor';
+
+export interface OperatorProfile {
+  id: string;
+  fullName: string;
+  role: OperatorRole;
+  roleLabel: string;
+  workGroup?: string;
+  shiftSchedule: string;
+  rotationPattern: string;
+  isActive: boolean;
+}

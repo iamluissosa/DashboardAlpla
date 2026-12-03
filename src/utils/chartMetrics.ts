@@ -1,0 +1,590 @@
+import type {
+  DailyReport,
+  MaintenanceCategory,
+  OperatorProfile,
+  ShiftType,
+} from '../types/alpla';
+
+export interface DailyTrendPoint {
+  date: string;
+  shortLabel: string;
+  totalMinutes: number;
+  stopEvents: number;
+  cleanShifts: number;
+}
+
+export interface LineShiftMetric {
+  lineCode: string;
+  lineName: string;
+  productName: string;
+  diurnoMin: number;
+  vespertinoMin: number;
+  nocturnoMin: number;
+  totalMin: number;
+  stopCount: number;
+}
+
+export interface ShiftShareMetric {
+  shift: 'diurno' | 'vespertino' | 'nocturno';
+  label: string;
+  minutes: number;
+  percentage: number;
+  color: string;
+}
+
+export interface OperationalSummary {
+  totalLineShifts: number;
+  cleanLineShifts: number;
+  stopLineShifts: number;
+  continuityRate: number;
+  totalMinutes: number;
+  shiftShares: ShiftShareMetric[];
+}
+
+export interface MaintenanceCategoryMetric {
+  category: MaintenanceCategory;
+  label: string;
+  count: number;
+  percentage: number;
+  color: string;
+}
+
+export interface OperatorShiftMetric {
+  shift: ShiftType;
+  label: string;
+  color: string;
+  reportsCount: number;
+  lineShifts: number;
+  cleanLineShifts: number;
+  stopLineShifts: number;
+  continuityRate: number;
+  downtimeMinutes: number;
+}
+
+export interface OperatorMotorMetric {
+  lineCode: string;
+  lineName: string;
+  motorNumber: number;
+  stopCount: number;
+  totalMinutes: number;
+}
+
+export interface OperatorMetric {
+  operatorName: string;
+  totalReports: number;
+  totalLineShifts: number;
+  cleanLineShifts: number;
+  stopLineShifts: number;
+  continuityRate: number;
+  totalMinutes: number;
+  shifts: OperatorShiftMetric[];
+  topMotors: OperatorMotorMetric[];
+}
+
+export interface GroupDowntimeMetric {
+  groupName: string;
+  operatorNames: string[];
+  totalReports: number;
+  totalLineShifts: number;
+  cleanLineShifts: number;
+  stopCount: number;
+  totalMinutes: number;
+  continuityRate: number;
+}
+
+export interface ProductDowntimeMetric {
+  productName: string;
+  lineNames: string[];
+  totalLineShifts: number;
+  cleanLineShifts: number;
+  stopCount: number;
+  totalMinutes: number;
+  continuityRate: number;
+}
+
+const SHIFT_CONFIG: Record<ShiftType, { label: string; color: string }> = {
+  diurno: { label: 'Mañana', color: '#38bdf8' },
+  vespertino: { label: 'Tarde', color: '#fbbf24' },
+  nocturno: { label: 'Noche', color: '#818cf8' },
+};
+
+const SHIFT_ORDER: ShiftType[] = ['diurno', 'vespertino', 'nocturno'];
+
+const SHORT_MONTHS = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+const CATEGORY_CONFIG: Record<MaintenanceCategory, { label: string; color: string }> = {
+  preventivo: { label: 'Preventivo', color: '#38bdf8' },
+  limpieza: { label: 'Limpieza', color: '#34d399' },
+  inspeccion: { label: 'Inspección', color: '#a78bfa' },
+  ajuste: { label: 'Ajuste', color: '#fbbf24' },
+  correctivo: { label: 'Correctivo', color: '#fb923c' },
+  dano_externo: { label: 'Daño Externo', color: '#fb7185' },
+};
+
+function formatShortDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return isoDate;
+  const monthIdx = Number(match[2]) - 1;
+  return `${match[3]} ${SHORT_MONTHS[monthIdx] ?? match[2]}`;
+}
+
+export function buildDailyTrendMetrics(reports: DailyReport[]): DailyTrendPoint[] {
+  const byDate = new Map<string, DailyTrendPoint>();
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'produccion') continue;
+    const current = byDate.get(rep.reportDate) ?? {
+      date: rep.reportDate,
+      shortLabel: formatShortDate(rep.reportDate),
+      totalMinutes: 0,
+      stopEvents: 0,
+      cleanShifts: 0,
+    };
+
+    for (const stop of rep.stops) {
+      current.totalMinutes += stop.downtimeMinutes;
+      if (stop.hasStop) {
+        current.stopEvents += 1;
+      } else {
+        current.cleanShifts += 1;
+      }
+    }
+
+    byDate.set(rep.reportDate, current);
+  }
+
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function buildLineShiftMetrics(reports: DailyReport[]): LineShiftMetric[] {
+  const lineMap = new Map<string, LineShiftMetric>();
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'produccion') continue;
+    for (const stop of rep.stops) {
+      const current = lineMap.get(stop.lineCode) ?? {
+        lineCode: stop.lineCode,
+        lineName: stop.lineName,
+        productName: stop.productName,
+        diurnoMin: 0,
+        vespertinoMin: 0,
+        nocturnoMin: 0,
+        totalMin: 0,
+        stopCount: 0,
+      };
+
+      if (rep.shift === 'diurno') current.diurnoMin += stop.downtimeMinutes;
+      if (rep.shift === 'vespertino') current.vespertinoMin += stop.downtimeMinutes;
+      if (rep.shift === 'nocturno') current.nocturnoMin += stop.downtimeMinutes;
+      current.totalMin += stop.downtimeMinutes;
+      if (stop.hasStop) current.stopCount += 1;
+
+      lineMap.set(stop.lineCode, current);
+    }
+  }
+
+  return Array.from(lineMap.values()).sort(
+    (a, b) => b.totalMin - a.totalMin || b.stopCount - a.stopCount,
+  );
+}
+
+export function buildOperationalSummary(reports: DailyReport[]): OperationalSummary {
+  let totalLineShifts = 0;
+  let cleanLineShifts = 0;
+  let stopLineShifts = 0;
+  let diurnoMin = 0;
+  let vespertinoMin = 0;
+  let nocturnoMin = 0;
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'produccion') continue;
+    for (const stop of rep.stops) {
+      totalLineShifts += 1;
+      if (stop.hasStop) {
+        stopLineShifts += 1;
+      } else {
+        cleanLineShifts += 1;
+      }
+
+      if (rep.shift === 'diurno') diurnoMin += stop.downtimeMinutes;
+      if (rep.shift === 'vespertino') vespertinoMin += stop.downtimeMinutes;
+      if (rep.shift === 'nocturno') nocturnoMin += stop.downtimeMinutes;
+    }
+  }
+
+  const totalMinutes = diurnoMin + vespertinoMin + nocturnoMin;
+  const continuityRate =
+    totalLineShifts > 0 ? Math.round((cleanLineShifts / totalLineShifts) * 100) : 0;
+
+  const toPct = (min: number) =>
+    totalMinutes > 0 ? Math.round((min / totalMinutes) * 100) : 0;
+
+  const rawShares: ShiftShareMetric[] = [
+    {
+      shift: 'diurno',
+      label: 'Mañana',
+      minutes: diurnoMin,
+      percentage: toPct(diurnoMin),
+      color: '#38bdf8',
+    },
+    {
+      shift: 'vespertino',
+      label: 'Tarde',
+      minutes: vespertinoMin,
+      percentage: toPct(vespertinoMin),
+      color: '#fbbf24',
+    },
+    {
+      shift: 'nocturno',
+      label: 'Noche',
+      minutes: nocturnoMin,
+      percentage: toPct(nocturnoMin),
+      color: '#818cf8',
+    },
+  ];
+  const shiftShares = rawShares.filter((s) => s.minutes > 0 || s.shift !== 'vespertino');
+
+  return {
+    totalLineShifts,
+    cleanLineShifts,
+    stopLineShifts,
+    continuityRate,
+    totalMinutes,
+    shiftShares,
+  };
+}
+
+export function buildMaintenanceCategoryMetrics(
+  reports: DailyReport[],
+): MaintenanceCategoryMetric[] {
+  const counts = new Map<MaintenanceCategory, number>();
+  let total = 0;
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'mantenimiento') continue;
+    for (const act of rep.activities) {
+      counts.set(act.category, (counts.get(act.category) ?? 0) + 1);
+      total += 1;
+    }
+  }
+
+  if (total === 0) return [];
+
+  return Array.from(counts.entries())
+    .map(([category, count]) => ({
+      category,
+      label: CATEGORY_CONFIG[category].label,
+      count,
+      percentage: Math.round((count / total) * 100),
+      color: CATEGORY_CONFIG[category].color,
+    }))
+    .sort((a, b) => b.count - a.count);
+}
+
+/**
+ * Construye métricas de desempeño por turno y motores afectados para cada operador.
+ */
+export function buildOperatorMetrics(reports: DailyReport[]): OperatorMetric[] {
+  interface OperatorAccumulator {
+    operatorName: string;
+    totalReports: number;
+    totalLineShifts: number;
+    cleanLineShifts: number;
+    stopLineShifts: number;
+    totalMinutes: number;
+    shifts: Record<
+      ShiftType,
+      {
+        reportsCount: number;
+        lineShifts: number;
+        cleanLineShifts: number;
+        stopLineShifts: number;
+        downtimeMinutes: number;
+      }
+    >;
+    motorsMap: Map<string, OperatorMotorMetric>;
+  }
+
+  const operators = new Map<string, OperatorAccumulator>();
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'produccion') continue;
+    const name = rep.operatorName.trim() || 'Sin operador';
+
+    let acc = operators.get(name);
+    if (!acc) {
+      acc = {
+        operatorName: name,
+        totalReports: 0,
+        totalLineShifts: 0,
+        cleanLineShifts: 0,
+        stopLineShifts: 0,
+        totalMinutes: 0,
+        shifts: {
+          diurno: { reportsCount: 0, lineShifts: 0, cleanLineShifts: 0, stopLineShifts: 0, downtimeMinutes: 0 },
+          vespertino: { reportsCount: 0, lineShifts: 0, cleanLineShifts: 0, stopLineShifts: 0, downtimeMinutes: 0 },
+          nocturno: { reportsCount: 0, lineShifts: 0, cleanLineShifts: 0, stopLineShifts: 0, downtimeMinutes: 0 },
+        },
+        motorsMap: new Map(),
+      };
+      operators.set(name, acc);
+    }
+
+    acc.totalReports += 1;
+    const shiftAcc = acc.shifts[rep.shift];
+    shiftAcc.reportsCount += 1;
+
+    for (const stop of rep.stops) {
+      acc.totalLineShifts += 1;
+      shiftAcc.lineShifts += 1;
+
+      if (stop.hasStop) {
+        acc.stopLineShifts += 1;
+        shiftAcc.stopLineShifts += 1;
+        acc.totalMinutes += stop.downtimeMinutes;
+        shiftAcc.downtimeMinutes += stop.downtimeMinutes;
+
+        for (const motor of stop.motors) {
+          const motorKey = `${stop.lineCode}-${motor}`;
+          const prevMotor = acc.motorsMap.get(motorKey) ?? {
+            lineCode: stop.lineCode,
+            lineName: stop.lineName,
+            motorNumber: motor,
+            stopCount: 0,
+            totalMinutes: 0,
+          };
+          prevMotor.stopCount += 1;
+          prevMotor.totalMinutes += stop.downtimeMinutes;
+          acc.motorsMap.set(motorKey, prevMotor);
+        }
+      } else {
+        acc.cleanLineShifts += 1;
+        shiftAcc.cleanLineShifts += 1;
+      }
+    }
+  }
+
+  return Array.from(operators.values())
+    .map((acc): OperatorMetric => {
+      const continuityRate =
+        acc.totalLineShifts > 0
+          ? Math.round((acc.cleanLineShifts / acc.totalLineShifts) * 100)
+          : 0;
+
+      const shifts: OperatorShiftMetric[] = SHIFT_ORDER.map((shift) => {
+        const s = acc.shifts[shift];
+        return {
+          shift,
+          label: SHIFT_CONFIG[shift].label,
+          color: SHIFT_CONFIG[shift].color,
+          reportsCount: s.reportsCount,
+          lineShifts: s.lineShifts,
+          cleanLineShifts: s.cleanLineShifts,
+          stopLineShifts: s.stopLineShifts,
+          continuityRate:
+            s.lineShifts > 0 ? Math.round((s.cleanLineShifts / s.lineShifts) * 100) : 0,
+          downtimeMinutes: s.downtimeMinutes,
+        };
+      });
+
+      const topMotors = Array.from(acc.motorsMap.values()).sort(
+        (a, b) =>
+          b.stopCount - a.stopCount ||
+          b.totalMinutes - a.totalMinutes ||
+          a.motorNumber - b.motorNumber,
+      );
+
+      return {
+        operatorName: acc.operatorName,
+        totalReports: acc.totalReports,
+        totalLineShifts: acc.totalLineShifts,
+        cleanLineShifts: acc.cleanLineShifts,
+        stopLineShifts: acc.stopLineShifts,
+        continuityRate,
+        totalMinutes: acc.totalMinutes,
+        shifts,
+        topMotors,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.totalMinutes - a.totalMinutes ||
+        b.stopLineShifts - a.stopLineShifts ||
+        b.totalLineShifts - a.totalLineShifts ||
+        a.operatorName.localeCompare(b.operatorName),
+    );
+}
+
+/**
+ * Agrupa las paradas de producción por grupo de trabajo (workGroup) cruzando el operador del reporte.
+ */
+export function buildGroupDowntimeMetrics(
+  reports: DailyReport[],
+  operators: OperatorProfile[],
+): GroupDowntimeMetric[] {
+  interface GroupAccumulator {
+    groupName: string;
+    operatorNames: Set<string>;
+    totalReports: number;
+    totalLineShifts: number;
+    cleanLineShifts: number;
+    stopCount: number;
+    totalMinutes: number;
+  }
+
+  const operatorToGroup = new Map<string, string>();
+  const groups = new Map<string, GroupAccumulator>();
+
+  const ensureGroup = (groupName: string): GroupAccumulator => {
+    let acc = groups.get(groupName);
+    if (!acc) {
+      acc = {
+        groupName,
+        operatorNames: new Set<string>(),
+        totalReports: 0,
+        totalLineShifts: 0,
+        cleanLineShifts: 0,
+        stopCount: 0,
+        totalMinutes: 0,
+      };
+      groups.set(groupName, acc);
+    }
+    return acc;
+  };
+
+  for (const op of operators) {
+    const group = op.workGroup?.trim();
+    if (!group) continue;
+    const normalizedName = op.fullName.trim().toLowerCase();
+    if (normalizedName) {
+      operatorToGroup.set(normalizedName, group);
+    }
+    const acc = ensureGroup(group);
+    if (op.fullName.trim()) {
+      acc.operatorNames.add(op.fullName.trim());
+    }
+  }
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'produccion') continue;
+    const rawOpName = rep.operatorName.trim();
+    const groupName = operatorToGroup.get(rawOpName.toLowerCase()) ?? 'Sin grupo';
+    const acc = ensureGroup(groupName);
+
+    if (rawOpName) {
+      acc.operatorNames.add(rawOpName);
+    }
+    acc.totalReports += 1;
+
+    for (const stop of rep.stops) {
+      acc.totalLineShifts += 1;
+      if (stop.hasStop) {
+        acc.stopCount += 1;
+        acc.totalMinutes += stop.downtimeMinutes;
+      } else {
+        acc.cleanLineShifts += 1;
+      }
+    }
+  }
+
+  return Array.from(groups.values())
+    .map((acc): GroupDowntimeMetric => ({
+      groupName: acc.groupName,
+      operatorNames: Array.from(acc.operatorNames).sort((a, b) => a.localeCompare(b)),
+      totalReports: acc.totalReports,
+      totalLineShifts: acc.totalLineShifts,
+      cleanLineShifts: acc.cleanLineShifts,
+      stopCount: acc.stopCount,
+      totalMinutes: acc.totalMinutes,
+      continuityRate:
+        acc.totalLineShifts > 0
+          ? Math.round((acc.cleanLineShifts / acc.totalLineShifts) * 100)
+          : 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.totalMinutes - a.totalMinutes ||
+        b.stopCount - a.stopCount ||
+        a.groupName.localeCompare(b.groupName),
+    );
+}
+
+/**
+ * Agrupa las paradas de producción por producto envasado.
+ */
+export function buildProductDowntimeMetrics(reports: DailyReport[]): ProductDowntimeMetric[] {
+  interface ProductAccumulator {
+    productName: string;
+    lineNames: Set<string>;
+    totalLineShifts: number;
+    cleanLineShifts: number;
+    stopCount: number;
+    totalMinutes: number;
+  }
+
+  const products = new Map<string, ProductAccumulator>();
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'produccion') continue;
+
+    for (const stop of rep.stops) {
+      const productName = stop.productName.trim() || 'Sin producto';
+      let acc = products.get(productName);
+      if (!acc) {
+        acc = {
+          productName,
+          lineNames: new Set<string>(),
+          totalLineShifts: 0,
+          cleanLineShifts: 0,
+          stopCount: 0,
+          totalMinutes: 0,
+        };
+        products.set(productName, acc);
+      }
+
+      if (stop.lineName.trim()) {
+        acc.lineNames.add(stop.lineName.trim());
+      }
+      acc.totalLineShifts += 1;
+      if (stop.hasStop) {
+        acc.stopCount += 1;
+        acc.totalMinutes += stop.downtimeMinutes;
+      } else {
+        acc.cleanLineShifts += 1;
+      }
+    }
+  }
+
+  return Array.from(products.values())
+    .map((acc): ProductDowntimeMetric => ({
+      productName: acc.productName,
+      lineNames: Array.from(acc.lineNames).sort((a, b) => a.localeCompare(b)),
+      totalLineShifts: acc.totalLineShifts,
+      cleanLineShifts: acc.cleanLineShifts,
+      stopCount: acc.stopCount,
+      totalMinutes: acc.totalMinutes,
+      continuityRate:
+        acc.totalLineShifts > 0
+          ? Math.round((acc.cleanLineShifts / acc.totalLineShifts) * 100)
+          : 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.totalMinutes - a.totalMinutes ||
+        b.stopCount - a.stopCount ||
+        a.productName.localeCompare(b.productName),
+    );
+}
