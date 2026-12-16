@@ -80,7 +80,7 @@ const PERMISSION_ITEMS: Array<{
   {
     key: 'canEdit',
     label: 'Modificar',
-    description: 'Editar paradas, motores, tiempos y actividades existentes.',
+    description: 'Editar paradas, motores, actividades, líneas de producción y productos.',
     badgeClass: 'border-amber-500/30 bg-amber-500/15 text-amber-300',
   },
   {

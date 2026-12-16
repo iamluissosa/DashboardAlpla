@@ -5,6 +5,7 @@ import {
   SEED_REPORTS,
 } from '../data/seedData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { readLocalCatalogs } from './catalogsService';
 import type {
   DailyReport,
   OperatorProfile,
@@ -604,10 +605,11 @@ export async function fetchCatalogs(): Promise<{
     }
   }
 
+  const local = readLocalCatalogs();
   return {
-    lines: SEED_LINES,
-    products: SEED_PRODUCTS,
+    lines: local.lines.filter((l) => l.isActive),
+    products: local.products.filter((p) => p.isActive),
     source: 'local',
-    hasProductsTable: false,
+    hasProductsTable: true,
   };
 }

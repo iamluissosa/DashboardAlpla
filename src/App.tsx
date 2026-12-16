@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Database, Factory, LogOut, Plus, RotateCcw, ShieldAlert, Trash2, Users } from 'lucide-react';
+import { Database, Factory, Layers, LogOut, Plus, RotateCcw, ShieldAlert, Trash2, Users } from 'lucide-react';
 import { ConfirmClearReportsModal, type DeleteScope } from './components/ConfirmClearReportsModal';
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
 import { KpiCards } from './components/KpiCards';
+import { LinesProductsModal } from './components/LinesProductsModal';
 import { LoginScreen } from './components/LoginScreen';
 import { MaintenanceLog } from './components/MaintenanceLog';
 import { OperatorsTable } from './components/OperatorsTable';
@@ -53,6 +54,7 @@ export function App() {
   const [importerOpen, setImporterOpen] = useState(false);
   const [clearModalOpen, setClearModalOpen] = useState(false);
   const [usersModalOpen, setUsersModalOpen] = useState(false);
+  const [catalogModalOpen, setCatalogModalOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [needsSqlSetup, setNeedsSqlSetup] = useState(false);
   const [editingTarget, setEditingTarget] = useState<{
@@ -402,6 +404,18 @@ export function App() {
               </button>
             )}
 
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => setCatalogModalOpen(true)}
+                title="Actualizar datos de líneas de producción y productos"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                Líneas y Productos
+              </button>
+            )}
+
             {canUpload && (
               <button
                 type="button"
@@ -516,6 +530,18 @@ export function App() {
           initialPeriod={effectivePeriod !== 'all' ? effectivePeriod : undefined}
           onClose={() => setClearModalOpen(false)}
           onConfirmDelete={handleDeleteReports}
+        />
+      )}
+
+      {canEdit && (
+        <LinesProductsModal
+          open={catalogModalOpen}
+          source={source}
+          onClose={() => setCatalogModalOpen(false)}
+          onCatalogsUpdated={(nextLines, nextProducts) => {
+            setLines(nextLines);
+            setProducts(nextProducts);
+          }}
         />
       )}
 
