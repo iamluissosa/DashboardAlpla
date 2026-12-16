@@ -537,6 +537,7 @@ export function App() {
         <LinesProductsModal
           open={catalogModalOpen}
           source={source}
+          canDelete={canDelete}
           onClose={() => setCatalogModalOpen(false)}
           onCatalogsUpdated={(nextLines, nextProducts) => {
             setLines(nextLines);

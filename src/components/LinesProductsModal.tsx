@@ -9,11 +9,14 @@ import {
   Plus,
   Search,
   Star,
+  Trash2,
   X,
 } from 'lucide-react';
 import {
   createProduct,
   createProductionLine,
+  deleteProduct,
+  deleteProductionLine,
   fetchAllCatalogsForAdmin,
   updateProduct,
   updateProductionLine,
@@ -24,6 +27,7 @@ import type { ProductCatalogItem, ProductionLine } from '../types/alpla';
 interface LinesProductsModalProps {
   open: boolean;
   source: 'supabase' | 'local';
+  canDelete?: boolean;
   onClose: () => void;
   onCatalogsUpdated: (lines: ProductionLine[], products: ProductCatalogItem[]) => void;
 }
@@ -63,6 +67,7 @@ const EMPTY_PRODUCT_FORM: ProductFormState = {
 export function LinesProductsModal({
   open,
   source,
+  canDelete = false,
   onClose,
   onCatalogsUpdated,
 }: LinesProductsModalProps) {
@@ -81,6 +86,11 @@ export function LinesProductsModal({
 
   const [productFormOpen, setProductFormOpen] = useState(false);
   const [productForm, setProductForm] = useState<ProductFormState>(EMPTY_PRODUCT_FORM);
+  const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<{
+    type: 'line' | 'product';
+    id: string;
+    label: string;
+  } | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -109,6 +119,7 @@ export function LinesProductsModal({
     setErrorMsg(null);
     setLineFormOpen(false);
     setProductFormOpen(false);
+    setConfirmDeleteTarget(null);
     void loadCatalogs();
   }, [open]);
 
@@ -283,6 +294,39 @@ export function LinesProductsModal({
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteTarget || !canDelete) return;
+    setSubmitting(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    try {
+      if (confirmDeleteTarget.type === 'line') {
+        await deleteProductionLine(confirmDeleteTarget.id);
+        if (lineForm.id === confirmDeleteTarget.id) {
+          setLineFormOpen(false);
+        }
+        setSuccessMsg(`Línea "${confirmDeleteTarget.label}" eliminada correctamente.`);
+      } else {
+        await deleteProduct(confirmDeleteTarget.id);
+        if (productForm.id === confirmDeleteTarget.id) {
+          setProductFormOpen(false);
+        }
+        setSuccessMsg(`Producto "${confirmDeleteTarget.label}" eliminado correctamente.`);
+      }
+      setConfirmDeleteTarget(null);
+      await Promise.all([loadCatalogs(), syncDashboardCatalogs()]);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo eliminar el registro. Verifica si tiene reportes asociados.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (!open) return null;
 
   return (
@@ -413,6 +457,40 @@ export function LinesProductsModal({
           </div>
         )}
 
+        {canDelete && confirmDeleteTarget && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-100">
+            <div className="flex items-center gap-2">
+              <Trash2 className="h-4 w-4 shrink-0 text-rose-400" />
+              <span>
+                ¿Eliminar{' '}
+                {confirmDeleteTarget.type === 'line' ? 'la línea' : 'el producto'}{' '}
+                <strong className="font-semibold text-white">
+                  {confirmDeleteTarget.label}
+                </strong>
+                ? Esta acción no se puede deshacer.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setConfirmDeleteTarget(null)}
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-300 hover:bg-slate-800"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleConfirmDelete()}
+                className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+              >
+                {submitting ? 'Eliminando...' : 'Confirmar eliminación'}
+              </button>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'lines' && lineFormOpen && (
           <form
             onSubmit={handleSaveLine}
@@ -475,21 +553,42 @@ export function LinesProductsModal({
               </label>
             )}
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setLineFormOpen(false)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
-              >
-                {submitting ? 'Guardando...' : 'Guardar Línea'}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                {canDelete && lineForm.id && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() =>
+                      setConfirmDeleteTarget({
+                        type: 'line',
+                        id: lineForm.id!,
+                        label: lineForm.name || lineForm.code,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Eliminar Línea
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLineFormOpen(false)}
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                >
+                  {submitting ? 'Guardando...' : 'Guardar Línea'}
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -595,21 +694,42 @@ export function LinesProductsModal({
               </label>
             )}
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setProductFormOpen(false)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
-              >
-                {submitting ? 'Guardando...' : 'Guardar Producto'}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                {canDelete && productForm.id && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() =>
+                      setConfirmDeleteTarget({
+                        type: 'product',
+                        id: productForm.id!,
+                        label: productForm.name,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Eliminar Producto
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setProductFormOpen(false)}
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                >
+                  {submitting ? 'Guardando...' : 'Guardar Producto'}
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -653,14 +773,33 @@ export function LinesProductsModal({
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openEditLine(line)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-amber-500/40 hover:text-amber-200"
-                        >
-                          <Pencil className="h-3 w-3" />
-                          Editar
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditLine(line)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-amber-500/40 hover:text-amber-200"
+                          >
+                            <Pencil className="h-3 w-3" />
+                            Editar
+                          </button>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setConfirmDeleteTarget({
+                                  type: 'line',
+                                  id: line.id,
+                                  label: line.name,
+                                })
+                              }
+                              title={`Eliminar ${line.name}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] text-rose-300 hover:bg-rose-500/20"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Eliminar
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -727,14 +866,33 @@ export function LinesProductsModal({
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openEditProduct(product)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-amber-500/40 hover:text-amber-200"
-                        >
-                          <Pencil className="h-3 w-3" />
-                          Editar
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditProduct(product)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-amber-500/40 hover:text-amber-200"
+                          >
+                            <Pencil className="h-3 w-3" />
+                            Editar
+                          </button>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setConfirmDeleteTarget({
+                                  type: 'product',
+                                  id: product.id,
+                                  label: product.name,
+                                })
+                              }
+                              title={`Eliminar ${product.name}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] text-rose-300 hover:bg-rose-500/20"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Eliminar
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))

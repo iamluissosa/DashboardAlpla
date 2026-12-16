@@ -412,3 +412,39 @@ export async function updateProduct(
   });
   return updated;
 }
+
+export async function deleteProductionLine(id: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('production_lines').delete().eq('id', id);
+    if (error) {
+      throw new Error(error.message ?? 'No se pudo eliminar la línea de producción.');
+    }
+    return;
+  }
+
+  const store = readLocalCatalogs();
+  writeLocalCatalogs({
+    lines: store.lines.filter((l) => l.id !== id),
+    products: store.products.map((p) => ({
+      ...p,
+      lineIds: p.lineIds.filter((lid) => lid !== id),
+      defaultLineIds: p.defaultLineIds.filter((lid) => lid !== id),
+    })),
+  });
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('products').delete().eq('id', id);
+    if (error) {
+      throw new Error(error.message ?? 'No se pudo eliminar el producto.');
+    }
+    return;
+  }
+
+  const store = readLocalCatalogs();
+  writeLocalCatalogs({
+    ...store,
+    products: store.products.filter((p) => p.id !== id),
+  });
+}
