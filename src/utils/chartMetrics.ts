@@ -211,17 +211,23 @@ export function buildOperationalSummary(reports: DailyReport[]): OperationalSumm
 
   for (const rep of reports) {
     if (rep.reportType !== 'produccion') continue;
+    const lineStatus = new Map<string, boolean>();
     for (const stop of rep.stops) {
-      totalLineShifts += 1;
-      if (stop.hasStop) {
-        stopLineShifts += 1;
-      } else {
-        cleanLineShifts += 1;
-      }
+      const prevHasStop = lineStatus.get(stop.lineCode) ?? false;
+      lineStatus.set(stop.lineCode, prevHasStop || stop.hasStop);
 
       if (rep.shift === 'diurno') diurnoMin += stop.downtimeMinutes;
       if (rep.shift === 'vespertino') vespertinoMin += stop.downtimeMinutes;
       if (rep.shift === 'nocturno') nocturnoMin += stop.downtimeMinutes;
+    }
+
+    for (const hasStop of lineStatus.values()) {
+      totalLineShifts += 1;
+      if (hasStop) {
+        stopLineShifts += 1;
+      } else {
+        cleanLineShifts += 1;
+      }
     }
   }
 
@@ -347,13 +353,12 @@ export function buildOperatorMetrics(reports: DailyReport[]): OperatorMetric[] {
     const shiftAcc = acc.shifts[rep.shift];
     shiftAcc.reportsCount += 1;
 
+    const lineStatus = new Map<string, boolean>();
     for (const stop of rep.stops) {
-      acc.totalLineShifts += 1;
-      shiftAcc.lineShifts += 1;
+      const prevHasStop = lineStatus.get(stop.lineCode) ?? false;
+      lineStatus.set(stop.lineCode, prevHasStop || stop.hasStop);
 
       if (stop.hasStop) {
-        acc.stopLineShifts += 1;
-        shiftAcc.stopLineShifts += 1;
         acc.totalMinutes += stop.downtimeMinutes;
         shiftAcc.downtimeMinutes += stop.downtimeMinutes;
 
@@ -370,6 +375,15 @@ export function buildOperatorMetrics(reports: DailyReport[]): OperatorMetric[] {
           prevMotor.totalMinutes += stop.downtimeMinutes;
           acc.motorsMap.set(motorKey, prevMotor);
         }
+      }
+    }
+
+    for (const hasStop of lineStatus.values()) {
+      acc.totalLineShifts += 1;
+      shiftAcc.lineShifts += 1;
+      if (hasStop) {
+        acc.stopLineShifts += 1;
+        shiftAcc.stopLineShifts += 1;
       } else {
         acc.cleanLineShifts += 1;
         shiftAcc.cleanLineShifts += 1;

@@ -485,6 +485,7 @@ export function App() {
       {canUpload && (
         <ReportImporterModal
           open={importerOpen}
+          operators={operators}
           onClose={() => setImporterOpen(false)}
           onSave={handleSaveDrafts}
         />

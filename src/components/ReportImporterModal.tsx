@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FileText, Sparkles, X } from 'lucide-react';
-import type { ParsedReportDraft } from '../types/alpla';
+import { ClipboardList, FileText, Sparkles, X } from 'lucide-react';
+import type { OperatorProfile, ParsedReportDraft } from '../types/alpla';
 import { parseDailyReportsText } from '../utils/reportParser';
+import { StructuredReportForm } from './StructuredReportForm';
+
+type ImportMode = 'free-text' | 'structured';
 
 interface ReportImporterModalProps {
   open: boolean;
+  operators: OperatorProfile[];
   onClose: () => void;
   onSave: (drafts: ParsedReportDraft[]) => Promise<void>;
 }
@@ -20,8 +24,14 @@ sin reporte
 
 operador César Linares`;
 
-export function ReportImporterModal({ open, onClose, onSave }: ReportImporterModalProps) {
+export function ReportImporterModal({
+  open,
+  operators,
+  onClose,
+  onSave,
+}: ReportImporterModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [mode, setMode] = useState<ImportMode>('free-text');
   const [rawText, setRawText] = useState('');
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -53,11 +63,22 @@ export function ReportImporterModal({ open, onClose, onSave }: ReportImporterMod
     }
   };
 
+  const handleSaveStructured = async (structuredDrafts: ParsedReportDraft[]) => {
+    setSaving(true);
+    setErrorMsg(null);
+    try {
+      await onSave(structuredDrafts);
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      className="m-auto w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+      className="m-auto w-full max-w-4xl rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
     >
       <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
         <div className="flex items-center gap-2.5">
@@ -66,10 +87,10 @@ export function ReportImporterModal({ open, onClose, onSave }: ReportImporterMod
           </span>
           <div>
             <h3 className="text-base font-semibold text-white">
-              Importar Reporte Diario (Texto Libre)
+              Cargar Reporte Operativo Diario
             </h3>
             <p className="text-xs text-slate-400">
-              Pega el mensaje de WhatsApp o correo de producción / mantenimiento
+              Elige entre importar texto libre o cargar paradas y mantenimientos de forma guiada
             </p>
           </div>
         </div>
@@ -83,7 +104,54 @@ export function ReportImporterModal({ open, onClose, onSave }: ReportImporterMod
         </button>
       </div>
 
-      <div className="space-y-4 p-6">
+      {/* Selector de modo */}
+      <div className="border-b border-slate-800 bg-slate-950/40 px-6 py-3">
+        <div className="inline-flex rounded-xl border border-slate-800 bg-slate-950 p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('free-text');
+              setErrorMsg(null);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+              mode === 'free-text'
+                ? 'bg-sky-500 text-slate-950 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Texto Libre (WhatsApp / Correo)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('structured');
+              setErrorMsg(null);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+              mode === 'structured'
+                ? 'bg-sky-500 text-slate-950 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ClipboardList className="h-3.5 w-3.5" />
+            Formulario Guiado (Paradas y Mantenimiento)
+          </button>
+        </div>
+      </div>
+
+      {mode === 'structured' ? (
+        <div className="p-6">
+          <StructuredReportForm
+            operators={operators}
+            saving={saving}
+            onCancel={onClose}
+            onSubmit={handleSaveStructured}
+          />
+        </div>
+      ) : (
+        <>
+          <div className="space-y-4 p-6">
         <div className="flex items-center justify-between">
           <label htmlFor="raw-report-input" className="text-xs font-medium text-slate-300">
             Contenido del reporte
@@ -173,23 +241,25 @@ export function ReportImporterModal({ open, onClose, onSave }: ReportImporterMod
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-3 border-t border-slate-800 px-6 py-4">
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
-        >
-          Cancelar
-        </button>
-        <button
-          type="button"
-          disabled={drafts.length === 0 || saving}
-          onClick={handleConfirmSave}
-          className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {saving ? 'Guardando...' : `Guardar ${drafts.length || ''} reporte(s)`}
-        </button>
-      </div>
+          <div className="flex items-center justify-end gap-3 border-t border-slate-800 px-6 py-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={drafts.length === 0 || saving}
+              onClick={handleConfirmSave}
+              className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {saving ? 'Guardando...' : `Guardar ${drafts.length || ''} reporte(s)`}
+            </button>
+          </div>
+        </>
+      )}
     </dialog>
   );
 }

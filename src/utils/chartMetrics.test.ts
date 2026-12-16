@@ -269,4 +269,66 @@ describe('chartMetrics', () => {
     assert.equal(products[1].stopCount, 0);
     assert.equal(products[1].continuityRate, 100);
   });
+
+  it('agrupa multiples motores de la misma linea como una sola linea-turno', () => {
+    const multiMotorReport: DailyReport[] = [
+      {
+        id: 'r-multi',
+        reportDate: '2026-12-16',
+        shift: 'diurno',
+        reportType: 'produccion',
+        operatorName: 'Operador A',
+        createdAt: '2026-12-16T12:00:00Z',
+        stops: [
+          {
+            id: 'sm-1',
+            reportId: 'r-multi',
+            lineCode: '08',
+            lineName: 'Línea 08',
+            productName: 'Coca-Cola 2 Lts',
+            hasStop: true,
+            motors: [4],
+            downtimeMinutes: 10,
+          },
+          {
+            id: 'sm-2',
+            reportId: 'r-multi',
+            lineCode: '08',
+            lineName: 'Línea 08',
+            productName: 'Coca-Cola 2 Lts',
+            hasStop: true,
+            motors: [15],
+            downtimeMinutes: 20,
+          },
+          {
+            id: 'sm-3',
+            reportId: 'r-multi',
+            lineCode: '07',
+            lineName: 'Línea 07',
+            productName: 'Agua Nevada 355 ML',
+            hasStop: false,
+            motors: [],
+            downtimeMinutes: 0,
+          },
+        ],
+        activities: [],
+      },
+    ];
+
+    const summary = buildOperationalSummary(multiMotorReport);
+    assert.equal(summary.totalLineShifts, 2);
+    assert.equal(summary.stopLineShifts, 1);
+    assert.equal(summary.cleanLineShifts, 1);
+    assert.equal(summary.continuityRate, 50);
+    assert.equal(summary.totalMinutes, 30);
+
+    const ops = buildOperatorMetrics(multiMotorReport);
+    assert.equal(ops[0].totalLineShifts, 2);
+    assert.equal(ops[0].totalMinutes, 30);
+    assert.equal(ops[0].topMotors.length, 2);
+    assert.equal(ops[0].topMotors[0].motorNumber, 15);
+    assert.equal(ops[0].topMotors[0].totalMinutes, 20);
+    assert.equal(ops[0].topMotors[1].motorNumber, 4);
+    assert.equal(ops[0].topMotors[1].totalMinutes, 10);
+  });
 });
