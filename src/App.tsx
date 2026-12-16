@@ -14,6 +14,7 @@ import { UserManagementModal } from './components/UserManagementModal';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import {
   deleteReportsByIds,
+  fetchCatalogs,
   fetchOperators,
   fetchReports,
   resetLocalDemoData,
@@ -21,7 +22,14 @@ import {
   updateDailyReport,
 } from './services/reportsService';
 import { fetchCurrentUserProfile, setActiveDemoUserId } from './services/usersService';
-import type { DailyReport, MotorMetric, OperatorProfile, ParsedReportDraft } from './types/alpla';
+import type {
+  DailyReport,
+  MotorMetric,
+  OperatorProfile,
+  ParsedReportDraft,
+  ProductCatalogItem,
+  ProductionLine,
+} from './types/alpla';
 import type { AppUser } from './types/users';
 import {
   buildDateFilterOptions,
@@ -36,6 +44,8 @@ export function App() {
   const [demoAuthorized, setDemoAuthorized] = useState<boolean>(false);
   const [reports, setReports] = useState<DailyReport[]>([]);
   const [operators, setOperators] = useState<OperatorProfile[]>([]);
+  const [lines, setLines] = useState<ProductionLine[]>([]);
+  const [products, setProducts] = useState<ProductCatalogItem[]>([]);
   const [source, setSource] = useState<'supabase' | 'local'>('local');
   const [selectedLine, setSelectedLine] = useState<string>('all');
   const [dateMode, setDateMode] = useState<DateFilterMode>('all');
@@ -89,14 +99,17 @@ export function App() {
     let cancelled = false;
     void (async () => {
       setLoading(true);
-      const [reportsRes, operatorsRes, userRes] = await Promise.all([
+      const [reportsRes, operatorsRes, catalogsRes, userRes] = await Promise.all([
         fetchReports(),
         fetchOperators(),
+        fetchCatalogs(),
         fetchCurrentUserProfile(session?.user ?? null),
       ]);
       if (cancelled) return;
       setReports(reportsRes.reports);
       setOperators(operatorsRes.operators);
+      setLines(catalogsRes.lines);
+      setProducts(catalogsRes.products);
       setSource(reportsRes.source);
       setCurrentUser(userRes.profile);
       setNeedsSqlSetup(userRes.needsSqlSetup);
@@ -357,10 +370,11 @@ export function App() {
               className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
             >
               <option value="all">Todas las líneas</option>
-              <option value="07">Línea 07 · Agua Nevada 355 ML</option>
-              <option value="08">Línea 08 · Coca-Cola 2 Lts</option>
-              <option value="17">Línea 17 · Coca-Cola 1 Lts</option>
-              <option value="fresh">Línea Fresh · 500 ML</option>
+              {lines.map((line) => (
+                <option key={line.id} value={line.code}>
+                  {line.name}
+                </option>
+              ))}
             </select>
 
             {source === 'local' && canUpload && (
@@ -486,6 +500,8 @@ export function App() {
         <ReportImporterModal
           open={importerOpen}
           operators={operators}
+          lines={lines}
+          products={products}
           onClose={() => setImporterOpen(false)}
           onSave={handleSaveDrafts}
         />

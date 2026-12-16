@@ -11,9 +11,25 @@ CREATE TABLE IF NOT EXISTS public.production_lines (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   code TEXT NOT NULL UNIQUE,               -- ej: '07', '08', '17', 'fresh'
   name TEXT NOT NULL,                      -- ej: 'Línea 07', 'Línea Fresh'
-  default_product TEXT NOT NULL,           -- ej: 'Agua Nevada 355 ML'
   is_active BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 1b. Catálogo de Productos
+CREATE TABLE IF NOT EXISTS public.products (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL UNIQUE,               -- ej: 'Agua Nevada 355 ML', 'Coca-Cola 2 Lts'
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 1c. Relación N:M entre Líneas y Productos
+CREATE TABLE IF NOT EXISTS public.line_products (
+  line_id UUID NOT NULL REFERENCES public.production_lines(id) ON DELETE CASCADE,
+  product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+  is_default BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (line_id, product_id)
 );
 
 -- 2. Catálogo de Operadores, Electrónicos y Supervisores
@@ -49,6 +65,7 @@ CREATE TABLE IF NOT EXISTS public.production_stops (
   report_id UUID NOT NULL REFERENCES public.daily_reports(id) ON DELETE CASCADE,
   line_id UUID REFERENCES public.production_lines(id) ON DELETE SET NULL,
   line_code TEXT NOT NULL,
+  product_id UUID REFERENCES public.products(id) ON DELETE SET NULL,
   product_name TEXT NOT NULL,
   has_stop BOOLEAN NOT NULL DEFAULT false, -- false = 'sin reporte' (operación normal)
   motors INTEGER[] NOT NULL DEFAULT '{}',  -- ej: '{4, 10, 11}'
@@ -86,6 +103,12 @@ CREATE INDEX IF NOT EXISTS idx_production_stops_report
 CREATE INDEX IF NOT EXISTS idx_production_stops_line
   ON public.production_stops (line_code);
 
+CREATE INDEX IF NOT EXISTS idx_production_stops_product_id
+  ON public.production_stops (product_id);
+
+CREATE INDEX IF NOT EXISTS idx_line_products_product_id
+  ON public.line_products (product_id);
+
 CREATE INDEX IF NOT EXISTS idx_production_stops_motors_gin
   ON public.production_stops USING GIN (motors);
 
@@ -114,6 +137,8 @@ ORDER BY stop_events DESC, total_downtime_minutes DESC;
 -- Seguridad por Diseño: Row Level Security (RLS)
 -- ============================================================================
 ALTER TABLE public.production_lines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.line_products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.operators ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.daily_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.production_stops ENABLE ROW LEVEL SECURITY;
@@ -121,6 +146,10 @@ ALTER TABLE public.maintenance_activities ENABLE ROW LEVEL SECURITY;
 
 -- Políticas para usuarios autenticados (recomendado en producción con Supabase Auth)
 CREATE POLICY "Authenticated read production_lines" ON public.production_lines
+  FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Authenticated read products" ON public.products
+  FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Authenticated read line_products" ON public.line_products
   FOR SELECT TO authenticated USING (true);
 CREATE POLICY "Authenticated read operators" ON public.operators
   FOR SELECT TO authenticated USING (true);
@@ -138,12 +167,31 @@ CREATE POLICY "Authenticated all maintenance_activities" ON public.maintenance_a
 -- ============================================================================
 -- Datos Semilla (Reportes reales del 24/11/26)
 -- ============================================================================
-INSERT INTO public.production_lines (code, name, default_product) VALUES
-  ('08', 'Línea 08', 'Coca-Cola 2 Lts'),
-  ('17', 'Línea 17', 'Coca-Cola 1 Lts'),
-  ('07', 'Línea 07', 'Agua Nevada 355 ML'),
-  ('fresh', 'Línea Fresh', 'Fresh 500 ML')
+INSERT INTO public.production_lines (code, name) VALUES
+  ('08', 'Línea 08'),
+  ('17', 'Línea 17'),
+  ('07', 'Línea 07'),
+  ('fresh', 'Línea Fresh')
 ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO public.products (name) VALUES
+  ('Coca-Cola 2 Lts'),
+  ('Coca-Cola 1 Lts'),
+  ('Agua Nevada 355 ML'),
+  ('Fresh 500 ML')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO public.line_products (line_id, product_id, is_default)
+SELECT pl.id, p.id, true
+FROM (VALUES
+  ('08', 'Coca-Cola 2 Lts'),
+  ('17', 'Coca-Cola 1 Lts'),
+  ('07', 'Agua Nevada 355 ML'),
+  ('fresh', 'Fresh 500 ML')
+) AS pairs(line_code, product_name)
+JOIN public.production_lines pl ON pl.code = pairs.line_code
+JOIN public.products p ON p.name = pairs.product_name
+ON CONFLICT (line_id, product_id) DO NOTHING;
 
 INSERT INTO public.operators (
   full_name,

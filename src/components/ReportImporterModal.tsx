@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardList, FileText, Sparkles, X } from 'lucide-react';
-import type { OperatorProfile, ParsedReportDraft } from '../types/alpla';
+import type {
+  OperatorProfile,
+  ParsedReportDraft,
+  ProductCatalogItem,
+  ProductionLine,
+} from '../types/alpla';
 import { parseDailyReportsText } from '../utils/reportParser';
 import { StructuredReportForm } from './StructuredReportForm';
 
@@ -9,6 +14,8 @@ type ImportMode = 'free-text' | 'structured';
 interface ReportImporterModalProps {
   open: boolean;
   operators: OperatorProfile[];
+  lines: ProductionLine[];
+  products: ProductCatalogItem[];
   onClose: () => void;
   onSave: (drafts: ParsedReportDraft[]) => Promise<void>;
 }
@@ -27,6 +34,8 @@ operador César Linares`;
 export function ReportImporterModal({
   open,
   operators,
+  lines,
+  products,
   onClose,
   onSave,
 }: ReportImporterModalProps) {
@@ -144,6 +153,8 @@ export function ReportImporterModal({
         <div className="p-6">
           <StructuredReportForm
             operators={operators}
+            linesCatalog={lines}
+            productsCatalog={products}
             saving={saving}
             onCancel={onClose}
             onSubmit={handleSaveStructured}

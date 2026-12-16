@@ -4,6 +4,8 @@ import type {
   MaintenanceCategory,
   OperatorProfile,
   ParsedReportDraft,
+  ProductCatalogItem,
+  ProductionLine,
   ShiftType,
 } from '../types/alpla';
 import { LINE_OPTIONS, parseMotorsInput } from '../utils/reportEditor';
@@ -12,6 +14,7 @@ import {
   createLineEntry,
   createMaintenanceEntry,
   createMotorEntry,
+  getDefaultProductForLine,
   MAX_MOTOR_NUMBER,
   MIN_MOTOR_NUMBER,
   MOTOR_NUMBER_OPTIONS,
@@ -23,6 +26,8 @@ import {
 
 interface StructuredReportFormProps {
   operators: OperatorProfile[];
+  linesCatalog: ProductionLine[];
+  productsCatalog: ProductCatalogItem[];
   saving: boolean;
   onCancel: () => void;
   onSubmit: (drafts: ParsedReportDraft[]) => Promise<void>;
@@ -51,6 +56,8 @@ function getTodayIso(): string {
 
 export function StructuredReportForm({
   operators,
+  linesCatalog,
+  productsCatalog,
   saving,
   onCancel,
   onSubmit,
@@ -60,6 +67,19 @@ export function StructuredReportForm({
     [operators],
   );
 
+  const availableLines = useMemo(
+    () =>
+      linesCatalog.length > 0
+        ? linesCatalog.filter((l) => l.isActive).map((l) => ({ code: l.code, label: l.name }))
+        : LINE_OPTIONS.map((l) => ({ code: l.code, label: l.label })),
+    [linesCatalog],
+  );
+
+  const productOptions = useMemo(() => {
+    const activeNames = productsCatalog.filter((p) => p.isActive).map((p) => p.name);
+    return activeNames.length > 0 ? activeNames : PRODUCT_SUGGESTIONS;
+  }, [productsCatalog]);
+
   const [reportDate, setReportDate] = useState<string>(getTodayIso);
   const [shift, setShift] = useState<ShiftType>('diurno');
   const [selectedOperatorOption, setSelectedOperatorOption] = useState<string>(
@@ -67,7 +87,11 @@ export function StructuredReportForm({
   );
   const [customOperatorName, setCustomOperatorName] = useState<string>('');
   const [lines, setLines] = useState<StructuredLineEntry[]>(() => [
-    createLineEntry(LINE_OPTIONS[0].code),
+    createLineEntry(
+      availableLines[0]?.code ?? LINE_OPTIONS[0].code,
+      linesCatalog,
+      productsCatalog,
+    ),
   ]);
   const [activities, setActivities] = useState<
     Array<StructuredMaintenanceEntry & { motorsText: string }>
@@ -92,8 +116,14 @@ export function StructuredReportForm({
 
   const handleAddLine = () => {
     const usedCodes = new Set(lines.map((l) => l.lineCode));
-    const nextLine = LINE_OPTIONS.find((opt) => !usedCodes.has(opt.code)) ?? LINE_OPTIONS[0];
-    setLines((prev) => [...prev, createLineEntry(nextLine.code)]);
+    const nextLine =
+      availableLines.find((opt) => !usedCodes.has(opt.code)) ??
+      availableLines[0] ??
+      LINE_OPTIONS[0];
+    setLines((prev) => [
+      ...prev,
+      createLineEntry(nextLine.code, linesCatalog, productsCatalog),
+    ]);
     setErrorMsg(null);
   };
 
@@ -103,14 +133,18 @@ export function StructuredReportForm({
   };
 
   const handleLineCodeChange = (lineId: string, nextCode: string) => {
-    const meta = LINE_OPTIONS.find((opt) => opt.code === nextCode);
+    const suggestedProduct = getDefaultProductForLine(
+      nextCode,
+      linesCatalog,
+      productsCatalog,
+    );
     setLines((prev) =>
       prev.map((line) =>
         line.id === lineId
           ? {
               ...line,
               lineCode: nextCode,
-              productName: meta?.defaultProduct ?? line.productName,
+              productName: suggestedProduct || line.productName,
             }
           : line,
       ),
@@ -247,7 +281,7 @@ export function StructuredReportForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <datalist id="alpla-product-suggestions">
-        {PRODUCT_SUGGESTIONS.map((product) => (
+        {productOptions.map((product) => (
           <option key={product} value={product} />
         ))}
       </datalist>
@@ -339,7 +373,7 @@ export function StructuredReportForm({
           <button
             type="button"
             onClick={handleAddLine}
-            disabled={lines.length >= LINE_OPTIONS.length}
+            disabled={lines.length >= availableLines.length}
             className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -373,7 +407,7 @@ export function StructuredReportForm({
                         onChange={(e) => handleLineCodeChange(line.id, e.target.value)}
                         className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
                       >
-                        {LINE_OPTIONS.map((opt) => (
+                        {availableLines.map((opt) => (
                           <option key={opt.code} value={opt.code}>
                             {opt.label}
                           </option>
@@ -579,7 +613,7 @@ export function StructuredReportForm({
                       }
                       className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
                     >
-                      {LINE_OPTIONS.map((opt) => (
+                      {availableLines.map((opt) => (
                         <option key={opt.code} value={opt.code}>
                           {opt.label}
                         </option>

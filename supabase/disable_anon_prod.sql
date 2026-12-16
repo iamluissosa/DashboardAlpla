@@ -5,6 +5,8 @@
 -- ============================================================================
 
 DROP POLICY IF EXISTS "Anon dev read production_lines" ON public.production_lines;
+DROP POLICY IF EXISTS "Anon dev read products" ON public.products;
+DROP POLICY IF EXISTS "Anon dev read line_products" ON public.line_products;
 DROP POLICY IF EXISTS "Anon dev read operators" ON public.operators;
 DROP POLICY IF EXISTS "Anon dev all daily_reports" ON public.daily_reports;
 DROP POLICY IF EXISTS "Anon dev all production_stops" ON public.production_stops;

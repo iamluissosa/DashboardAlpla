@@ -14,15 +14,24 @@ export interface ProductionLine {
   id: string;
   code: string;
   name: string;
-  defaultProduct: string;
   isActive: boolean;
+}
+
+export interface ProductCatalogItem {
+  id: string;
+  name: string;
+  isActive: boolean;
+  lineIds: string[];
+  defaultLineIds: string[];
 }
 
 export interface ProductionStop {
   id: string;
   reportId: string;
+  lineId?: string;
   lineCode: string;
   lineName: string;
+  productId?: string;
   productName: string;
   hasStop: boolean;
   motors: number[];

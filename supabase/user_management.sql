@@ -226,6 +226,20 @@ CREATE POLICY "Users with view can read production_lines"
   TO authenticated
   USING (public.current_user_has_permission('view'));
 
+DROP POLICY IF EXISTS "Authenticated read products" ON public.products;
+CREATE POLICY "Users with view can read products"
+  ON public.products
+  FOR SELECT
+  TO authenticated
+  USING (public.current_user_has_permission('view'));
+
+DROP POLICY IF EXISTS "Authenticated read line_products" ON public.line_products;
+CREATE POLICY "Users with view can read line_products"
+  ON public.line_products
+  FOR SELECT
+  TO authenticated
+  USING (public.current_user_has_permission('view'));
+
 DROP POLICY IF EXISTS "Authenticated read operators" ON public.operators;
 CREATE POLICY "Users with view can read operators"
   ON public.operators

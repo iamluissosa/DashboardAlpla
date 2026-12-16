@@ -1,6 +1,8 @@
 import type {
   MaintenanceCategory,
   ParsedReportDraft,
+  ProductCatalogItem,
+  ProductionLine,
   ShiftType,
 } from '../types/alpla.ts';
 import { formatLineLabel, LINE_OPTIONS } from './reportEditor.ts';
@@ -52,7 +54,20 @@ export interface StructuredReportInput {
   activities: StructuredMaintenanceEntry[];
 }
 
-function getDefaultProductForLine(lineCode: string): string {
+export function getDefaultProductForLine(
+  lineCode: string,
+  lines: ProductionLine[] = [],
+  products: ProductCatalogItem[] = [],
+): string {
+  const line = lines.find((l) => l.code === lineCode);
+  if (line) {
+    const defaultProduct = products.find(
+      (p) => p.isActive && p.defaultLineIds.includes(line.id),
+    );
+    if (defaultProduct) return defaultProduct.name;
+    const assignedProduct = products.find((p) => p.isActive && p.lineIds.includes(line.id));
+    if (assignedProduct) return assignedProduct.name;
+  }
   return LINE_OPTIONS.find((l) => l.code === lineCode)?.defaultProduct ?? '';
 }
 
@@ -65,11 +80,15 @@ export function createMotorEntry(motorNumber = 1): StructuredMotorEntry {
   };
 }
 
-export function createLineEntry(lineCode = LINE_OPTIONS[0].code): StructuredLineEntry {
+export function createLineEntry(
+  lineCode = LINE_OPTIONS[0].code,
+  lines: ProductionLine[] = [],
+  products: ProductCatalogItem[] = [],
+): StructuredLineEntry {
   return {
     id: `l-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     lineCode,
-    productName: getDefaultProductForLine(lineCode),
+    productName: getDefaultProductForLine(lineCode, lines, products),
     hasReport: true,
     motorEntries: [createMotorEntry(1)],
   };

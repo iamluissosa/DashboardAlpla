@@ -1,4 +1,9 @@
-import type { DailyReport, OperatorProfile, ProductionLine } from '../types/alpla';
+import type {
+  DailyReport,
+  OperatorProfile,
+  ProductCatalogItem,
+  ProductionLine,
+} from '../types/alpla';
 
 export const SEED_OPERATORS: OperatorProfile[] = [
   {
@@ -62,10 +67,41 @@ export const SEED_OPERATORS: OperatorProfile[] = [
 ];
 
 export const SEED_LINES: ProductionLine[] = [
-  { id: 'line-07', code: '07', name: 'Línea 07', defaultProduct: 'Agua Nevada 355 ML', isActive: true },
-  { id: 'line-08', code: '08', name: 'Línea 08', defaultProduct: 'Coca-Cola 2 Lts', isActive: true },
-  { id: 'line-17', code: '17', name: 'Línea 17', defaultProduct: 'Coca-Cola 1 Lts', isActive: true },
-  { id: 'line-fresh', code: 'fresh', name: 'Línea Fresh', defaultProduct: 'Fresh 500 ML', isActive: true },
+  { id: 'line-07', code: '07', name: 'Línea 07', isActive: true },
+  { id: 'line-08', code: '08', name: 'Línea 08', isActive: true },
+  { id: 'line-17', code: '17', name: 'Línea 17', isActive: true },
+  { id: 'line-fresh', code: 'fresh', name: 'Línea Fresh', isActive: true },
+];
+
+export const SEED_PRODUCTS: ProductCatalogItem[] = [
+  {
+    id: 'prod-agua-nevada-355',
+    name: 'Agua Nevada 355 ML',
+    isActive: true,
+    lineIds: ['line-07'],
+    defaultLineIds: ['line-07'],
+  },
+  {
+    id: 'prod-coca-cola-2l',
+    name: 'Coca-Cola 2 Lts',
+    isActive: true,
+    lineIds: ['line-08'],
+    defaultLineIds: ['line-08'],
+  },
+  {
+    id: 'prod-coca-cola-1l',
+    name: 'Coca-Cola 1 Lts',
+    isActive: true,
+    lineIds: ['line-17'],
+    defaultLineIds: ['line-17'],
+  },
+  {
+    id: 'prod-fresh-500',
+    name: 'Fresh 500 ML',
+    isActive: true,
+    lineIds: ['line-fresh'],
+    defaultLineIds: ['line-fresh'],
+  },
 ];
 
 export const SEED_REPORTS: DailyReport[] = [

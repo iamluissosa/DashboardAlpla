@@ -1,6 +1,18 @@
-import { SEED_OPERATORS, SEED_REPORTS } from '../data/seedData';
+import {
+  SEED_LINES,
+  SEED_OPERATORS,
+  SEED_PRODUCTS,
+  SEED_REPORTS,
+} from '../data/seedData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import type { DailyReport, OperatorProfile, OperatorRole, ParsedReportDraft } from '../types/alpla';
+import type {
+  DailyReport,
+  OperatorProfile,
+  OperatorRole,
+  ParsedReportDraft,
+  ProductCatalogItem,
+  ProductionLine,
+} from '../types/alpla';
 
 const STORAGE_KEY = 'alpla_dashboard_reports_v1';
 
@@ -470,5 +482,132 @@ export async function fetchOperators(): Promise<{
   return {
     operators: SEED_OPERATORS,
     source: 'local',
+  };
+}
+
+interface SupabaseLineRow {
+  id: string;
+  code: string;
+  name: string;
+  is_active: boolean;
+  default_product?: string | null;
+}
+
+interface SupabaseProductRow {
+  id: string;
+  name: string;
+  is_active: boolean;
+}
+
+interface SupabaseLineProductRow {
+  line_id: string;
+  product_id: string;
+  is_default: boolean;
+}
+
+export async function fetchCatalogs(): Promise<{
+  lines: ProductionLine[];
+  products: ProductCatalogItem[];
+  source: 'supabase' | 'local';
+  hasProductsTable: boolean;
+}> {
+  if (isSupabaseConfigured && supabase) {
+    const [linesRes, productsRes, relationsRes] = await Promise.all([
+      supabase
+        .from('production_lines')
+        .select('*')
+        .eq('is_active', true)
+        .order('code', { ascending: true }),
+      supabase
+        .from('products')
+        .select('id, name, is_active')
+        .eq('is_active', true)
+        .order('name', { ascending: true }),
+      supabase.from('line_products').select('line_id, product_id, is_default'),
+    ]);
+
+    const rawLines = !linesRes.error && linesRes.data ? (linesRes.data as SupabaseLineRow[]) : [];
+    const lines: ProductionLine[] =
+      rawLines.length > 0
+        ? rawLines.map((l) => ({
+            id: l.id,
+            code: l.code,
+            name: l.name,
+            isActive: l.is_active,
+          }))
+        : SEED_LINES;
+
+    const hasProductsTable = !productsRes.error && Array.isArray(productsRes.data);
+    if (hasProductsTable && (productsRes.data as SupabaseProductRow[]).length > 0) {
+      const relations =
+        !relationsRes.error && relationsRes.data
+          ? (relationsRes.data as SupabaseLineProductRow[])
+          : [];
+
+      const lineIdsByProduct = new Map<string, string[]>();
+      const defaultLineIdsByProduct = new Map<string, string[]>();
+      for (const rel of relations) {
+        const list = lineIdsByProduct.get(rel.product_id) ?? [];
+        list.push(rel.line_id);
+        lineIdsByProduct.set(rel.product_id, list);
+
+        if (rel.is_default) {
+          const defList = defaultLineIdsByProduct.get(rel.product_id) ?? [];
+          defList.push(rel.line_id);
+          defaultLineIdsByProduct.set(rel.product_id, defList);
+        }
+      }
+
+      const products: ProductCatalogItem[] = (productsRes.data as SupabaseProductRow[]).map(
+        (p) => ({
+          id: p.id,
+          name: p.name,
+          isActive: p.is_active,
+          lineIds: lineIdsByProduct.get(p.id) ?? [],
+          defaultLineIds: defaultLineIdsByProduct.get(p.id) ?? [],
+        }),
+      );
+
+      return {
+        lines,
+        products,
+        source: rawLines.length > 0 ? 'supabase' : 'local',
+        hasProductsTable: true,
+      };
+    }
+
+    // Fallback previo a migración si production_lines aún conserva default_product
+    if (rawLines.length > 0) {
+      const legacyProductsMap = new Map<string, ProductCatalogItem>();
+      for (const row of rawLines) {
+        const prodName = row.default_product?.trim();
+        if (!prodName) continue;
+        const existing = legacyProductsMap.get(prodName) ?? {
+          id: `legacy-${prodName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+          name: prodName,
+          isActive: true,
+          lineIds: [],
+          defaultLineIds: [],
+        };
+        existing.lineIds.push(row.id);
+        existing.defaultLineIds.push(row.id);
+        legacyProductsMap.set(prodName, existing);
+      }
+
+      return {
+        lines,
+        products:
+          legacyProductsMap.size > 0 ? Array.from(legacyProductsMap.values()) : SEED_PRODUCTS,
+        source: 'supabase',
+        hasProductsTable: false,
+      };
+    }
+  }
+
+  return {
+    lines: SEED_LINES,
+    products: SEED_PRODUCTS,
+    source: 'local',
+    hasProductsTable: false,
   };
 }
