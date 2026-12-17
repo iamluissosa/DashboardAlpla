@@ -100,3 +100,66 @@ export interface OperatorProfile {
   rotationPattern: string;
   isActive: boolean;
 }
+
+export type MotorType =
+  | 'inducion_ac'
+  | 'servomotor'
+  | 'motorreductor'
+  | 'dc'
+  | 'otro';
+
+export type MotorDriveType =
+  | 'directo'
+  | 'arrancador_suave'
+  | 'vfd'
+  | 'servodrive';
+
+export type MotorCriticality = 'alta' | 'media' | 'baja';
+
+export type MotorSpeedTier = 'baja' | 'media' | 'alta';
+
+export interface MotorSpeedProfile {
+  id: string;
+  motorId: string;
+  speedTier: MotorSpeedTier;
+  label: string;
+  rpm?: number;
+  frequencyHz?: number;
+  expectedCurrentA?: number;
+  lineSpeedUnitsPerMin?: number;
+  isDefault: boolean;
+  sortOrder: number;
+}
+
+export interface LineMotor {
+  id: string;
+  lineId: string;
+  lineCode: string;
+  lineName: string;
+  motorNumber: number;
+  name: string;
+  positionLabel?: string;
+  manufacturer?: string;
+  model?: string;
+  serialNumber?: string;
+  motorType: MotorType;
+  powerKw?: number;
+  powerHp?: number;
+  voltageV?: number;
+  ratedCurrentA?: number;
+  nominalRpm?: number;
+  frequencyHz?: number;
+  frameSize?: string;
+  insulationClass?: string;
+  ipRating?: string;
+  driveType: MotorDriveType;
+  criticality: MotorCriticality;
+  installationDate?: string;
+  lastMaintenanceDate?: string;
+  notes?: string;
+  isActive: boolean;
+  speeds: MotorSpeedProfile[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+

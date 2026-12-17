@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Database, Factory, Layers, LogOut, Plus, RotateCcw, ShieldAlert, Trash2, Users } from 'lucide-react';
+import { Cpu, Database, Factory, Layers, LogOut, Plus, RotateCcw, ShieldAlert, Trash2, Users } from 'lucide-react';
 import { ConfirmClearReportsModal, type DeleteScope } from './components/ConfirmClearReportsModal';
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
@@ -8,6 +8,7 @@ import { KpiCards } from './components/KpiCards';
 import { LinesProductsModal } from './components/LinesProductsModal';
 import { LoginScreen } from './components/LoginScreen';
 import { MaintenanceLog } from './components/MaintenanceLog';
+import { MotorsCatalogModal } from './components/MotorsCatalogModal';
 import { OperatorsTable } from './components/OperatorsTable';
 import { ProductionStopsTable } from './components/ProductionStopsTable';
 import { ReportImporterModal } from './components/ReportImporterModal';
@@ -55,6 +56,7 @@ export function App() {
   const [clearModalOpen, setClearModalOpen] = useState(false);
   const [usersModalOpen, setUsersModalOpen] = useState(false);
   const [catalogModalOpen, setCatalogModalOpen] = useState(false);
+  const [motorsModalOpen, setMotorsModalOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [needsSqlSetup, setNeedsSqlSetup] = useState(false);
   const [editingTarget, setEditingTarget] = useState<{
@@ -404,6 +406,18 @@ export function App() {
               </button>
             )}
 
+            {canView && (
+              <button
+                type="button"
+                onClick={() => setMotorsModalOpen(true)}
+                title="Asociar motores a líneas, velocidades y ficha técnica"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
+              >
+                <Cpu className="h-3.5 w-3.5" />
+                Motores
+              </button>
+            )}
+
             {canEdit && (
               <button
                 type="button"
@@ -543,6 +557,18 @@ export function App() {
             setLines(nextLines);
             setProducts(nextProducts);
           }}
+        />
+      )}
+
+      {canView && (
+        <MotorsCatalogModal
+          open={motorsModalOpen}
+          source={source}
+          lines={lines}
+          motorMetrics={motorMetrics}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          onClose={() => setMotorsModalOpen(false)}
         />
       )}
 
