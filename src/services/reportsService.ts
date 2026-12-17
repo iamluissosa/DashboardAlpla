@@ -108,34 +108,79 @@ function writeLocalReports(reports: DailyReport[]): void {
   }
 }
 
-export async function fetchReports(): Promise<{
+export interface FetchReportsOptions {
+  dateFrom?: string;
+  dateTo?: string;
+  reportType?: DailyReport['reportType'];
+  limit?: number;
+  offset?: number;
+}
+
+export async function fetchReports(options: FetchReportsOptions = {}): Promise<{
   reports: DailyReport[];
+  totalCount: number;
   source: 'supabase' | 'local';
   error?: string;
 }> {
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    let query = supabase
       .from('daily_reports')
-      .select('*, production_stops(*), maintenance_activities(*)')
+      .select('*, production_stops(*), maintenance_activities(*)', { count: 'exact' })
       .order('report_date', { ascending: false })
       .order('created_at', { ascending: false });
+
+    if (options.dateFrom) {
+      query = query.gte('report_date', options.dateFrom);
+    }
+    if (options.dateTo) {
+      query = query.lte('report_date', options.dateTo);
+    }
+    if (options.reportType) {
+      query = query.eq('report_type', options.reportType);
+    }
+    if (typeof options.limit === 'number' && options.limit > 0) {
+      const from = Math.max(0, options.offset ?? 0);
+      query = query.range(from, from + options.limit - 1);
+    }
+
+    const { data, count, error } = await query;
 
     if (!error && data) {
       return {
         reports: (data as SupabaseReportRow[]).map(mapSupabaseRow),
+        totalCount: count ?? data.length,
         source: 'supabase',
       };
     }
 
+    const localFallback = readLocalReports();
     return {
-      reports: readLocalReports(),
+      reports: localFallback,
+      totalCount: localFallback.length,
       source: 'local',
       error: error?.message ?? 'No se pudo consultar Supabase; usando respaldo local.',
     };
   }
 
+  let local = readLocalReports();
+  if (options.dateFrom) {
+    local = local.filter((r) => r.reportDate >= options.dateFrom!);
+  }
+  if (options.dateTo) {
+    local = local.filter((r) => r.reportDate <= options.dateTo!);
+  }
+  if (options.reportType) {
+    local = local.filter((r) => r.reportType === options.reportType);
+  }
+  const totalCount = local.length;
+  if (typeof options.limit === 'number' && options.limit > 0) {
+    const from = Math.max(0, options.offset ?? 0);
+    local = local.slice(from, from + options.limit);
+  }
+
   return {
-    reports: readLocalReports(),
+    reports: local,
+    totalCount,
     source: 'local',
   };
 }

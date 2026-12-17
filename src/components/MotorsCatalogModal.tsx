@@ -45,6 +45,7 @@ import {
 
 interface MotorsCatalogModalProps {
   open: boolean;
+  inline?: boolean;
   source: 'supabase' | 'local';
   lines: ProductionLine[];
   motorMetrics: MotorMetric[];
@@ -162,6 +163,7 @@ function parseOptionalNumber(raw: string): number | undefined {
 
 export function MotorsCatalogModal({
   open,
+  inline = false,
   source,
   lines,
   motorMetrics,
@@ -187,6 +189,7 @@ export function MotorsCatalogModal({
   const [confirmDelete, setConfirmDelete] = useState<LineMotor | null>(null);
 
   useEffect(() => {
+    if (inline) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) {
@@ -194,7 +197,7 @@ export function MotorsCatalogModal({
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open]);
+  }, [open, inline]);
 
   useEffect(() => {
     if (!open) return;
@@ -385,12 +388,8 @@ export function MotorsCatalogModal({
     (tier) => !form.speeds.some((s) => s.speedTier === tier),
   );
 
-  return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      className="m-auto w-full max-w-6xl rounded-2xl border border-slate-800 bg-slate-950 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
-    >
+  const content = (
+    <>
       <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
@@ -406,17 +405,19 @@ export function MotorsCatalogModal({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-          aria-label="Cerrar modal de motores"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        {!inline && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            aria-label="Cerrar modal de motores"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
-      <div className="max-h-[78vh] space-y-4 overflow-y-auto px-6 py-5">
+      <div className={`${inline ? 'space-y-4 p-6' : 'max-h-[78vh] space-y-4 overflow-y-auto px-6 py-5'}`}>
         {needsSqlSetup && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
             Ejecuta la migración{' '}
@@ -1186,6 +1187,24 @@ export function MotorsCatalogModal({
           </div>
         )}
       </div>
+    </>
+  );
+
+  if (inline) {
+    return (
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/50 shadow-xl">
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      className="m-auto w-full max-w-6xl rounded-2xl border border-slate-800 bg-slate-950 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+    >
+      {content}
     </dialog>
   );
 }

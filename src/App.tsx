@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Cpu, Database, Factory, Layers, LogOut, Plus, RotateCcw, ShieldAlert, Trash2, Users } from 'lucide-react';
+import { Database, LogOut, Plus, RotateCcw, ShieldAlert, Trash2 } from 'lucide-react';
+import { AppSidebar } from './components/AppSidebar';
 import { ConfirmClearReportsModal, type DeleteScope } from './components/ConfirmClearReportsModal';
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
@@ -38,6 +39,12 @@ import {
   matchesDateFilter,
   type DateFilterMode,
 } from './utils/dateFilters';
+import {
+  formatModuleHash,
+  getVisibleNavModules,
+  parseModuleFromHash,
+  type AppModuleId,
+} from './utils/navigation';
 import { getAccessSummaryLabel, hasUserPermission } from './utils/userPermissions';
 
 export function App() {
@@ -56,7 +63,9 @@ export function App() {
   const [clearModalOpen, setClearModalOpen] = useState(false);
   const [usersModalOpen, setUsersModalOpen] = useState(false);
   const [catalogModalOpen, setCatalogModalOpen] = useState(false);
-  const [motorsModalOpen, setMotorsModalOpen] = useState(false);
+  const [activeModule, setActiveModule] = useState<AppModuleId>(() =>
+    typeof window !== 'undefined' ? parseModuleFromHash(window.location.hash) : 'resumen',
+  );
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [needsSqlSetup, setNeedsSqlSetup] = useState(false);
   const [editingTarget, setEditingTarget] = useState<{
@@ -130,6 +139,26 @@ export function App() {
   const canEdit = hasUserPermission(currentUser, 'canEdit');
   const canDelete = hasUserPermission(currentUser, 'canDelete');
   const isAdmin = hasUserPermission(currentUser, 'isAdmin');
+  const visibleModules = useMemo(
+    () => getVisibleNavModules(currentUser),
+    [currentUser],
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActiveModule(parseModuleFromHash(window.location.hash));
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const handleSelectModule = (nextModule: AppModuleId) => {
+    setActiveModule(nextModule);
+    const nextHash = formatModuleHash(nextModule);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  };
 
   const rawDates = useMemo(
     () => Array.from(new Set(reports.map((r) => r.reportDate))),
@@ -303,18 +332,28 @@ export function App() {
     );
   }
 
+  const activeModuleMeta =
+    visibleModules.find((m) => m.id === activeModule) ?? visibleModules[0];
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30">
-              <Factory className="h-5 w-5" />
-            </div>
+    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 lg:flex-row">
+      <AppSidebar
+        modules={visibleModules}
+        activeModule={activeModule}
+        onSelectModule={handleSelectModule}
+        canEdit={canEdit}
+        isAdmin={isAdmin}
+        onOpenCatalogs={() => setCatalogModalOpen(true)}
+        onOpenUsers={() => setUsersModalOpen(true)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-lg font-bold tracking-tight text-white">
-                  Alpla · Control Operativo
+                <h1 className="text-base font-bold tracking-tight text-white sm:text-lg">
+                  {activeModuleMeta?.label ?? 'Alpla · Control Operativo'}
                 </h1>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
@@ -328,10 +367,10 @@ export function App() {
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Monitoreo diario de líneas de envasado, paradas de motores y mantenimiento
+                {activeModuleMeta?.description ??
+                  'Monitoreo diario de líneas de envasado, paradas de motores y mantenimiento'}
               </p>
             </div>
-          </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <select
@@ -406,30 +445,6 @@ export function App() {
               </button>
             )}
 
-            {canView && (
-              <button
-                type="button"
-                onClick={() => setMotorsModalOpen(true)}
-                title="Asociar motores a líneas, velocidades y ficha técnica"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
-              >
-                <Cpu className="h-3.5 w-3.5" />
-                Motores
-              </button>
-            )}
-
-            {canEdit && (
-              <button
-                type="button"
-                onClick={() => setCatalogModalOpen(true)}
-                title="Actualizar datos de líneas de producción y productos"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
-              >
-                <Layers className="h-3.5 w-3.5" />
-                Líneas y Productos
-              </button>
-            )}
-
             {canUpload && (
               <button
                 type="button"
@@ -438,18 +453,6 @@ export function App() {
               >
                 <Plus className="h-4 w-4" />
                 Importar Reporte
-              </button>
-            )}
-
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => setUsersModalOpen(true)}
-                title="Administrar usuarios y permisos del dashboard"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/30 bg-violet-500/15 px-3 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/25"
-              >
-                <Users className="h-3.5 w-3.5" />
-                Usuarios
               </button>
             )}
 
@@ -488,41 +491,72 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {bannerError && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-            {bannerError}
-          </div>
-        )}
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
+          {bannerError && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+              {bannerError}
+            </div>
+          )}
 
-        {loading ? (
-          <div className="py-16 text-center text-sm text-slate-400">
-            Cargando información operativa de Alpla...
-          </div>
-        ) : (
-          <>
-            <KpiCards reports={filteredReports} topMotor={motorMetrics[0] ?? null} />
-            <DowntimeCharts
-              reports={filteredReports}
-              motorMetrics={motorMetrics}
-              operators={operators}
-            />
-            <ProductionStopsTable
-              reports={filteredReports}
-              onEditReport={
-                canEdit ? (reportId, itemId) => setEditingTarget({ reportId, itemId }) : undefined
-              }
-            />
-            <MaintenanceLog
-              reports={filteredReports}
-              onEditReport={
-                canEdit ? (reportId, itemId) => setEditingTarget({ reportId, itemId }) : undefined
-              }
-            />
-            <OperatorsTable operators={operators} />
-          </>
-        )}
-      </main>
+          {loading ? (
+            <div className="py-16 text-center text-sm text-slate-400">
+              Cargando información operativa de Alpla...
+            </div>
+          ) : (
+            <>
+              {activeModule === 'resumen' && (
+                <>
+                  <KpiCards reports={filteredReports} topMotor={motorMetrics[0] ?? null} />
+                  <DowntimeCharts
+                    reports={filteredReports}
+                    motorMetrics={motorMetrics}
+                    operators={operators}
+                  />
+                </>
+              )}
+
+              {activeModule === 'operacion' && (
+                <ProductionStopsTable
+                  reports={filteredReports}
+                  onEditReport={
+                    canEdit
+                      ? (reportId, itemId) => setEditingTarget({ reportId, itemId })
+                      : undefined
+                  }
+                />
+              )}
+
+              {activeModule === 'mantenimiento' && (
+                <MaintenanceLog
+                  reports={filteredReports}
+                  onEditReport={
+                    canEdit
+                      ? (reportId, itemId) => setEditingTarget({ reportId, itemId })
+                      : undefined
+                  }
+                />
+              )}
+
+              {activeModule === 'motores' && (
+                <MotorsCatalogModal
+                  open
+                  inline
+                  source={source}
+                  lines={lines}
+                  motorMetrics={motorMetrics}
+                  canEdit={canEdit}
+                  canDelete={canDelete}
+                  onClose={() => handleSelectModule('resumen')}
+                />
+              )}
+
+              {activeModule === 'personal' && (
+                <OperatorsTable operators={operators} />
+              )}
+            </>
+          )}
+        </main>
+      </div>
 
       {canUpload && (
         <ReportImporterModal
@@ -557,18 +591,6 @@ export function App() {
             setLines(nextLines);
             setProducts(nextProducts);
           }}
-        />
-      )}
-
-      {canView && (
-        <MotorsCatalogModal
-          open={motorsModalOpen}
-          source={source}
-          lines={lines}
-          motorMetrics={motorMetrics}
-          canEdit={canEdit}
-          canDelete={canDelete}
-          onClose={() => setMotorsModalOpen(false)}
         />
       )}
 
