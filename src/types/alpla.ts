@@ -183,3 +183,62 @@ export interface LineMotor {
   updatedAt?: string;
 }
 
+export type WorkOrderType =
+  | 'preventivo'
+  | 'correctivo'
+  | 'predictivo'
+  | 'mejora'
+  | 'dano_externo';
+
+export type WorkOrderPriority = 'critica' | 'alta' | 'media' | 'baja';
+
+export type WorkOrderStatus =
+  | 'abierta'
+  | 'en_proceso'
+  | 'espera_refaccion'
+  | 'resuelta'
+  | 'verificada';
+
+export interface WorkOrder {
+  id: string;
+  orderCode: string;
+  lineId?: string;
+  lineCode: string;
+  lineName: string;
+  motorId?: string;
+  motorNumber?: number;
+  sourceStopId?: string;
+  title: string;
+  description?: string;
+  orderType: WorkOrderType;
+  priority: WorkOrderPriority;
+  status: WorkOrderStatus;
+  assignedTo?: string;
+  dueDate?: string;
+  estimatedMinutes?: number;
+  actualMinutes?: number;
+  isExternalDamage: boolean;
+  responsibleParty?: string;
+  resolutionNotes?: string;
+  closedAt?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface PreventivePlan {
+  id: string;
+  lineId?: string;
+  lineCode: string;
+  lineName: string;
+  motorId?: string;
+  motorNumber?: number;
+  title: string;
+  frequencyDays: number;
+  nextDueDate: string;
+  lastCompletedDate?: string;
+  assignedTo?: string;
+  checklist?: string;
+  isActive: boolean;
+  createdAt?: string;
+}
+

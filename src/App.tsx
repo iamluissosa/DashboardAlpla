@@ -14,6 +14,10 @@ import { OperatorsTable } from './components/OperatorsTable';
 import { ProductionStopsTable } from './components/ProductionStopsTable';
 import { ReportImporterModal } from './components/ReportImporterModal';
 import { UserManagementModal } from './components/UserManagementModal';
+import {
+  WorkOrdersPanel,
+  type StopToWorkOrderDraft,
+} from './components/WorkOrdersPanel';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import {
   deleteReportsByIds,
@@ -68,6 +72,7 @@ export function App() {
   const [activeModule, setActiveModule] = useState<AppModuleId>(() =>
     typeof window !== 'undefined' ? parseModuleFromHash(window.location.hash) : 'resumen',
   );
+  const [draftWorkOrder, setDraftWorkOrder] = useState<StopToWorkOrderDraft | null>(null);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [needsSqlSetup, setNeedsSqlSetup] = useState(false);
   const [editingTarget, setEditingTarget] = useState<{
@@ -541,18 +546,36 @@ export function App() {
                       : undefined
                   }
                   onUpdateHandover={canEdit ? handleUpdateHandover : undefined}
+                  onCreateWorkOrder={
+                    canEdit || canUpload
+                      ? (draft) => {
+                          setDraftWorkOrder(draft);
+                          handleSelectModule('mantenimiento');
+                        }
+                      : undefined
+                  }
                 />
               )}
 
               {activeModule === 'mantenimiento' && (
-                <MaintenanceLog
-                  reports={filteredReports}
-                  onEditReport={
-                    canEdit
-                      ? (reportId, itemId) => setEditingTarget({ reportId, itemId })
-                      : undefined
-                  }
-                />
+                <>
+                  <WorkOrdersPanel
+                    lines={lines}
+                    operators={operators}
+                    canEdit={canEdit}
+                    canDelete={canDelete}
+                    draftFromStop={draftWorkOrder}
+                    onClearDraftFromStop={() => setDraftWorkOrder(null)}
+                  />
+                  <MaintenanceLog
+                    reports={filteredReports}
+                    onEditReport={
+                      canEdit
+                        ? (reportId, itemId) => setEditingTarget({ reportId, itemId })
+                        : undefined
+                    }
+                  />
+                </>
               )}
 
               {activeModule === 'motores' && (

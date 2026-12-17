@@ -5,9 +5,11 @@ import {
   Pencil,
   ChevronDown,
   ClipboardCheck,
+  Wrench,
 } from 'lucide-react';
 import type { DailyReport, HandoverStatus } from '../types/alpla';
 import { STOP_CATEGORY_LABELS } from '../utils/chartMetrics';
+import type { StopToWorkOrderDraft } from './WorkOrdersPanel';
 
 interface ProductionStopsTableProps {
   reports: DailyReport[];
@@ -17,6 +19,7 @@ interface ProductionStopsTableProps {
     status: HandoverStatus,
     notes?: string,
   ) => Promise<void>;
+  onCreateWorkOrder?: (draft: StopToWorkOrderDraft) => void;
 }
 
 const SHIFT_LABELS: Record<DailyReport['shift'], string> = {
@@ -29,6 +32,7 @@ export function ProductionStopsTable({
   reports,
   onEditReport,
   onUpdateHandover,
+  onCreateWorkOrder,
 }: ProductionStopsTableProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'stops' | 'clean'>('all');
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -174,13 +178,18 @@ export function ProductionStopsTable({
               <th className="py-3 pr-4 font-medium">Línea / Producto</th>
               <th className="py-3 pr-4 font-medium">Estado / Motores</th>
               <th className="py-3 pr-4 text-right font-medium">Tiempo</th>
-              {onEditReport && <th className="py-3 text-right font-medium">Acción</th>}
+              {(onEditReport || onCreateWorkOrder) && (
+                <th className="py-3 text-right font-medium">Acción</th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/70">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={onEditReport ? 7 : 6} className="py-8 text-center text-slate-400">
+                <td
+                  colSpan={onEditReport || onCreateWorkOrder ? 7 : 6}
+                  className="py-8 text-center text-slate-400"
+                >
                   No hay registros para el filtro seleccionado.
                 </td>
               </tr>
@@ -250,18 +259,47 @@ export function ProductionStopsTable({
                       <span className="text-slate-500">0 min</span>
                     )}
                   </td>
-                  {onEditReport && (
+                  {(onEditReport || onCreateWorkOrder) && (
                     <td className="py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onEditReport(row.reportId, row.id)}
-                        title="Modificar este reporte"
-                        aria-label={`Modificar reporte del ${row.reportDate} en ${row.lineName}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:border-sky-500/50 hover:bg-sky-500/15 hover:text-sky-300"
-                      >
-                        <Pencil className="h-3 w-3" />
-                        Editar
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        {onCreateWorkOrder && row.hasStop && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onCreateWorkOrder({
+                                sourceStopId: row.id,
+                                lineCode: row.lineCode,
+                                motorNumber: row.motors[0],
+                                title: `Atender parada en ${row.lineName}${
+                                  row.motors.length > 0
+                                    ? ` (Motor ${row.motors.map((m) => `M${String(m).padStart(2, '0')}`).join(', ')})`
+                                    : ''
+                                }`,
+                                description:
+                                  row.rootCause ||
+                                  `Parada de ${row.downtimeMinutes} min reportada el ${row.reportDate} por ${row.operatorName}.`,
+                              })
+                            }
+                            title="Generar Orden de Trabajo desde esta parada"
+                            className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-medium text-amber-200 transition hover:bg-amber-500/20"
+                          >
+                            <Wrench className="h-3 w-3" />
+                            Crear OT
+                          </button>
+                        )}
+                        {onEditReport && (
+                          <button
+                            type="button"
+                            onClick={() => onEditReport(row.reportId, row.id)}
+                            title="Modificar este reporte"
+                            aria-label={`Modificar reporte del ${row.reportDate} en ${row.lineName}`}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:border-sky-500/50 hover:bg-sky-500/15 hover:text-sky-300"
+                          >
+                            <Pencil className="h-3 w-3" />
+                            Editar
+                          </button>
+                        )}
+                      </div>
                     </td>
                   )}
                 </tr>
