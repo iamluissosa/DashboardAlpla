@@ -10,6 +10,7 @@ describe('navigation', () => {
   it('resuelve el módulo correcto desde el hash URL y usa resumen como fallback', () => {
     assert.equal(parseModuleFromHash('#/motores'), 'motores');
     assert.equal(parseModuleFromHash('#/operacion'), 'operacion');
+    assert.equal(parseModuleFromHash('#/captura'), 'captura');
     assert.equal(parseModuleFromHash('#/mantenimiento'), 'mantenimiento');
     assert.equal(parseModuleFromHash('#/personal'), 'personal');
     assert.equal(parseModuleFromHash('#/auditoria'), 'auditoria');
@@ -43,6 +44,16 @@ describe('navigation', () => {
         isAdmin: false,
       }).length,
       5,
+    );
+    assert.equal(
+      getVisibleNavModules({
+        canView: true,
+        canUpload: true,
+        canEdit: false,
+        canDelete: false,
+        isAdmin: false,
+      }).some((m) => m.id === 'captura'),
+      true,
     );
   });
 });

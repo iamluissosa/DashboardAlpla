@@ -1,0 +1,24 @@
+{
+  "name": "Alpla · Control Operativo",
+  "short_name": "Alpla Paradas",
+  "description": "Registro móvil de paradas de producción y control operativo de líneas",
+  "start_url": "/#/captura",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

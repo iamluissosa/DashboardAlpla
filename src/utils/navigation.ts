@@ -3,6 +3,7 @@ import type { UserPermissions } from '../types/users';
 export type AppModuleId =
   | 'resumen'
   | 'operacion'
+  | 'captura'
   | 'mantenimiento'
   | 'motores'
   | 'personal'
@@ -30,6 +31,13 @@ export const APP_NAV_MODULES: NavModuleItem[] = [
     shortLabel: 'Operación',
     description: 'Paradas por línea, motor, turno e importación de reportes',
     requiredPermission: 'canView',
+  },
+  {
+    id: 'captura',
+    label: 'Captura Móvil',
+    shortLabel: 'Captura',
+    description: 'Registro rápido de paradas de producción optimizado para celular',
+    requiredPermission: 'canUpload',
   },
   {
     id: 'mantenimiento',

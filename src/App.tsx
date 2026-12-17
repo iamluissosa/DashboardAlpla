@@ -10,6 +10,7 @@ import { KpiCards } from './components/KpiCards';
 import { LinesProductsModal } from './components/LinesProductsModal';
 import { LoginScreen } from './components/LoginScreen';
 import { MaintenanceLog } from './components/MaintenanceLog';
+import { MobileStopCapture } from './components/MobileStopCapture';
 import { MotorsCatalogModal } from './components/MotorsCatalogModal';
 import { OperationalAlertsBanner } from './components/OperationalAlertsBanner';
 import { OperatorsTable } from './components/OperatorsTable';
@@ -561,6 +562,17 @@ export function App() {
                         }
                       : undefined
                   }
+                />
+              )}
+
+              {activeModule === 'captura' && canUpload && (
+                <MobileStopCapture
+                  operators={operators}
+                  linesCatalog={lines}
+                  productsCatalog={products}
+                  currentUserName={currentUser?.fullName}
+                  onSaveDrafts={handleSaveDrafts}
+                  onNavigateToLog={() => handleSelectModule('operacion')}
                 />
               )}
 

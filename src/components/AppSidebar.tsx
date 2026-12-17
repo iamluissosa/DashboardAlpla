@@ -5,6 +5,7 @@ import {
   Layers,
   LayoutDashboard,
   Shield,
+  Smartphone,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ interface AppSidebarProps {
 const MODULE_ICONS: Record<AppModuleId, typeof LayoutDashboard> = {
   resumen: LayoutDashboard,
   operacion: Activity,
+  captura: Smartphone,
   mantenimiento: Wrench,
   motores: Cpu,
   personal: Users,
