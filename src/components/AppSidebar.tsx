@@ -4,6 +4,7 @@ import {
   Factory,
   Layers,
   LayoutDashboard,
+  Shield,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ const MODULE_ICONS: Record<AppModuleId, typeof LayoutDashboard> = {
   mantenimiento: Wrench,
   motores: Cpu,
   personal: Users,
+  auditoria: Shield,
 };
 
 export function AppSidebar({

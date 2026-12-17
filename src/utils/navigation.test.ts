@@ -12,6 +12,7 @@ describe('navigation', () => {
     assert.equal(parseModuleFromHash('#/operacion'), 'operacion');
     assert.equal(parseModuleFromHash('#/mantenimiento'), 'mantenimiento');
     assert.equal(parseModuleFromHash('#/personal'), 'personal');
+    assert.equal(parseModuleFromHash('#/auditoria'), 'auditoria');
     assert.equal(parseModuleFromHash(''), 'resumen');
     assert.equal(parseModuleFromHash('#/desconocido'), 'resumen');
   });

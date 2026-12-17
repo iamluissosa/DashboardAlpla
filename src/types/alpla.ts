@@ -242,3 +242,30 @@ export interface PreventivePlan {
   createdAt?: string;
 }
 
+export type AuditAction = 'INSERT' | 'UPDATE' | 'DELETE';
+
+export interface AuditLogEntry {
+  id: string;
+  tableName: string;
+  recordId: string;
+  action: AuditAction;
+  oldData?: Record<string, unknown> | null;
+  newData?: Record<string, unknown> | null;
+  performedBy?: string;
+  performedByEmail?: string;
+  createdAt: string;
+}
+
+export type IncomingDraftStatus = 'pendiente' | 'aprobado' | 'descartado';
+
+export interface IncomingReportDraft {
+  id: string;
+  sourceChannel: 'whatsapp' | 'api' | 'manual';
+  senderName?: string;
+  rawText: string;
+  status: IncomingDraftStatus;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt: string;
+}
+

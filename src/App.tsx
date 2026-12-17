@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Database, LogOut, Plus, RotateCcw, ShieldAlert, Trash2 } from 'lucide-react';
 import { AppSidebar } from './components/AppSidebar';
+import { AuditAndIngestPanel } from './components/AuditAndIngestPanel';
 import { ConfirmClearReportsModal, type DeleteScope } from './components/ConfirmClearReportsModal';
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
@@ -602,6 +603,15 @@ export function App() {
                   operators={operators}
                   canEdit={canEdit}
                   onOperatorsUpdated={(nextOperators) => setOperators(nextOperators)}
+                />
+              )}
+
+              {activeModule === 'auditoria' && (
+                <AuditAndIngestPanel
+                  isAdmin={isAdmin}
+                  canUpload={canUpload}
+                  reviewerName={currentUser?.fullName ?? 'Supervisor'}
+                  onApproveDrafts={handleSaveDrafts}
                 />
               )}
             </>

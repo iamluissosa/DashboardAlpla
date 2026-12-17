@@ -5,7 +5,8 @@ export type AppModuleId =
   | 'operacion'
   | 'mantenimiento'
   | 'motores'
-  | 'personal';
+  | 'personal'
+  | 'auditoria';
 
 export interface NavModuleItem {
   id: AppModuleId;
@@ -50,6 +51,13 @@ export const APP_NAV_MODULES: NavModuleItem[] = [
     shortLabel: 'Personal',
     description: 'Operadores, grupos de trabajo y administración de usuarios',
     requiredPermission: 'canView',
+  },
+  {
+    id: 'auditoria',
+    label: 'Auditoría e Ingesta',
+    shortLabel: 'Auditoría',
+    description: 'Bandeja de borradores WhatsApp/Webhook y bitácora de auditoría',
+    requiredPermission: 'canUpload',
   },
 ];
 
