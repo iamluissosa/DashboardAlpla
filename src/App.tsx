@@ -10,6 +10,7 @@ import { LinesProductsModal } from './components/LinesProductsModal';
 import { LoginScreen } from './components/LoginScreen';
 import { MaintenanceLog } from './components/MaintenanceLog';
 import { MotorsCatalogModal } from './components/MotorsCatalogModal';
+import { OperationalAlertsBanner } from './components/OperationalAlertsBanner';
 import { OperatorsTable } from './components/OperatorsTable';
 import { ProductionStopsTable } from './components/ProductionStopsTable';
 import { ReportImporterModal } from './components/ReportImporterModal';
@@ -528,6 +529,11 @@ export function App() {
             <>
               {activeModule === 'resumen' && (
                 <>
+                  <OperationalAlertsBanner
+                    reports={filteredReports}
+                    motorMetrics={motorMetrics}
+                    onNavigateModule={handleSelectModule}
+                  />
                   <KpiCards reports={filteredReports} topMotor={motorMetrics[0] ?? null} />
                   <DowntimeCharts
                     reports={filteredReports}
@@ -592,7 +598,11 @@ export function App() {
               )}
 
               {activeModule === 'personal' && (
-                <OperatorsTable operators={operators} />
+                <OperatorsTable
+                  operators={operators}
+                  canEdit={canEdit}
+                  onOperatorsUpdated={(nextOperators) => setOperators(nextOperators)}
+                />
               )}
             </>
           )}

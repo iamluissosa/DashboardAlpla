@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { AlertTriangle, Pencil, Wrench } from 'lucide-react';
+import { AlertTriangle, Download, Pencil, Wrench } from 'lucide-react';
 import type { DailyReport, MaintenanceCategory } from '../types/alpla';
+import { buildMaintenanceActivitiesCsv, downloadCsvFile } from '../utils/csvExport';
 
 interface MaintenanceLogProps {
   reports: DailyReport[];
@@ -68,19 +69,36 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
           </div>
         </div>
 
-        <select
-          aria-label="Filtrar categoría de mantenimiento"
-          value={catFilter}
-          onChange={(e) => setCatFilter(e.target.value as 'all' | MaintenanceCategory)}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-        >
-          <option value="all">Todas las categorías</option>
-          {Object.entries(CATEGORY_META).map(([key, meta]) => (
-            <option key={key} value={key}>
-              {meta.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={items.length === 0}
+            onClick={() => {
+              const csv = buildMaintenanceActivitiesCsv(reports);
+              downloadCsvFile(
+                `alpla-mantenimiento-${new Date().toISOString().slice(0, 10)}.csv`,
+                csv,
+              );
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5 text-sky-400" />
+            Exportar CSV
+          </button>
+          <select
+            aria-label="Filtrar categoría de mantenimiento"
+            value={catFilter}
+            onChange={(e) => setCatFilter(e.target.value as 'all' | MaintenanceCategory)}
+            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+          >
+            <option value="all">Todas las categorías</option>
+            {Object.entries(CATEGORY_META).map(([key, meta]) => (
+              <option key={key} value={key}>
+                {meta.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">

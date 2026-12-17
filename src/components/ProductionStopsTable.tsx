@@ -5,10 +5,12 @@ import {
   Pencil,
   ChevronDown,
   ClipboardCheck,
+  Download,
   Wrench,
 } from 'lucide-react';
 import type { DailyReport, HandoverStatus } from '../types/alpla';
 import { STOP_CATEGORY_LABELS } from '../utils/chartMetrics';
+import { buildProductionStopsCsv, downloadCsvFile } from '../utils/csvExport';
 import type { StopToWorkOrderDraft } from './WorkOrdersPanel';
 
 interface ProductionStopsTableProps {
@@ -88,7 +90,20 @@ export function ProductionStopsTable({
           </div>
         </button>
 
-        <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={rows.length === 0}
+            onClick={() => {
+              const csv = buildProductionStopsCsv(reports);
+              downloadCsvFile(`alpla-paradas-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5 text-sky-400" />
+            Exportar CSV
+          </button>
+          <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs">
           {(
             [
               { id: 'all', label: 'Todos' },
@@ -112,6 +127,7 @@ export function ProductionStopsTable({
               {tab.label}
             </button>
           ))}
+          </div>
         </div>
       </div>
 
