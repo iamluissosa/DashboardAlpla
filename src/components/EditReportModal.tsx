@@ -4,8 +4,11 @@ import type {
   DailyReport,
   MaintenanceActivity,
   MaintenanceCategory,
+  MotorSpeedTier,
   ProductionStop,
+  StopCategory,
 } from '../types/alpla';
+import { STOP_CATEGORY_LABELS } from '../utils/chartMetrics';
 import {
   formatLineLabel,
   LINE_OPTIONS,
@@ -436,6 +439,64 @@ export function EditReportModal({
                                   })
                                 }
                                 className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-[11px] text-slate-400">
+                                Categoría / Causa de parada
+                              </label>
+                              <select
+                                value={stop.stopCategory ?? 'mecanica'}
+                                onChange={(e) =>
+                                  updateStop(idx, {
+                                    stopCategory: e.target.value as StopCategory,
+                                  })
+                                }
+                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              >
+                                {Object.entries(STOP_CATEGORY_LABELS).map(([val, label]) => (
+                                  <option key={val} value={val}>
+                                    {label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-[11px] text-slate-400">
+                                Velocidad del motor al fallar
+                              </label>
+                              <select
+                                value={stop.speedTierAtStop ?? ''}
+                                onChange={(e) =>
+                                  updateStop(idx, {
+                                    speedTierAtStop: e.target.value
+                                      ? (e.target.value as MotorSpeedTier)
+                                      : undefined,
+                                  })
+                                }
+                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              >
+                                <option value="">Sin especificar</option>
+                                <option value="baja">Baja</option>
+                                <option value="media">Media</option>
+                                <option value="alta">Alta</option>
+                              </select>
+                            </div>
+
+                            <div className="sm:col-span-2">
+                              <label className="mb-1 block text-[11px] text-slate-400">
+                                Causa raíz / detalle técnico
+                              </label>
+                              <input
+                                type="text"
+                                value={stop.rootCause ?? ''}
+                                onChange={(e) =>
+                                  updateStop(idx, { rootCause: e.target.value })
+                                }
+                                placeholder="Ej: Sobrecarga térmica, sensor desalineado, banda rota..."
+                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
                               />
                             </div>
                           </div>

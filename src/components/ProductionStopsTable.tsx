@@ -1,10 +1,22 @@
 import { useState } from 'react';
-import { CheckCircle2, AlertOctagon, Pencil, ChevronDown } from 'lucide-react';
-import type { DailyReport } from '../types/alpla';
+import {
+  CheckCircle2,
+  AlertOctagon,
+  Pencil,
+  ChevronDown,
+  ClipboardCheck,
+} from 'lucide-react';
+import type { DailyReport, HandoverStatus } from '../types/alpla';
+import { STOP_CATEGORY_LABELS } from '../utils/chartMetrics';
 
 interface ProductionStopsTableProps {
   reports: DailyReport[];
   onEditReport?: (reportId: string, stopId?: string) => void;
+  onUpdateHandover?: (
+    reportId: string,
+    status: HandoverStatus,
+    notes?: string,
+  ) => Promise<void>;
 }
 
 const SHIFT_LABELS: Record<DailyReport['shift'], string> = {
@@ -13,18 +25,25 @@ const SHIFT_LABELS: Record<DailyReport['shift'], string> = {
   nocturno: 'Noche',
 };
 
-export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsTableProps) {
+export function ProductionStopsTable({
+  reports,
+  onEditReport,
+  onUpdateHandover,
+}: ProductionStopsTableProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'stops' | 'clean'>('all');
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [handoverBusyId, setHandoverBusyId] = useState<string | null>(null);
 
-  const rows = reports
-    .filter((r) => r.reportType === 'produccion')
+  const productionReports = reports.filter((r) => r.reportType === 'produccion');
+
+  const rows = productionReports
     .flatMap((rep) =>
       rep.stops.map((stop) => ({
         ...stop,
         reportDate: rep.reportDate,
         shift: rep.shift,
         operatorName: rep.operatorName,
+        handoverStatus: rep.handoverStatus ?? 'abierto',
       })),
     )
     .filter((row) => {
@@ -93,7 +112,59 @@ export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsT
       </div>
 
       {!isCollapsed && (
-        <div id="production-stops-content" className="mt-4 overflow-x-auto">
+        <div id="production-stops-content" className="mt-4 space-y-4">
+        {productionReports.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center gap-2 text-slate-300">
+              <ClipboardCheck className="h-4 w-4 text-sky-400" />
+              <span className="font-medium">Entrega de Turno (Shift Handover):</span>
+              <span className="text-slate-400">
+                {productionReports.filter((r) => r.handoverStatus === 'recibido').length}/
+                {productionReports.length} turnos recibidos
+              </span>
+            </div>
+            {onUpdateHandover && productionReports[0] && (
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-slate-400">
+                  Último turno ({productionReports[0].reportDate} · {SHIFT_LABELS[productionReports[0].shift]}):
+                </span>
+                <button
+                  type="button"
+                  disabled={handoverBusyId === productionReports[0].id}
+                  onClick={async () => {
+                    const rep = productionReports[0];
+                    const nextStatus: HandoverStatus =
+                      rep.handoverStatus === 'recibido'
+                        ? 'entregado'
+                        : rep.handoverStatus === 'entregado'
+                          ? 'recibido'
+                          : 'entregado';
+                    setHandoverBusyId(rep.id);
+                    try {
+                      await onUpdateHandover(rep.id, nextStatus);
+                    } finally {
+                      setHandoverBusyId(null);
+                    }
+                  }}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                    productionReports[0].handoverStatus === 'recibido'
+                      ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                      : productionReports[0].handoverStatus === 'entregado'
+                        ? 'border border-sky-500/30 bg-sky-500/15 text-sky-300'
+                        : 'border border-amber-500/30 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                  }`}
+                >
+                  {productionReports[0].handoverStatus === 'recibido'
+                    ? 'Recibido ✓'
+                    : productionReports[0].handoverStatus === 'entregado'
+                      ? 'Marcar Recibido'
+                      : 'Entregar Turno'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        <div className="overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
@@ -137,16 +208,31 @@ export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsT
                   </td>
                   <td className="py-3 pr-4">
                     {row.hasStop ? (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <AlertOctagon className="h-3.5 w-3.5 text-amber-400" />
-                        {row.motors.map((m) => (
-                          <span
-                            key={m}
-                            className="font-mono rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-xs text-amber-300"
-                          >
-                            M{String(m).padStart(2, '0')}
-                          </span>
-                        ))}
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <AlertOctagon className="h-3.5 w-3.5 text-amber-400" />
+                          {row.motors.map((m) => (
+                            <span
+                              key={m}
+                              className="font-mono rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-xs text-amber-300"
+                            >
+                              M{String(m).padStart(2, '0')}
+                            </span>
+                          ))}
+                          {row.stopCategory && (
+                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                              {STOP_CATEGORY_LABELS[row.stopCategory]}
+                            </span>
+                          )}
+                          {row.speedTierAtStop && (
+                            <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-300">
+                              Vel. {row.speedTierAtStop}
+                            </span>
+                          )}
+                        </div>
+                        {row.rootCause && (
+                          <p className="text-[11px] text-slate-400">{row.rootCause}</p>
+                        )}
                       </div>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400">
@@ -183,6 +269,7 @@ export function ProductionStopsTable({ reports, onEditReport }: ProductionStopsT
             )}
           </tbody>
         </table>
+        </div>
       </div>
       )}
     </section>

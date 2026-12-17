@@ -25,6 +25,11 @@ interface SupabaseReportRow {
   operator_name: string;
   raw_text: string | null;
   created_at: string;
+  shift_duration_minutes?: number | null;
+  handover_status?: DailyReport['handoverStatus'] | null;
+  handover_notes?: string | null;
+  handover_signed_by?: string | null;
+  handover_signed_at?: string | null;
   production_stops?: Array<{
     id: string;
     report_id: string;
@@ -33,6 +38,9 @@ interface SupabaseReportRow {
     has_stop: boolean;
     motors: number[];
     downtime_minutes: number;
+    stop_category?: DailyReport['stops'][number]['stopCategory'] | null;
+    root_cause?: string | null;
+    speed_tier_at_stop?: DailyReport['stops'][number]['speedTierAtStop'] | null;
     notes: string | null;
   }>;
   maintenance_activities?: Array<{
@@ -61,6 +69,11 @@ function mapSupabaseRow(row: SupabaseReportRow): DailyReport {
     operatorName: row.operator_name,
     rawText: row.raw_text ?? undefined,
     createdAt: row.created_at,
+    shiftDurationMinutes: row.shift_duration_minutes ?? undefined,
+    handoverStatus: row.handover_status ?? undefined,
+    handoverNotes: row.handover_notes ?? undefined,
+    handoverSignedBy: row.handover_signed_by ?? undefined,
+    handoverSignedAt: row.handover_signed_at ?? undefined,
     stops: (row.production_stops ?? []).map((s) => ({
       id: s.id,
       reportId: s.report_id,
@@ -70,6 +83,9 @@ function mapSupabaseRow(row: SupabaseReportRow): DailyReport {
       hasStop: s.has_stop,
       motors: s.motors ?? [],
       downtimeMinutes: s.downtime_minutes,
+      stopCategory: s.stop_category ?? undefined,
+      rootCause: s.root_cause ?? undefined,
+      speedTierAtStop: s.speed_tier_at_stop ?? undefined,
       notes: s.notes ?? undefined,
     })),
     activities: (row.maintenance_activities ?? []).map((a) => ({
@@ -214,6 +230,9 @@ export async function saveParsedDrafts(drafts: ParsedReportDraft[]): Promise<Dai
       has_stop: boolean;
       motors: number[];
       downtime_minutes: number;
+      stop_category: string;
+      root_cause: string | null;
+      speed_tier_at_stop: string | null;
       notes: string | null;
     }> = [];
 
@@ -240,6 +259,9 @@ export async function saveParsedDrafts(drafts: ParsedReportDraft[]): Promise<Dai
           has_stop: s.hasStop,
           motors: s.motors,
           downtime_minutes: s.downtimeMinutes,
+          stop_category: s.stopCategory ?? 'mecanica',
+          root_cause: s.rootCause ?? null,
+          speed_tier_at_stop: s.speedTierAtStop ?? null,
           notes: s.notes ?? null,
         });
       }
@@ -384,6 +406,9 @@ export async function updateDailyReport(updated: DailyReport): Promise<DailyRepo
         has_stop: s.hasStop,
         motors: s.hasStop ? s.motors : [],
         downtime_minutes: s.hasStop ? Math.max(0, Math.round(s.downtimeMinutes)) : 0,
+        stop_category: s.stopCategory ?? 'mecanica',
+        root_cause: s.rootCause?.trim() ? s.rootCause.trim() : null,
+        speed_tier_at_stop: s.hasStop ? (s.speedTierAtStop ?? null) : null,
         notes: s.notes?.trim() ? s.notes.trim() : null,
       }));
 
@@ -657,4 +682,48 @@ export async function fetchCatalogs(): Promise<{
     source: 'local',
     hasProductsTable: true,
   };
+}
+
+export async function updateReportHandover(
+  reportId: string,
+  handoverStatus: NonNullable<DailyReport['handoverStatus']>,
+  signedBy: string,
+  handoverNotes?: string,
+): Promise<DailyReport[]> {
+  const signedAt = new Date().toISOString();
+  const cleanNotes = handoverNotes?.trim() || undefined;
+  const cleanSignedBy = signedBy.trim() || 'Supervisor';
+
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase
+      .from('daily_reports')
+      .update({
+        handover_status: handoverStatus,
+        handover_notes: cleanNotes ?? null,
+        handover_signed_by: cleanSignedBy,
+        handover_signed_at: signedAt,
+      })
+      .eq('id', reportId);
+
+    if (error) {
+      throw new Error(`No se pudo actualizar la entrega de turno: ${error.message}`);
+    }
+
+    const refreshed = await fetchReports();
+    return refreshed.reports;
+  }
+
+  const next = readLocalReports().map((rep) =>
+    rep.id === reportId
+      ? {
+          ...rep,
+          handoverStatus,
+          handoverNotes: cleanNotes,
+          handoverSignedBy: cleanSignedBy,
+          handoverSignedAt: signedAt,
+        }
+      : rep,
+  );
+  writeLocalReports(next);
+  return next;
 }

@@ -2,6 +2,18 @@ export type ShiftType = 'diurno' | 'vespertino' | 'nocturno';
 
 export type ReportType = 'produccion' | 'mantenimiento';
 
+export type StopCategory =
+  | 'mecanica'
+  | 'electrica'
+  | 'neumatica'
+  | 'proceso_calidad'
+  | 'cambio_formato'
+  | 'insumos'
+  | 'externo'
+  | 'otro';
+
+export type HandoverStatus = 'abierto' | 'entregado' | 'recibido';
+
 export type MaintenanceCategory =
   | 'preventivo'
   | 'correctivo'
@@ -36,6 +48,9 @@ export interface ProductionStop {
   hasStop: boolean;
   motors: number[];
   downtimeMinutes: number;
+  stopCategory?: StopCategory;
+  rootCause?: string;
+  speedTierAtStop?: MotorSpeedTier;
   notes?: string;
 }
 
@@ -60,6 +75,11 @@ export interface DailyReport {
   operatorName: string;
   rawText?: string;
   createdAt: string;
+  shiftDurationMinutes?: number;
+  handoverStatus?: HandoverStatus;
+  handoverNotes?: string;
+  handoverSignedBy?: string;
+  handoverSignedAt?: string;
   stops: ProductionStop[];
   activities: MaintenanceActivity[];
 }

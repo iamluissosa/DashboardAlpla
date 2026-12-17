@@ -1,8 +1,10 @@
 import type {
   DailyReport,
   MaintenanceCategory,
+  MotorSpeedTier,
   OperatorProfile,
   ShiftType,
+  StopCategory,
 } from '../types/alpla';
 
 export interface DailyTrendPoint {
@@ -601,4 +603,132 @@ export function buildProductDowntimeMetrics(reports: DailyReport[]): ProductDown
         b.stopCount - a.stopCount ||
         a.productName.localeCompare(b.productName),
     );
+}
+
+export const STOP_CATEGORY_LABELS: Record<StopCategory, string> = {
+  mecanica: 'Falla Mecánica',
+  electrica: 'Falla Eléctrica',
+  neumatica: 'Falla Neumática',
+  proceso_calidad: 'Proceso / Calidad',
+  cambio_formato: 'Cambio de Formato',
+  insumos: 'Falta de Insumos',
+  externo: 'Daño Externo',
+  otro: 'Otro',
+};
+
+export interface StopCategoryParetoItem {
+  category: StopCategory;
+  label: string;
+  stopEvents: number;
+  totalMinutes: number;
+  sharePct: number;
+}
+
+export interface SpeedTierStopMetric {
+  speedTier: MotorSpeedTier | 'no_especificada';
+  label: string;
+  stopEvents: number;
+  totalMinutes: number;
+}
+
+export interface IndustrialKpiMetrics {
+  scheduledMinutes: number;
+  downtimeMinutes: number;
+  operatingMinutes: number;
+  availabilityPct: number;
+  stopEvents: number;
+  mttrMinutes: number;
+  mtbfMinutes: number;
+  paretoByCategory: StopCategoryParetoItem[];
+  stopsBySpeedTier: SpeedTierStopMetric[];
+}
+
+export function computeIndustrialKpis(
+  reports: DailyReport[],
+  defaultShiftMinutes = 720,
+): IndustrialKpiMetrics {
+  const productionReports = reports.filter((r) => r.reportType === 'produccion');
+  let scheduledMinutes = 0;
+  let downtimeMinutes = 0;
+  let stopEvents = 0;
+
+  const categoryMap = new Map<StopCategory, { events: number; minutes: number }>();
+  const speedMap = new Map<MotorSpeedTier | 'no_especificada', { events: number; minutes: number }>();
+
+  for (const rep of productionReports) {
+    const shiftDur =
+      rep.shiftDurationMinutes && rep.shiftDurationMinutes > 0
+        ? rep.shiftDurationMinutes
+        : defaultShiftMinutes;
+    const lineShiftsCount = Math.max(1, rep.stops.length);
+    scheduledMinutes += lineShiftsCount * shiftDur;
+
+    for (const stop of rep.stops) {
+      if (!stop.hasStop) continue;
+      stopEvents += 1;
+      downtimeMinutes += stop.downtimeMinutes;
+
+      const cat: StopCategory = stop.stopCategory ?? 'mecanica';
+      const catPrev = categoryMap.get(cat) ?? { events: 0, minutes: 0 };
+      catPrev.events += 1;
+      catPrev.minutes += stop.downtimeMinutes;
+      categoryMap.set(cat, catPrev);
+
+      const tier: MotorSpeedTier | 'no_especificada' = stop.speedTierAtStop ?? 'no_especificada';
+      const tierPrev = speedMap.get(tier) ?? { events: 0, minutes: 0 };
+      tierPrev.events += 1;
+      tierPrev.minutes += stop.downtimeMinutes;
+      speedMap.set(tier, tierPrev);
+    }
+  }
+
+  const operatingMinutes = Math.max(0, scheduledMinutes - downtimeMinutes);
+  const availabilityPct =
+    scheduledMinutes > 0
+      ? Number(Math.max(0, Math.min(100, (operatingMinutes / scheduledMinutes) * 100)).toFixed(1))
+      : 100;
+  const mttrMinutes = stopEvents > 0 ? Number((downtimeMinutes / stopEvents).toFixed(1)) : 0;
+  const mtbfMinutes =
+    stopEvents > 0
+      ? Number((operatingMinutes / stopEvents).toFixed(1))
+      : scheduledMinutes;
+
+  const paretoByCategory: StopCategoryParetoItem[] = Array.from(categoryMap.entries())
+    .map(([category, val]) => ({
+      category,
+      label: STOP_CATEGORY_LABELS[category],
+      stopEvents: val.events,
+      totalMinutes: val.minutes,
+      sharePct:
+        downtimeMinutes > 0 ? Math.round((val.minutes / downtimeMinutes) * 100) : 0,
+    }))
+    .sort((a, b) => b.totalMinutes - a.totalMinutes || b.stopEvents - a.stopEvents);
+
+  const speedLabels: Record<MotorSpeedTier | 'no_especificada', string> = {
+    alta: 'Alta',
+    media: 'Media',
+    baja: 'Baja',
+    no_especificada: 'Sin especificar',
+  };
+
+  const stopsBySpeedTier: SpeedTierStopMetric[] = Array.from(speedMap.entries())
+    .map(([speedTier, val]) => ({
+      speedTier,
+      label: speedLabels[speedTier],
+      stopEvents: val.events,
+      totalMinutes: val.minutes,
+    }))
+    .sort((a, b) => b.totalMinutes - a.totalMinutes);
+
+  return {
+    scheduledMinutes,
+    downtimeMinutes,
+    operatingMinutes,
+    availabilityPct,
+    stopEvents,
+    mttrMinutes,
+    mtbfMinutes,
+    paretoByCategory,
+    stopsBySpeedTier,
+  };
 }

@@ -23,10 +23,12 @@ import {
   resetLocalDemoData,
   saveParsedDrafts,
   updateDailyReport,
+  updateReportHandover,
 } from './services/reportsService';
 import { fetchCurrentUserProfile, setActiveDemoUserId } from './services/usersService';
 import type {
   DailyReport,
+  HandoverStatus,
   MotorMetric,
   OperatorProfile,
   ParsedReportDraft,
@@ -243,6 +245,21 @@ export function App() {
 
   const handleUpdateReport = async (updatedReport: DailyReport) => {
     const updated = await updateDailyReport(updatedReport);
+    setReports(updated);
+    setBannerError(null);
+  };
+
+  const handleUpdateHandover = async (
+    reportId: string,
+    status: HandoverStatus,
+    notes?: string,
+  ) => {
+    const updated = await updateReportHandover(
+      reportId,
+      status,
+      currentUser?.fullName ?? 'Supervisor',
+      notes,
+    );
     setReports(updated);
     setBannerError(null);
   };
@@ -523,6 +540,7 @@ export function App() {
                       ? (reportId, itemId) => setEditingTarget({ reportId, itemId })
                       : undefined
                   }
+                  onUpdateHandover={canEdit ? handleUpdateHandover : undefined}
                 />
               )}
 

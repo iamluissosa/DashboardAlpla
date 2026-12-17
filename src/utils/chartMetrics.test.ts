@@ -9,6 +9,7 @@ import {
   buildOperationalSummary,
   buildOperatorMetrics,
   buildProductDowntimeMetrics,
+  computeIndustrialKpis,
 } from './chartMetrics.ts';
 
 const MOCK_REPORTS: DailyReport[] = [
@@ -330,5 +331,54 @@ describe('chartMetrics', () => {
     assert.equal(ops[0].topMotors[0].totalMinutes, 20);
     assert.equal(ops[0].topMotors[1].motorNumber, 4);
     assert.equal(ops[0].topMotors[1].totalMinutes, 10);
+  });
+
+  it('calcula KPIs industriales (Disponibilidad, MTTR, MTBF, Pareto y Velocidad)', () => {
+    const kpis = computeIndustrialKpis([
+      {
+        id: 'rep-ind-1',
+        reportDate: '2026-12-16',
+        shift: 'diurno',
+        reportType: 'produccion',
+        operatorName: 'César Linares',
+        createdAt: '2026-12-16T12:00:00Z',
+        shiftDurationMinutes: 720,
+        stops: [
+          {
+            id: 's1',
+            reportId: 'rep-ind-1',
+            lineCode: '08',
+            lineName: 'Línea 08',
+            productName: 'Coca-Cola 2 Lts',
+            hasStop: true,
+            motors: [4],
+            downtimeMinutes: 30,
+            stopCategory: 'electrica',
+            speedTierAtStop: 'alta',
+          },
+          {
+            id: 's2',
+            reportId: 'rep-ind-1',
+            lineCode: '07',
+            lineName: 'Línea 07',
+            productName: 'Agua Nevada 355 ML',
+            hasStop: false,
+            motors: [],
+            downtimeMinutes: 0,
+          },
+        ],
+        activities: [],
+      },
+    ]);
+
+    assert.equal(kpis.scheduledMinutes, 1440);
+    assert.equal(kpis.downtimeMinutes, 30);
+    assert.equal(kpis.operatingMinutes, 1410);
+    assert.equal(kpis.availabilityPct, 97.9);
+    assert.equal(kpis.mttrMinutes, 30);
+    assert.equal(kpis.mtbfMinutes, 1410);
+    assert.equal(kpis.paretoByCategory[0].category, 'electrica');
+    assert.equal(kpis.paretoByCategory[0].sharePct, 100);
+    assert.equal(kpis.stopsBySpeedTier[0].speedTier, 'alta');
   });
 });
