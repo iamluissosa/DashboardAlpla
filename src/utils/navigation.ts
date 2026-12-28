@@ -2,6 +2,7 @@ import type { UserPermissions } from '../types/users';
 
 export type AppModuleId =
   | 'resumen'
+  | 'comparativas'
   | 'operacion'
   | 'captura'
   | 'mantenimiento'
@@ -23,6 +24,13 @@ export const APP_NAV_MODULES: NavModuleItem[] = [
     label: 'Resumen Ejecutivo',
     shortLabel: 'Resumen',
     description: 'KPIs operativos, tendencias y métricas de planta',
+    requiredPermission: 'canView',
+  },
+  {
+    id: 'comparativas',
+    label: 'Comparativas y Eficiencia',
+    shortLabel: 'Comparar',
+    description: 'Análisis comparativo por fechas, líneas, operadores, productos y tendencias de fallas',
     requiredPermission: 'canView',
   },
   {

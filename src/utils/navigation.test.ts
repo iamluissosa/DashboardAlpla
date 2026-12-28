@@ -9,6 +9,7 @@ import {
 describe('navigation', () => {
   it('resuelve el módulo correcto desde el hash URL y usa resumen como fallback', () => {
     assert.equal(parseModuleFromHash('#/motores'), 'motores');
+    assert.equal(parseModuleFromHash('#/comparativas'), 'comparativas');
     assert.equal(parseModuleFromHash('#/operacion'), 'operacion');
     assert.equal(parseModuleFromHash('#/captura'), 'captura');
     assert.equal(parseModuleFromHash('#/mantenimiento'), 'mantenimiento');
@@ -43,7 +44,7 @@ describe('navigation', () => {
         canDelete: false,
         isAdmin: false,
       }).length,
-      5,
+      6,
     );
     assert.equal(
       getVisibleNavModules({

@@ -2,6 +2,7 @@ import {
   Activity,
   Cpu,
   Factory,
+  GitCompareArrows,
   Layers,
   LayoutDashboard,
   Shield,
@@ -23,6 +24,7 @@ interface AppSidebarProps {
 
 const MODULE_ICONS: Record<AppModuleId, typeof LayoutDashboard> = {
   resumen: LayoutDashboard,
+  comparativas: GitCompareArrows,
   operacion: Activity,
   captura: Smartphone,
   mantenimiento: Wrench,

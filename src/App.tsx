@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { Database, LogOut, Plus, RotateCcw, ShieldAlert, Trash2 } from 'lucide-react';
 import { AppSidebar } from './components/AppSidebar';
 import { AuditAndIngestPanel } from './components/AuditAndIngestPanel';
+import { ComparisonModule } from './components/ComparisonModule';
 import { ConfirmClearReportsModal, type DeleteScope } from './components/ConfirmClearReportsModal';
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
@@ -543,6 +544,10 @@ export function App() {
                     operators={operators}
                   />
                 </>
+              )}
+
+              {activeModule === 'comparativas' && (
+                <ComparisonModule reports={reports} />
               )}
 
               {activeModule === 'operacion' && (

@@ -1,4 +1,5 @@
 import type { DailyReport, StopCategory } from '../types/alpla';
+import type { EntityEfficiencySummary } from './comparisonMetrics';
 
 const CATEGORY_LABELS: Record<StopCategory, string> = {
   mecanica: 'Falla Mecánica',
@@ -97,6 +98,56 @@ export function buildMaintenanceActivitiesCsv(reports: DailyReport[]): string {
       ]);
     }
   }
+
+  return toCsvLines(headers, rows);
+}
+
+export function buildComparisonCsv(entities: EntityEfficiencySummary[]): string {
+  const headers = [
+    'Entidad',
+    'Líneas-Turno',
+    'Limpios',
+    'Paradas',
+    'Min. Programados',
+    'Min. Operativos',
+    'Min. Parada',
+    'Disponibilidad %',
+    'Continuidad %',
+    'MTTR (min)',
+    'MTBF (min)',
+    'Paradas / 100h',
+    'Min / Línea-Turno',
+    'Índice Eficiencia',
+    'Tendencia',
+    'Pendiente (min/período)',
+    'Causa Principal',
+  ];
+
+  const trendLabels = {
+    improving: 'Mejorando',
+    stable: 'Estable',
+    worsening: 'Empeorando',
+  } as const;
+
+  const rows = entities.map((e) => [
+    e.label,
+    e.totalLineShifts,
+    e.cleanLineShifts,
+    e.stopEvents,
+    e.scheduledMinutes,
+    e.operatingMinutes,
+    e.downtimeMinutes,
+    e.availabilityPct,
+    e.continuityRate,
+    e.mttrMinutes,
+    e.mtbfMinutes,
+    e.stopsPer100h,
+    e.minutesPerLineShift,
+    e.efficiencyScore,
+    trendLabels[e.trendDirection],
+    e.trendSlopeMinutes,
+    e.topCategoryLabel ?? '',
+  ]);
 
   return toCsvLines(headers, rows);
 }
