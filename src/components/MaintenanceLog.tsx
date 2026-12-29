@@ -53,7 +53,7 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
     .filter((item) => (catFilter === 'all' ? true : item.category === catFilter));
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+    <section className="app-card rounded-2xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="rounded-lg bg-sky-500/10 p-2 text-sky-400">

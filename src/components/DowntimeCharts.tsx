@@ -122,7 +122,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
     <div className="space-y-4">
       {/* Fila 1: Tendencia temporal + Continuidad y Turnos */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <article className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-8">
+        <article className="app-card rounded-2xl p-5 lg:col-span-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-white">
@@ -231,7 +231,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
           )}
         </article>
 
-        <article className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-4">
+        <article className="app-card rounded-2xl p-5 lg:col-span-4">
           <h2 className="text-base font-semibold text-white">Continuidad y Turnos</h2>
           <p className="text-xs text-slate-400">
             Disponibilidad operativa y distribución de paradas por turno
@@ -304,7 +304,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
 
       {/* Fila 2: Paradas por Línea y Turno + Top Motores */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <article className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-6">
+        <article className="app-card rounded-2xl p-5 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-white">
@@ -390,7 +390,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
           </div>
         </article>
 
-        <article className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-6">
+        <article className="app-card rounded-2xl p-5 lg:col-span-6">
           <h2 className="text-base font-semibold text-white">Motores con Mayor Incidencia</h2>
           <p className="text-xs text-slate-400">
             Tiempo acumulado y frecuencia de paradas por motor
@@ -451,7 +451,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
       <GroupProductBarCharts reports={reports} operators={operators} />
 
       {/* Fila 4: Distribución de Mantenimiento por Categoría */}
-      <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+        <section className="app-card rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-white">

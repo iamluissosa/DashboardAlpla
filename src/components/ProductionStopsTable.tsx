@@ -59,7 +59,7 @@ export function ProductionStopsTable({
     });
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+    <section className="app-card rounded-2xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"

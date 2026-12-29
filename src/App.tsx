@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Database, LogOut, Plus, RotateCcw, ShieldAlert, Trash2 } from 'lucide-react';
+import { Database, LogOut, Moon, Plus, RotateCcw, ShieldAlert, Sun, Trash2 } from 'lucide-react';
 import { AppSidebar } from './components/AppSidebar';
 import { AuditAndIngestPanel } from './components/AuditAndIngestPanel';
 import { ComparisonModule } from './components/ComparisonModule';
@@ -56,6 +56,12 @@ import {
   type AppModuleId,
 } from './utils/navigation';
 import { getAccessSummaryLabel, hasUserPermission } from './utils/userPermissions';
+import {
+  applyTheme,
+  getInitialTheme,
+  toggleTheme,
+  type ThemeMode,
+} from './utils/theme';
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -85,6 +91,15 @@ export function App() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [bannerError, setBannerError] = useState<string | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => toggleTheme(prev));
+  };
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
@@ -308,8 +323,11 @@ export function App() {
 
   if (authChecking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">
-        Verificando sesión...
+      <div className="flex min-h-dvh items-center justify-center text-sm text-[var(--text-muted)]">
+        <div className="flex items-center gap-3">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[var(--accent)]" />
+          Verificando sesión...
+        </div>
       </div>
     );
   }
@@ -317,6 +335,8 @@ export function App() {
   if (!isAuthorized) {
     return (
       <LoginScreen
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onDemoAccess={!isSupabaseConfigured ? () => setDemoAuthorized(true) : undefined}
       />
     );
@@ -324,13 +344,13 @@ export function App() {
 
   if (!loading && currentUser && (!currentUser.isActive || !canView)) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 text-center text-slate-100">
-        <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-slate-900/90 p-8 shadow-2xl">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
+      <div className="flex min-h-dvh flex-col items-center justify-center px-4 text-center">
+        <div className="app-card w-full max-w-md rounded-3xl border border-rose-500/30 p-8">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-500">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h1 className="text-lg font-bold text-white">Acceso restringido</h1>
-          <p className="mt-2 text-xs text-slate-400">
+          <h1 className="text-lg font-bold text-[var(--text-primary)]">Acceso restringido</h1>
+          <p className="mt-2 text-xs text-[var(--text-muted)]">
             {!currentUser.isActive
               ? 'Tu cuenta ha sido suspendida por un administrador.'
               : 'Tu usuario no tiene permisos de visualización asignados.'}
@@ -340,7 +360,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => handleSwitchDemoUser('demo-admin-1')}
-                className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+                className="app-btn-primary rounded-xl px-4 py-2.5 text-xs font-semibold"
               >
                 Volver a Administrador Demo
               </button>
@@ -348,7 +368,7 @@ export function App() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="app-control rounded-xl px-4 py-2.5 text-xs font-medium"
             >
               Cerrar sesión
             </button>
@@ -362,7 +382,7 @@ export function App() {
     visibleModules.find((m) => m.id === activeModule) ?? visibleModules[0];
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 lg:flex-row">
+    <div className="flex min-h-dvh flex-col lg:flex-row">
       <AppSidebar
         modules={visibleModules}
         activeModule={activeModule}
@@ -371,162 +391,208 @@ export function App() {
         isAdmin={isAdmin}
         onOpenCatalogs={() => setCatalogModalOpen(true)}
         onOpenUsers={() => setUsersModalOpen(true)}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        source={source}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-base font-bold tracking-tight text-white sm:text-lg">
-                  {activeModuleMeta?.label ?? 'Alpla · Control Operativo'}
-                </h1>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                    source === 'supabase'
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                  }`}
-                >
-                  <Database className="h-3 w-3" />
-                  {source === 'supabase' ? 'Supabase Live' : 'Modo Demo Local'}
-                </span>
+        <header className="app-header sticky top-0 z-20">
+          <div className="mx-auto max-w-[1440px] px-4 py-3.5 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <h1 className="truncate text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+                    {activeModuleMeta?.label ?? 'Alpla · Control Operativo'}
+                  </h1>
+                  <span
+                    className={`hidden items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium sm:inline-flex ${
+                      source === 'supabase'
+                        ? 'border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
+                        : 'border border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                    }`}
+                  >
+                    <Database className="h-3 w-3" />
+                    {source === 'supabase' ? 'En vivo' : 'Demo local'}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
+                  {activeModuleMeta?.description ??
+                    'Monitoreo diario de líneas de envasado, paradas de motores y mantenimiento'}
+                </p>
               </div>
-              <p className="text-xs text-slate-400">
-                {activeModuleMeta?.description ??
-                  'Monitoreo diario de líneas de envasado, paradas de motores y mantenimiento'}
-              </p>
+
+              <div className="flex items-center gap-2">
+                {canUpload && (
+                  <button
+                    type="button"
+                    onClick={() => setImporterOpen(true)}
+                    className="app-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Importar reporte</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleToggleTheme}
+                  title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                  aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                  className="app-control hidden h-9 w-9 items-center justify-center rounded-xl lg:inline-flex"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="h-4 w-4 text-[var(--accent)]" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-[var(--accent)]" />
+                  )}
+                </button>
+
+                {currentUser && (
+                  <div
+                    title={`${currentUser.fullName} (${currentUser.email})`}
+                    className="app-control hidden items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs md:inline-flex"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[11px] font-bold text-[var(--accent)]">
+                      {currentUser.fullName.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="leading-tight">
+                      <span className="block font-semibold text-[var(--text-primary)]">
+                        {currentUser.fullName}
+                      </span>
+                      <span className="block text-[10px] text-[var(--text-muted)]">
+                        {getAccessSummaryLabel(currentUser)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  title={session?.user?.email ? `Cerrar sesión (${session.user.email})` : 'Cerrar sesión'}
+                  className="app-control inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Salir</span>
+                </button>
+              </div>
             </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              aria-label="Tipo de filtro por fecha"
-              value={dateMode}
-              onChange={(e) => handleDateModeChange(e.target.value as DateFilterMode)}
-              className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-            >
-              <option value="all">Todas las fechas</option>
-              <option value="day">Por día</option>
-              <option value="week">Por semana</option>
-              <option value="month">Por mes</option>
-              <option value="year">Por año</option>
-            </select>
+            {/* Barra secundaria de filtros y mantenimiento de datos */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Tipo de filtro por fecha"
+                  value={dateMode}
+                  onChange={(e) => handleDateModeChange(e.target.value as DateFilterMode)}
+                  className="app-control rounded-xl px-3 py-1.5 text-xs font-medium"
+                >
+                  <option value="all">Todas las fechas</option>
+                  <option value="day">Por día</option>
+                  <option value="week">Por semana</option>
+                  <option value="month">Por mes</option>
+                  <option value="year">Por año</option>
+                </select>
 
-            {dateMode !== 'all' && (
-              <select
-                aria-label="Seleccionar período"
-                value={effectivePeriod}
-                onChange={(e) => setSelectedPeriod(e.target.value)}
-                disabled={dateOptions.length === 0}
-                className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none disabled:opacity-50"
-              >
-                {dateOptions.length === 0 ? (
-                  <option value="all">Sin fechas</option>
-                ) : (
-                  dateOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))
+                {dateMode !== 'all' && (
+                  <select
+                    aria-label="Seleccionar período"
+                    value={effectivePeriod}
+                    onChange={(e) => setSelectedPeriod(e.target.value)}
+                    disabled={dateOptions.length === 0}
+                    className="app-control rounded-xl px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                  >
+                    {dateOptions.length === 0 ? (
+                      <option value="all">Sin fechas</option>
+                    ) : (
+                      dateOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))
+                    )}
+                  </select>
                 )}
-              </select>
-            )}
 
-            <select
-              aria-label="Filtrar por línea"
-              value={selectedLine}
-              onChange={(e) => setSelectedLine(e.target.value)}
-              className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-            >
-              <option value="all">Todas las líneas</option>
-              {lines.map((line) => (
-                <option key={line.id} value={line.code}>
-                  {line.name}
-                </option>
-              ))}
-            </select>
+                <select
+                  aria-label="Filtrar por línea"
+                  value={selectedLine}
+                  onChange={(e) => setSelectedLine(e.target.value)}
+                  className="app-control rounded-xl px-3 py-1.5 text-xs font-medium"
+                >
+                  <option value="all">Todas las líneas</option>
+                  {lines.map((line) => (
+                    <option key={line.id} value={line.code}>
+                      {line.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {source === 'local' && canUpload && (
-              <button
-                type="button"
-                onClick={handleResetDemo}
-                title="Restaurar datos base del 24/11/26"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Restaurar
-              </button>
-            )}
+              <div className="flex flex-wrap items-center gap-2">
+                {source === 'local' && !isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchDemoUser('demo-admin-1')}
+                    title="Volver al perfil Administrador Demo"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:brightness-110"
+                  >
+                    Modo Admin Demo
+                  </button>
+                )}
 
-            {canDelete && (
-              <button
-                type="button"
-                onClick={() => setClearModalOpen(true)}
-                disabled={loading || reports.length === 0}
-                title="Eliminar reportes por día, mes, año o todos"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Eliminar Data
-              </button>
-            )}
+                {source === 'local' && canUpload && (
+                  <button
+                    type="button"
+                    onClick={handleResetDemo}
+                    title="Restaurar datos base del 24/11/26"
+                    className="app-control inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Restaurar
+                  </button>
+                )}
 
-            {canUpload && (
-              <button
-                type="button"
-                onClick={() => setImporterOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-sky-400"
-              >
-                <Plus className="h-4 w-4" />
-                Importar Reporte
-              </button>
-            )}
-
-            {source === 'local' && !isAdmin && (
-              <button
-                type="button"
-                onClick={() => handleSwitchDemoUser('demo-admin-1')}
-                title="Volver al perfil Administrador Demo"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs font-medium text-sky-300 transition hover:bg-sky-500/20"
-              >
-                Modo Admin Demo
-              </button>
-            )}
-
-            {currentUser && (
-              <span
-                title={`${currentUser.fullName} (${currentUser.email})`}
-                className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-[11px] text-slate-300 sm:inline-flex"
-              >
-                <span className="font-medium text-white">{currentUser.fullName}</span>
-                <span className="text-slate-500">·</span>
-                <span className="text-sky-300">{getAccessSummaryLabel(currentUser)}</span>
-              </span>
-            )}
-
-            <button
-              type="button"
-              onClick={handleSignOut}
-              title={session?.user?.email ? `Cerrar sesión (${session.user.email})` : 'Cerrar sesión'}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Salir
-            </button>
+                {canDelete && (
+                  <button
+                    type="button"
+                    onClick={() => setClearModalOpen(true)}
+                    disabled={loading || reports.length === 0}
+                    title="Eliminar reportes por día, mes, año o todos"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40 dark:text-rose-300"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Eliminar datos
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
           {bannerError && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-800 dark:text-amber-200">
               {bannerError}
             </div>
           )}
 
           {loading ? (
-            <div className="py-16 text-center text-sm text-slate-400">
-              Cargando información operativa de Alpla...
+            <div className="space-y-6" aria-busy="true" aria-label="Cargando dashboard">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="app-skeleton h-44 rounded-2xl lg:col-span-4" />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+                  <div className="app-skeleton h-20 rounded-2xl" />
+                  <div className="app-skeleton h-20 rounded-2xl" />
+                  <div className="app-skeleton h-20 rounded-2xl" />
+                  <div className="app-skeleton h-20 rounded-2xl" />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="app-skeleton h-64 rounded-2xl" />
+                <div className="app-skeleton h-64 rounded-2xl" />
+              </div>
             </div>
           ) : (
             <>

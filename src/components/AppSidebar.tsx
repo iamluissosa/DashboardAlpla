@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Activity,
   Cpu,
@@ -5,12 +6,17 @@ import {
   GitCompareArrows,
   Layers,
   LayoutDashboard,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Shield,
   Smartphone,
+  Sun,
   Users,
   Wrench,
 } from 'lucide-react';
 import type { AppModuleId, NavModuleItem } from '../utils/navigation';
+import type { ThemeMode } from '../utils/theme';
 
 interface AppSidebarProps {
   modules: NavModuleItem[];
@@ -20,6 +26,9 @@ interface AppSidebarProps {
   isAdmin: boolean;
   onOpenCatalogs: () => void;
   onOpenUsers: () => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  source: 'supabase' | 'local';
 }
 
 const MODULE_ICONS: Record<AppModuleId, typeof LayoutDashboard> = {
@@ -41,13 +50,18 @@ export function AppSidebar({
   isAdmin,
   onOpenCatalogs,
   onOpenUsers,
+  theme,
+  onToggleTheme,
+  source,
 }: AppSidebarProps) {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
     <>
       {/* Navegación móvil superior */}
       <nav
         aria-label="Navegación de módulos móvil"
-        className="flex gap-1.5 overflow-x-auto border-b border-slate-800 bg-slate-950/95 px-4 py-2.5 lg:hidden"
+        className="app-header sticky top-0 z-20 flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 lg:hidden"
       >
         {modules.map((item) => {
           const Icon = MODULE_ICONS[item.id];
@@ -57,10 +71,10 @@ export function AppSidebar({
               key={item.id}
               type="button"
               onClick={() => onSelectModule(item.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                 isActive
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                  : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200'
+                  ? 'border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -68,30 +82,71 @@ export function AppSidebar({
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          className="app-control ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+        >
+          {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+        </button>
       </nav>
 
       {/* Sidebar lateral en escritorio */}
       <aside
         aria-label="Navegación principal"
-        className="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-slate-950/80 p-4 lg:flex"
+        className={`app-sidebar sticky top-0 hidden h-dvh shrink-0 flex-col justify-between border-r transition-[width] duration-200 lg:flex ${
+          collapsed ? 'w-[76px] p-3' : 'w-64 p-4'
+        }`}
       >
         <div className="space-y-6">
-          <div className="flex items-center gap-2.5 px-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
-              <Factory className="h-4 w-4" />
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1'}`}>
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm">
+                <Factory className="h-4.5 w-4.5" />
+              </div>
+              {!collapsed && (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold tracking-tight text-[var(--text-primary)]">
+                    Alpla Planta
+                  </p>
+                  <p className="truncate text-[11px] text-[var(--text-muted)]">
+                    Control Operativo
+                  </p>
+                </div>
+              )}
             </div>
-            <div>
-              <p className="text-xs font-bold tracking-wide text-white uppercase">
-                Alpla Planta
-              </p>
-              <p className="text-[11px] text-slate-400">Control Operativo</p>
-            </div>
+            {!collapsed && (
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                title="Contraer menú"
+                aria-label="Contraer menú lateral"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            )}
           </div>
 
+          {collapsed && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              title="Expandir menú"
+              aria-label="Expandir menú lateral"
+              className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          )}
+
           <div className="space-y-1">
-            <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
-              Módulos Operativos
-            </p>
+            {!collapsed && (
+              <p className="px-2.5 pb-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                Módulos
+              </p>
+            )}
             {modules.map((item) => {
               const Icon = MODULE_ICONS[item.id];
               const isActive = activeModule === item.id;
@@ -99,58 +154,121 @@ export function AppSidebar({
                 <button
                   key={item.id}
                   type="button"
+                  title={collapsed ? item.label : undefined}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => onSelectModule(item.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                  className={`group relative flex w-full items-center rounded-xl text-left text-[13px] font-medium transition ${
+                    collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2.5'
+                  } ${
                     isActive
-                      ? 'border border-sky-500/30 bg-sky-500/15 text-sky-200 shadow-sm'
-                      : 'border border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+                      ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
                   }`}
                 >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full bg-[var(--accent)]"
+                    />
+                  )}
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      isActive ? 'text-sky-400' : 'text-slate-500'
+                    className={`h-4 w-4 shrink-0 transition ${
+                      isActive
+                        ? 'text-[var(--accent)]'
+                        : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
                     }`}
                   />
-                  <span className="truncate">{item.label}</span>
+                  {!collapsed && <span className="truncate">{item.label}</span>}
                 </button>
               );
             })}
           </div>
 
           {(canEdit || isAdmin) && (
-            <div className="space-y-1 border-t border-slate-800/80 pt-4">
-              <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
-                Configuración
-              </p>
+            <div className="space-y-1 border-t border-[var(--border-subtle)] pt-4">
+              {!collapsed && (
+                <p className="px-2.5 pb-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                  Configuración
+                </p>
+              )}
               {canEdit && (
                 <button
                   type="button"
+                  title={collapsed ? 'Líneas y Productos' : undefined}
                   onClick={onOpenCatalogs}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-amber-200/90 transition hover:bg-amber-500/10"
+                  className={`flex w-full items-center rounded-xl text-left text-[13px] font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] ${
+                    collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
+                  }`}
                 >
-                  <Layers className="h-4 w-4 shrink-0 text-amber-400" />
-                  <span>Líneas y Productos</span>
+                  <Layers className="h-4 w-4 shrink-0" />
+                  {!collapsed && <span className="truncate">Líneas y Productos</span>}
                 </button>
               )}
               {isAdmin && (
                 <button
                   type="button"
+                  title={collapsed ? 'Administrar Usuarios' : undefined}
                   onClick={onOpenUsers}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-violet-200/90 transition hover:bg-violet-500/10"
+                  className={`flex w-full items-center rounded-xl text-left text-[13px] font-medium text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] ${
+                    collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
+                  }`}
                 >
-                  <Users className="h-4 w-4 shrink-0 text-violet-400" />
-                  <span>Administrar Usuarios</span>
+                  <Users className="h-4 w-4 shrink-0" />
+                  {!collapsed && <span className="truncate">Usuarios</span>}
                 </button>
               )}
             </div>
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-800/80 bg-slate-900/50 p-3 text-[11px] text-slate-400">
-          <p className="font-medium text-slate-200">Arquitectura Modular</p>
-          <p className="mt-0.5 text-[10px] text-slate-500">
-            Fase 0 · Base para KPIs OEE, Órdenes de Trabajo y Predictivo de Motores.
-          </p>
+        <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className={`app-control flex w-full items-center rounded-xl text-xs font-medium ${
+              collapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2'
+            }`}
+          >
+            {!collapsed && (
+              <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+                {theme === 'dark' ? (
+                  <>
+                    <Moon className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    Modo oscuro
+                  </>
+                ) : (
+                  <>
+                    <Sun className="h-3.5 w-3.5 text-amber-500" />
+                    Modo claro
+                  </>
+                )}
+              </span>
+            )}
+            {collapsed ? (
+              theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-[var(--accent)]" />
+              ) : (
+                <Moon className="h-4 w-4 text-[var(--accent)]" />
+              )
+            ) : (
+              <span className="text-[11px] font-medium text-[var(--accent)]">Cambiar</span>
+            )}
+          </button>
+
+          {!collapsed && (
+            <div className="flex items-center justify-between rounded-xl bg-[var(--surface-muted)] px-3 py-2.5 text-[11px]">
+              <span className="flex items-center gap-2 font-medium text-[var(--text-secondary)]">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    source === 'supabase' ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
+                {source === 'supabase' ? 'Conectado en vivo' : 'Modo demo local'}
+              </span>
+              <span className="font-mono text-[10px] text-[var(--text-muted)]">v1.0</span>
+            </div>
+          )}
         </div>
       </aside>
     </>
