@@ -168,14 +168,14 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
   const slotWidth = plotWidth / Math.max(1, points.length);
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
       {/* Cabecera y controles de tipo de gráfico y dato */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-white">
             Gráfico Comparativo y Tendencias de Fallas
           </h2>
-          <p className="text-xs text-slate-400">{meta.description}</p>
+          <p className="text-xs text-[var(--text-muted)]">{meta.description}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -184,7 +184,7 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
             aria-label="Tipo de dato a comparar"
             value={metric}
             onChange={(e) => setMetric(e.target.value as ComparisonMetricKey)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-sky-200 focus:border-sky-500 focus:outline-none"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] focus:border-[var(--accent)] focus:outline-none"
           >
             {(Object.keys(METRIC_META) as ComparisonMetricKey[]).map((key) => (
               <option key={key} value={key}>
@@ -195,7 +195,7 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
 
           {/* Selector de tipo de gráfico */}
           <div
-            className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs"
+            className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1 text-xs"
             role="group"
             aria-label="Tipo de gráfico"
           >
@@ -210,8 +210,8 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
                   onClick={() => setChartType(opt.id)}
                   className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium transition ${
                     active
-                      ? 'bg-sky-500/20 text-sky-300'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -231,8 +231,8 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
           onClick={() => setShowDataLabels((v) => !v)}
           className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
             showDataLabels
-              ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
-              : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           Etiquetas de valor
@@ -245,7 +245,7 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
           className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
             showAverageLine
               ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
-              : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+              : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           Línea de promedio ({formatCompactValue(Number(globalAvg.toFixed(1)))}{meta.unit === '%' ? '%' : ` ${meta.unit}`})
@@ -259,7 +259,7 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
             className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
               showMovingAvg
                 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
-                : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             Media móvil (3)
@@ -286,12 +286,12 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
               ? 'text-emerald-300'
               : ent.trendDirection === 'worsening'
                 ? 'text-rose-300'
-                : 'text-slate-400';
+                : 'text-[var(--text-muted)]';
 
           return (
             <div
               key={ent.key}
-              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px]"
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-[11px]"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex min-w-0 items-center gap-1.5">
@@ -309,26 +309,26 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
                   {ent.trendSlopeMinutes}m
                 </span>
               </div>
-              <div className="mt-1.5 grid grid-cols-3 gap-1 font-mono text-[10px] tabular-nums text-slate-400">
+              <div className="mt-1.5 grid grid-cols-3 gap-1 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
                 <div>
-                  <span className="block text-[9px] uppercase text-slate-500">
+                  <span className="block text-[9px] uppercase text-[var(--text-muted)]">
                     {meta.isPercent ? 'Prom' : 'Total'}
                   </span>
-                  <span className="text-slate-200">
+                  <span className="text-[var(--text-primary)]">
                     {formatCompactValue(Number((meta.isPercent ? avg : sum).toFixed(1)))}
                     {meta.unit === '%' ? '%' : ''}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[9px] uppercase text-slate-500">Prom</span>
-                  <span className="text-slate-200">
+                  <span className="block text-[9px] uppercase text-[var(--text-muted)]">Prom</span>
+                  <span className="text-[var(--text-primary)]">
                     {formatCompactValue(Number(avg.toFixed(1)))}
                     {meta.unit === '%' ? '%' : ''}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[9px] uppercase text-slate-500">Máx</span>
-                  <span className="text-slate-200">
+                  <span className="block text-[9px] uppercase text-[var(--text-muted)]">Máx</span>
+                  <span className="text-[var(--text-primary)]">
                     {formatCompactValue(Number(peak.toFixed(1)))}
                     {meta.unit === '%' ? '%' : ''}
                   </span>
@@ -340,12 +340,12 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
       </div>
 
       {points.length === 0 ? (
-        <p className="py-16 text-center text-sm text-slate-400">
+        <p className="py-16 text-center text-sm text-[var(--text-muted)]">
           No hay registros de producción en el rango y filtros seleccionados.
         </p>
       ) : (
         <div className="mt-4 space-y-3">
-          <div className="w-full overflow-x-auto rounded-lg border border-slate-800/80 bg-slate-950/40 p-2">
+          <div className="w-full overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2">
             <svg
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
               className="h-72 w-full min-w-[520px]"
@@ -615,12 +615,12 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
 
           {/* Panel de detalle enriquecido para el punto seleccionado */}
           {activePoint && (
-            <div className="rounded-lg border border-slate-800 bg-slate-950/75 p-3">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="font-semibold text-white">
-                  Detalle del período: <span className="text-sky-300">{activePoint.label}</span>
+                  Detalle del período: <span className="text-[var(--accent)]">{activePoint.label}</span>
                 </span>
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-[var(--text-muted)]">
                   Pasa el cursor sobre el gráfico para explorar cada punto
                 </span>
               </div>
@@ -631,7 +631,7 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
                   return (
                     <div
                       key={ent.key}
-                      className="rounded-lg border border-slate-800/80 bg-slate-900/70 px-3 py-2 text-[11px]"
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-[11px]"
                     >
                       <div className="flex items-center gap-1.5 font-medium text-white">
                         <span
@@ -641,23 +641,23 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
                         <span className="truncate">{ent.label}</span>
                       </div>
                       <div className="mt-1.5 grid grid-cols-3 gap-x-2 gap-y-1 font-mono text-[10px] tabular-nums">
-                        <span className="text-slate-400">
+                        <span className="text-[var(--text-muted)]">
                           Parada: <strong className="text-amber-300">{cell.downtimeMinutes}m</strong>
                         </span>
-                        <span className="text-slate-400">
+                        <span className="text-[var(--text-muted)]">
                           Ev.: <strong className="text-white">{cell.stopEvents}</strong>
                         </span>
-                        <span className="text-slate-400">
+                        <span className="text-[var(--text-muted)]">
                           Disp.: <strong className="text-emerald-300">{cell.availabilityPct}%</strong>
                         </span>
-                        <span className="text-slate-400">
-                          Cont.: <strong className="text-sky-300">{cell.continuityRate}%</strong>
+                        <span className="text-[var(--text-muted)]">
+                          Cont.: <strong className="text-[var(--accent)]">{cell.continuityRate}%</strong>
                         </span>
-                        <span className="text-slate-400">
-                          MTTR: <strong className="text-slate-200">{cell.mttrMinutes}m</strong>
+                        <span className="text-[var(--text-muted)]">
+                          MTTR: <strong className="text-[var(--text-primary)]">{cell.mttrMinutes}m</strong>
                         </span>
-                        <span className="text-slate-400">
-                          Turnos: <strong className="text-slate-200">{cell.totalLineShifts}</strong>
+                        <span className="text-[var(--text-muted)]">
+                          Turnos: <strong className="text-[var(--text-primary)]">{cell.totalLineShifts}</strong>
                         </span>
                       </div>
                     </div>

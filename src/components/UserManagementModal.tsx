@@ -69,7 +69,7 @@ const PERMISSION_ITEMS: Array<{
     key: 'canView',
     label: 'Visualizar',
     description: 'Consultar KPIs, gráficas, bitácoras y tabla de operadores.',
-    badgeClass: 'border-sky-500/30 bg-sky-500/15 text-sky-300',
+    badgeClass: 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]',
   },
   {
     key: 'canUpload',
@@ -305,9 +305,9 @@ export function UserManagementModal({
       onClick={(e) => {
         if (e.target === dialogRef.current) onClose();
       }}
-      className="m-auto w-full max-w-4xl rounded-2xl border border-slate-800 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm"
+      className="m-auto w-full max-w-4xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--surface-subtle)] backdrop:backdrop-blur-sm"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-500/15 text-violet-400">
             <Users className="h-5 w-5" />
@@ -316,7 +316,7 @@ export function UserManagementModal({
             <h2 className="text-base font-bold text-white">
               Administración de Usuarios y Permisos
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Gestiona quién accede al dashboard y sus permisos de visualizar, cargar, modificar o eliminar
             </p>
           </div>
@@ -326,7 +326,7 @@ export function UserManagementModal({
           type="button"
           onClick={onClose}
           aria-label="Cerrar modal de usuarios"
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+          className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
         >
           <X className="h-5 w-5" />
         </button>
@@ -339,7 +339,7 @@ export function UserManagementModal({
             <div>
               <p className="font-semibold">Configuración pendiente en Supabase</p>
               <p className="mt-0.5 text-amber-200/80">
-                Ejecuta el archivo <code className="rounded bg-slate-950/60 px-1">supabase/user_management.sql</code> en el SQL Editor de Supabase y despliega la Edge Function <code className="rounded bg-slate-950/60 px-1">admin-users</code> para habilitar la creación de usuarios en la nube.
+                Ejecuta el archivo <code className="rounded bg-[var(--surface-subtle)] px-1">supabase/user_management.sql</code> en el SQL Editor de Supabase y despliega la Edge Function <code className="rounded bg-[var(--surface-subtle)] px-1">admin-users</code> para habilitar la creación de usuarios en la nube.
               </p>
             </div>
           </div>
@@ -366,20 +366,20 @@ export function UserManagementModal({
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar por nombre, correo o permiso..."
-                  className="w-full rounded-lg border border-slate-800 bg-slate-950 py-2 pr-3 pl-9 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] py-2 pr-3 pl-9 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)]"
               >
                 <UserPlus className="h-4 w-4" />
                 Nuevo Usuario
@@ -387,11 +387,11 @@ export function UserManagementModal({
             </div>
 
             {loading ? (
-              <div className="py-12 text-center text-xs text-slate-400">
+              <div className="py-12 text-center text-xs text-[var(--text-muted)]">
                 Cargando usuarios registrados...
               </div>
             ) : filteredUsers.length === 0 ? (
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 py-10 text-center text-xs text-slate-400">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] py-10 text-center text-xs text-[var(--text-muted)]">
                 No se encontraron usuarios con ese criterio.
               </div>
             ) : (
@@ -405,8 +405,8 @@ export function UserManagementModal({
                       key={u.id}
                       className={`rounded-xl border p-4 transition ${
                         u.isActive
-                          ? 'border-slate-800 bg-slate-950/60'
-                          : 'border-slate-800/60 bg-slate-950/30 opacity-70'
+                          ? 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] opacity-70'
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -416,7 +416,7 @@ export function UserManagementModal({
                               {u.fullName}
                             </span>
                             {isSelf && (
-                              <span className="rounded-full border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-medium text-sky-300">
+                              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent)]">
                                 Sesión actual
                               </span>
                             )}
@@ -424,13 +424,13 @@ export function UserManagementModal({
                               className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                                 u.isActive
                                   ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                                  : 'border-slate-700 bg-slate-800 text-slate-400'
+                                  : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-muted)]'
                               }`}
                             >
                               {u.isActive ? 'Activo' : 'Suspendido'}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-400">{u.email}</p>
+                          <p className="text-xs text-[var(--text-muted)]">{u.email}</p>
 
                           <div className="flex flex-wrap items-center gap-1.5 pt-1">
                             {PERMISSION_ITEMS.map((perm) =>
@@ -453,7 +453,7 @@ export function UserManagementModal({
                               type="button"
                               onClick={() => onSwitchDemoUser(u.id)}
                               title="Cambiar sesión demo a este usuario para probar sus permisos"
-                              className="inline-flex items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-xs font-medium text-sky-300 transition hover:bg-sky-500/20"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:bg-[var(--accent-soft)]"
                             >
                               Probar acceso
                             </button>
@@ -462,7 +462,7 @@ export function UserManagementModal({
                           <button
                             type="button"
                             onClick={() => openEditForm(u)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Permisos
@@ -473,7 +473,7 @@ export function UserManagementModal({
                               type="button"
                               onClick={() => void handleToggleActive(u)}
                               title={u.isActive ? 'Suspender acceso' : 'Reactivar acceso'}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:bg-[var(--surface-hover)]"
                             >
                               {u.isActive ? (
                                 <>
@@ -502,7 +502,7 @@ export function UserManagementModal({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="rounded-lg border border-slate-700 px-2 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                                  className="rounded-lg border border-[var(--border-subtle)] px-2 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
                                 >
                                   Cancelar
                                 </button>
@@ -527,10 +527,10 @@ export function UserManagementModal({
           </>
         ) : (
           <form onSubmit={handleSubmitForm} className="space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <div className="flex items-center gap-2">
                 {mode === 'create' ? (
-                  <Plus className="h-4 w-4 text-sky-400" />
+                  <Plus className="h-4 w-4 text-[var(--accent)]" />
                 ) : (
                   <Shield className="h-4 w-4 text-violet-400" />
                 )}
@@ -544,7 +544,7 @@ export function UserManagementModal({
                   setMode('list');
                   setErrorMsg(null);
                 }}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Volver a la lista
               </button>
@@ -552,7 +552,7 @@ export function UserManagementModal({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="user-fullname" className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label htmlFor="user-fullname" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Nombre completo
                 </label>
                 <input
@@ -562,12 +562,12 @@ export function UserManagementModal({
                   value={form.fullName}
                   onChange={(e) => setForm((prev) => ({ ...prev, fullName: e.target.value }))}
                   placeholder="Ej. Carlos Mendoza"
-                  className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="user-email" className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label htmlFor="user-email" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Correo electrónico
                 </label>
                 <input
@@ -578,14 +578,14 @@ export function UserManagementModal({
                   value={form.email}
                   onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                   placeholder="usuario@corpjp.com"
-                  className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none disabled:opacity-60"
                 />
               </div>
             </div>
 
             {(mode === 'create' || source === 'supabase') && (
               <div>
-                <label htmlFor="user-password" className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label htmlFor="user-password" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   {mode === 'create'
                     ? 'Contraseña inicial (mínimo 6 caracteres)'
                     : 'Nueva contraseña (opcional, dejar vacío para mantener la actual)'}
@@ -599,13 +599,13 @@ export function UserManagementModal({
                     value={form.password}
                     onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
                     placeholder="••••••••"
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950 py-2 pr-10 pl-3 text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] py-2 pr-10 pl-3 text-sm text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-200"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -615,7 +615,7 @@ export function UserManagementModal({
 
             <div className="space-y-3">
               <div>
-                <span className="block text-xs font-medium text-slate-300">
+                <span className="block text-xs font-medium text-[var(--text-secondary)]">
                   Perfil rápido de permisos
                 </span>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -635,12 +635,12 @@ export function UserManagementModal({
                         onClick={() => handlePresetChange(presetKey)}
                         className={`rounded-xl border p-3 text-left transition ${
                           active
-                            ? 'border-sky-500 bg-sky-500/15'
-                            : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]'
                         }`}
                       >
                         <div className="text-xs font-semibold text-white">{cfg.label}</div>
-                        <div className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                        <div className="mt-0.5 text-[11px] leading-snug text-[var(--text-muted)]">
                           {cfg.description}
                         </div>
                       </button>
@@ -650,7 +650,7 @@ export function UserManagementModal({
               </div>
 
               <div>
-                <span className="block text-xs font-medium text-slate-300">
+                <span className="block text-xs font-medium text-[var(--text-secondary)]">
                   Permisos granulares
                 </span>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -664,8 +664,8 @@ export function UserManagementModal({
                         key={perm.key}
                         className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
                           checked
-                            ? 'border-slate-700 bg-slate-900'
-                            : 'border-slate-800/80 bg-slate-950/50 opacity-80'
+                            ? 'border-[var(--border-subtle)] bg-[var(--surface-card)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] opacity-80'
                         } ${disabledSelfAdmin ? 'cursor-not-allowed opacity-60' : ''}`}
                       >
                         <input
@@ -673,11 +673,11 @@ export function UserManagementModal({
                           checked={checked}
                           disabled={disabledSelfAdmin}
                           onChange={() => handleTogglePermission(perm.key)}
-                          className="mt-0.5 h-4 w-4 rounded border-slate-700 bg-slate-950 text-sky-500 focus:ring-sky-500"
+                          className="mt-0.5 h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--accent)] focus:ring-sky-500"
                         />
                         <div>
                           <div className="text-xs font-semibold text-white">{perm.label}</div>
-                          <div className="text-[11px] text-slate-400">{perm.description}</div>
+                          <div className="text-[11px] text-[var(--text-muted)]">{perm.description}</div>
                         </div>
                       </label>
                     );
@@ -687,32 +687,32 @@ export function UserManagementModal({
             </div>
 
             {!(mode === 'edit' && editingUserId === currentUser.id) && (
-              <label className="flex items-center gap-2.5 text-xs text-slate-300">
+              <label className="flex items-center gap-2.5 text-xs text-[var(--text-secondary)]">
                 <input
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm((prev) => ({ ...prev, isActive: e.target.checked }))}
-                  className="h-4 w-4 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500"
+                  className="h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-emerald-500 focus:ring-emerald-500"
                 />
                 Usuario activo (permitir acceso al dashboard)
               </label>
             )}
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-800 pt-4">
+            <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)] pt-4">
               <button
                 type="button"
                 onClick={() => {
                   setMode('list');
                   setErrorMsg(null);
                 }}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting
                   ? 'Guardando...'

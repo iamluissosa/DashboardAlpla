@@ -390,16 +390,16 @@ export function MotorsCatalogModal({
 
   const content = (
     <>
-      <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
             <Cpu className="h-5 w-5" />
           </div>
           <div>
             <h2 className="text-base font-bold text-white">
               Catálogo Técnico de Motores y Velocidades
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Asocia motores a líneas, configura 2 o 3 velocidades y registra datos de placa para
               mantenimiento predictivo ({source === 'supabase' ? 'Supabase Live' : 'Modo Demo Local'}).
             </p>
@@ -409,7 +409,7 @@ export function MotorsCatalogModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
             aria-label="Cerrar modal de motores"
           >
             <X className="h-5 w-5" />
@@ -421,7 +421,7 @@ export function MotorsCatalogModal({
         {needsSqlSetup && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
             Ejecuta la migración{' '}
-            <code className="rounded bg-slate-900 px-1.5 py-0.5 text-amber-100">
+            <code className="rounded bg-[var(--surface-card)] px-1.5 py-0.5 text-amber-100">
               supabase/migrations/20261216193000_line_motors_and_speeds.sql
             </code>{' '}
             en el SQL Editor de Supabase para habilitar la persistencia en la nube.
@@ -458,13 +458,13 @@ export function MotorsCatalogModal({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-500" />
+                  <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--text-muted)]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Buscar motor, marca, modelo..."
-                    className="w-60 rounded-lg border border-slate-800 bg-slate-900 py-2 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                    className="w-60 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] py-2 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
@@ -472,7 +472,7 @@ export function MotorsCatalogModal({
                   aria-label="Filtrar motores por línea"
                   value={filterLineId}
                   onChange={(e) => setFilterLineId(e.target.value)}
-                  className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 >
                   <option value="all">Todas las líneas</option>
                   {lines.map((l) => (
@@ -486,7 +486,7 @@ export function MotorsCatalogModal({
                   aria-label="Filtrar motores por criticidad"
                   value={filterCriticality}
                   onChange={(e) => setFilterCriticality(e.target.value)}
-                  className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 >
                   <option value="all">Todas las criticidades</option>
                   <option value="alta">Criticidad Alta</option>
@@ -500,7 +500,7 @@ export function MotorsCatalogModal({
                   type="button"
                   onClick={handleOpenCreate}
                   disabled={lines.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:opacity-40"
                 >
                   <Plus className="h-4 w-4" />
                   Asociar Motor a Línea
@@ -509,16 +509,16 @@ export function MotorsCatalogModal({
             </div>
 
             {loading ? (
-              <div className="py-12 text-center text-xs text-slate-400">
+              <div className="py-12 text-center text-xs text-[var(--text-muted)]">
                 Cargando ficha técnica de motores...
               </div>
             ) : filteredMotors.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 py-12 text-center">
-                <Cpu className="mx-auto mb-2 h-8 w-8 text-slate-600" />
-                <p className="text-sm font-medium text-slate-300">
+              <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] py-12 text-center">
+                <Cpu className="mx-auto mb-2 h-8 w-8 text-[var(--text-muted)]" />
+                <p className="text-sm font-medium text-[var(--text-secondary)]">
                   No hay motores registrados con los filtros actuales
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   Asocia motores a las líneas para registrar sus velocidades y datos técnicos.
                 </p>
               </div>
@@ -529,15 +529,15 @@ export function MotorsCatalogModal({
                   return (
                     <article
                       key={motor.id}
-                      className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 transition hover:border-slate-700"
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 transition hover:border-[var(--border-strong)]"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 font-mono text-xs font-bold text-sky-300">
+                            <span className="rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--accent)]">
                               M-{String(motor.motorNumber).padStart(2, '0')}
                             </span>
-                            <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-200">
+                            <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)]">
                               {motor.lineName}
                             </span>
                             <span
@@ -546,19 +546,19 @@ export function MotorsCatalogModal({
                                   ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
                                   : motor.criticality === 'media'
                                     ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                                    : 'bg-slate-800 text-slate-300'
+                                    : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
                               }`}
                             >
                               {MOTOR_CRITICALITY_LABELS[motor.criticality]}
                             </span>
                             {!motor.isActive && (
-                              <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] text-slate-400">
+                              <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
                                 Inactivo
                               </span>
                             )}
                           </div>
                           <h3 className="mt-2 text-sm font-semibold text-white">{motor.name}</h3>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-[var(--text-muted)]">
                             {motor.positionLabel ? `${motor.positionLabel} · ` : ''}
                             {motor.manufacturer || 'Marca N/D'}
                             {motor.model ? ` ${motor.model}` : ''}
@@ -570,7 +570,7 @@ export function MotorsCatalogModal({
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(motor)}
-                              className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:bg-slate-700 hover:text-white"
+                              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                               title="Editar motor y velocidades"
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -590,30 +590,30 @@ export function MotorsCatalogModal({
                       </div>
 
                       {/* Datos técnicos de placa */}
-                      <div className="mt-3 grid grid-cols-4 gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5 text-[11px]">
+                      <div className="mt-3 grid grid-cols-4 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2.5 text-[11px]">
                         <div>
-                          <span className="block text-slate-500">Potencia</span>
-                          <span className="font-mono font-medium text-slate-200">
+                          <span className="block text-[var(--text-muted)]">Potencia</span>
+                          <span className="font-mono font-medium text-[var(--text-primary)]">
                             {motor.powerKw ? `${motor.powerKw} kW` : '—'}
                             {motor.powerHp ? ` / ${motor.powerHp} HP` : ''}
                           </span>
                         </div>
                         <div>
-                          <span className="block text-slate-500">Voltaje / Amp</span>
-                          <span className="font-mono font-medium text-slate-200">
+                          <span className="block text-[var(--text-muted)]">Voltaje / Amp</span>
+                          <span className="font-mono font-medium text-[var(--text-primary)]">
                             {motor.voltageV ? `${motor.voltageV}V` : '—'} ·{' '}
                             {motor.ratedCurrentA ? `${motor.ratedCurrentA}A` : '—'}
                           </span>
                         </div>
                         <div>
-                          <span className="block text-slate-500">RPM Nominal</span>
-                          <span className="font-mono font-medium text-slate-200">
+                          <span className="block text-[var(--text-muted)]">RPM Nominal</span>
+                          <span className="font-mono font-medium text-[var(--text-primary)]">
                             {motor.nominalRpm ? `${motor.nominalRpm}` : '—'}
                           </span>
                         </div>
                         <div>
-                          <span className="block text-slate-500">Control</span>
-                          <span className="font-medium text-slate-200">
+                          <span className="block text-[var(--text-muted)]">Control</span>
+                          <span className="font-medium text-[var(--text-primary)]">
                             {motor.driveType.toUpperCase()}
                           </span>
                         </div>
@@ -621,9 +621,9 @@ export function MotorsCatalogModal({
 
                       {/* Perfiles de Velocidad */}
                       <div className="mt-3">
-                        <div className="mb-1.5 flex items-center justify-between text-[11px] text-slate-400">
-                          <span className="inline-flex items-center gap-1 font-medium text-slate-300">
-                            <Gauge className="h-3.5 w-3.5 text-sky-400" />
+                        <div className="mb-1.5 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                          <span className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)]">
+                            <Gauge className="h-3.5 w-3.5 text-[var(--accent)]" />
                             Velocidades ({motor.speeds.length})
                           </span>
                           <span>
@@ -636,17 +636,17 @@ export function MotorsCatalogModal({
                               key={sp.id}
                               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] ${
                                 sp.isDefault
-                                  ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
-                                  : 'border-slate-800 bg-slate-950/80 text-slate-300'
+                                  ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                                  : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
                               }`}
                             >
                               {sp.isDefault && <Star className="h-3 w-3 text-amber-400" />}
                               <span className="font-semibold">{sp.label}</span>
                               {sp.rpm !== undefined && (
-                                <span className="font-mono text-slate-400">{sp.rpm} rpm</span>
+                                <span className="font-mono text-[var(--text-muted)]">{sp.rpm} rpm</span>
                               )}
                               {sp.frequencyHz !== undefined && (
-                                <span className="font-mono text-slate-400">
+                                <span className="font-mono text-[var(--text-muted)]">
                                   · {sp.frequencyHz}Hz
                                 </span>
                               )}
@@ -661,11 +661,11 @@ export function MotorsCatalogModal({
                       </div>
 
                       {/* Indicador predictivo cruzado con paradas */}
-                      <div className="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2.5 text-[11px]">
-                        <span className="inline-flex items-center gap-1.5 text-slate-400">
-                          <Activity className="h-3.5 w-3.5 text-slate-500" />
+                      <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+                          <Activity className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                           Historial:{' '}
-                          <strong className="text-slate-200">{health.stopCount} paradas</strong> (
+                          <strong className="text-[var(--text-primary)]">{health.stopCount} paradas</strong> (
                           {health.totalMinutes} min)
                         </span>
                         <span
@@ -692,7 +692,7 @@ export function MotorsCatalogModal({
           </>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <h3 className="text-sm font-semibold text-white">
                 {form.id ? `Editar Motor #${form.motorNumber}` : 'Nuevo Motor por Línea'}
               </h3>
@@ -703,25 +703,25 @@ export function MotorsCatalogModal({
                   setErrorMsg(null);
                   setWarningList([]);
                 }}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 ← Volver al listado
               </button>
             </div>
 
             {/* Sección 1: Asociación e Identificación */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-              <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-sky-400">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
+              <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
                 1. Asociación a Línea e Identificación
               </h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Línea de Producción *</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Línea de Producción *</label>
                   <select
                     required
                     value={form.lineId}
                     onChange={(e) => setForm({ ...form, lineId: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   >
                     {lines.map((l) => (
                       <option key={l.id} value={l.id}>
@@ -732,7 +732,7 @@ export function MotorsCatalogModal({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">N° de Motor (1-100) *</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">N° de Motor (1-100) *</label>
                   <input
                     type="number"
                     min={1}
@@ -740,12 +740,12 @@ export function MotorsCatalogModal({
                     required
                     value={form.motorNumber}
                     onChange={(e) => setForm({ ...form, motorNumber: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div className="lg:col-span-2">
-                  <label className="mb-1 block text-xs text-slate-300">
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">
                     Nombre / Función del Motor *
                   </label>
                   <input
@@ -754,27 +754,27 @@ export function MotorsCatalogModal({
                     placeholder="Ej: Transportador Principal Entrada"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Zona / Estación</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Zona / Estación</label>
                   <input
                     type="text"
                     placeholder="Ej: Zona de Etiquetado"
                     value={form.positionLabel}
                     onChange={(e) => setForm({ ...form, positionLabel: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Tipo de Motor</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Tipo de Motor</label>
                   <select
                     value={form.motorType}
                     onChange={(e) => setForm({ ...form, motorType: e.target.value as MotorType })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   >
                     {Object.entries(MOTOR_TYPE_LABELS).map(([val, label]) => (
                       <option key={val} value={val}>
@@ -785,13 +785,13 @@ export function MotorsCatalogModal({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Criticidad</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Criticidad</label>
                   <select
                     value={form.criticality}
                     onChange={(e) =>
                       setForm({ ...form, criticality: e.target.value as MotorCriticality })
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   >
                     {Object.entries(MOTOR_CRITICALITY_LABELS).map(([val, label]) => (
                       <option key={val} value={val}>
@@ -802,12 +802,12 @@ export function MotorsCatalogModal({
                 </div>
 
                 <div className="flex items-end pb-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--text-secondary)]">
                     <input
                       type="checkbox"
                       checked={form.isActive}
                       onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                      className="rounded border-slate-700 bg-slate-950 text-sky-500"
+                      className="rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--accent)]"
                     />
                     Motor activo en línea
                   </label>
@@ -816,113 +816,113 @@ export function MotorsCatalogModal({
             </div>
 
             {/* Sección 2: Datos Técnicos de Placa */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <h4 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
                 <Zap className="h-3.5 w-3.5" />
                 2. Datos Técnicos de Placa (Base para Mantenimiento Predictivo)
               </h4>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Marca</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Marca</label>
                   <input
                     type="text"
                     placeholder="SEW, WEG, Siemens"
                     value={form.manufacturer}
                     onChange={(e) => setForm({ ...form, manufacturer: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Modelo</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Modelo</label>
                   <input
                     type="text"
                     placeholder="Ej: DRS100M4"
                     value={form.model}
                     onChange={(e) => setForm({ ...form, model: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">N° de Serie</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">N° de Serie</label>
                   <input
                     type="text"
                     value={form.serialNumber}
                     onChange={(e) => setForm({ ...form, serialNumber: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Potencia (kW)</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Potencia (kW)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={form.powerKw}
                     onChange={(e) => setForm({ ...form, powerKw: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Potencia (HP)</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Potencia (HP)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={form.powerHp}
                     onChange={(e) => setForm({ ...form, powerHp: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Voltaje (V)</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Voltaje (V)</label>
                   <input
                     type="number"
                     min="0"
                     placeholder="220 / 440"
                     value={form.voltageV}
                     onChange={(e) => setForm({ ...form, voltageV: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Corriente Nominal (A)</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Corriente Nominal (A)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={form.ratedCurrentA}
                     onChange={(e) => setForm({ ...form, ratedCurrentA: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">RPM Nominal</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">RPM Nominal</label>
                   <input
                     type="number"
                     min="0"
                     value={form.nominalRpm}
                     onChange={(e) => setForm({ ...form, nominalRpm: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Frecuencia (Hz)</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Frecuencia (Hz)</label>
                   <input
                     type="number"
                     min="0"
                     value={form.frequencyHz}
                     onChange={(e) => setForm({ ...form, frequencyHz: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Tipo de Variador</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Tipo de Variador</label>
                   <select
                     value={form.driveType}
                     onChange={(e) =>
                       setForm({ ...form, driveType: e.target.value as MotorDriveType })
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   >
                     {Object.entries(MOTOR_DRIVE_LABELS).map(([val, label]) => (
                       <option key={val} value={val}>
@@ -932,68 +932,68 @@ export function MotorsCatalogModal({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Carcasa / Frame</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Carcasa / Frame</label>
                   <input
                     type="text"
                     placeholder="IEC 100M"
                     value={form.frameSize}
                     onChange={(e) => setForm({ ...form, frameSize: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Aislamiento</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Aislamiento</label>
                   <input
                     type="text"
                     placeholder="F / H"
                     value={form.insulationClass}
                     onChange={(e) => setForm({ ...form, insulationClass: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Grado IP</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Grado IP</label>
                   <input
                     type="text"
                     placeholder="IP55 / IP65"
                     value={form.ipRating}
                     onChange={(e) => setForm({ ...form, ipRating: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Fecha Instalación</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Fecha Instalación</label>
                   <input
                     type="date"
                     value={form.installationDate}
                     onChange={(e) => setForm({ ...form, installationDate: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Último Mtto.</label>
+                  <label className="mb-1 block text-xs text-[var(--text-secondary)]">Último Mtto.</label>
                   <input
                     type="date"
                     value={form.lastMaintenanceDate}
                     onChange={(e) => setForm({ ...form, lastMaintenanceDate: e.target.value })}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
               <div className="mt-3">
-                <label className="mb-1 block text-xs text-slate-300">Notas técnicas / observaciones</label>
+                <label className="mb-1 block text-xs text-[var(--text-secondary)]">Notas técnicas / observaciones</label>
                 <input
                   type="text"
                   placeholder="Ej: Rodamientos SKF 6206, revisar temperatura de carcasa semanalmente"
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Sección 3: Perfiles de Velocidad (2 o 3 velocidades) */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
                   <Gauge className="h-3.5 w-3.5" />
@@ -1003,14 +1003,14 @@ export function MotorsCatalogModal({
                   <button
                     type="button"
                     onClick={() => handleApplySpeedPreset('2_speeds')}
-                    className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                   >
                     Preset 2 Velocidades (Baja / Alta)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleApplySpeedPreset('3_speeds')}
-                    className="rounded-lg border border-sky-500/30 bg-sky-500/15 px-2.5 py-1 text-[11px] font-medium text-sky-200 hover:bg-sky-500/25"
+                    className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                   >
                     Preset 3 Velocidades (Baja / Media / Alta)
                   </button>
@@ -1031,10 +1031,10 @@ export function MotorsCatalogModal({
                 {sortMotorSpeeds(form.speeds).map((sp) => (
                   <div
                     key={sp.speedTier}
-                    className="grid grid-cols-2 items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-950/70 p-3 sm:grid-cols-7"
+                    className="grid grid-cols-2 items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 sm:grid-cols-7"
                   >
                     <div>
-                      <span className="mb-1 block text-[10px] uppercase text-slate-500">
+                      <span className="mb-1 block text-[10px] uppercase text-[var(--text-muted)]">
                         Nivel ({sp.speedTier})
                       </span>
                       <input
@@ -1044,11 +1044,11 @@ export function MotorsCatalogModal({
                         onChange={(e) =>
                           handleSpeedFieldChange(sp.speedTier, 'label', e.target.value)
                         }
-                        className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-white"
+                        className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <span className="mb-1 block text-[10px] uppercase text-slate-500">RPM</span>
+                      <span className="mb-1 block text-[10px] uppercase text-[var(--text-muted)]">RPM</span>
                       <input
                         type="number"
                         min="0"
@@ -1057,11 +1057,11 @@ export function MotorsCatalogModal({
                         onChange={(e) =>
                           handleSpeedFieldChange(sp.speedTier, 'rpm', e.target.value)
                         }
-                        className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-white"
+                        className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <span className="mb-1 block text-[10px] uppercase text-slate-500">
+                      <span className="mb-1 block text-[10px] uppercase text-[var(--text-muted)]">
                         Frecuencia (Hz)
                       </span>
                       <input
@@ -1073,11 +1073,11 @@ export function MotorsCatalogModal({
                         onChange={(e) =>
                           handleSpeedFieldChange(sp.speedTier, 'frequencyHz', e.target.value)
                         }
-                        className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-white"
+                        className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <span className="mb-1 block text-[10px] uppercase text-slate-500">
+                      <span className="mb-1 block text-[10px] uppercase text-[var(--text-muted)]">
                         Amp. Esperado (A)
                       </span>
                       <input
@@ -1089,11 +1089,11 @@ export function MotorsCatalogModal({
                         onChange={(e) =>
                           handleSpeedFieldChange(sp.speedTier, 'expectedCurrentA', e.target.value)
                         }
-                        className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-white"
+                        className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <span className="mb-1 block text-[10px] uppercase text-slate-500">
+                      <span className="mb-1 block text-[10px] uppercase text-[var(--text-muted)]">
                         Vel. Línea (u/min)
                       </span>
                       <input
@@ -1108,11 +1108,11 @@ export function MotorsCatalogModal({
                             e.target.value,
                           )
                         }
-                        className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-white"
+                        className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs text-white"
                       />
                     </div>
                     <div className="flex items-center justify-center pt-4">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                         <input
                           type="radio"
                           name="defaultSpeedTier"
@@ -1120,7 +1120,7 @@ export function MotorsCatalogModal({
                           onChange={() =>
                             handleSpeedFieldChange(sp.speedTier, 'isDefault', true)
                           }
-                          className="text-sky-500"
+                          className="text-[var(--accent)]"
                         />
                         Predeterminada
                       </label>
@@ -1145,14 +1145,14 @@ export function MotorsCatalogModal({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50"
+                className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
               >
                 {submitting ? 'Guardando...' : form.id ? 'Guardar Cambios' : 'Registrar Motor'}
               </button>
@@ -1171,7 +1171,7 @@ export function MotorsCatalogModal({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs text-[var(--text-secondary)]"
               >
                 Cancelar
               </button>
@@ -1192,7 +1192,7 @@ export function MotorsCatalogModal({
 
   if (inline) {
     return (
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/50 shadow-xl">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xl">
         {content}
       </section>
     );
@@ -1202,7 +1202,7 @@ export function MotorsCatalogModal({
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      className="m-auto w-full max-w-6xl rounded-2xl border border-slate-800 bg-slate-950 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+      className="m-auto w-full max-w-6xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--surface-subtle)]"
     >
       {content}
     </dialog>

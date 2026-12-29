@@ -25,12 +25,12 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
 
   if (operators.length === 0) {
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
         <div className="flex items-center gap-2">
-          <UserCheck className="h-4 w-4 text-sky-400" />
+          <UserCheck className="h-4 w-4 text-[var(--accent)]" />
           <h2 className="text-base font-semibold text-white">Desempeño por Operador</h2>
         </div>
-        <p className="py-8 text-center text-sm text-slate-400">
+        <p className="py-8 text-center text-sm text-[var(--text-muted)]">
           No hay reportes de producción con operador registrado en este filtro.
         </p>
       </section>
@@ -50,15 +50,15 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
   );
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 space-y-5">
+    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 space-y-5">
       {/* Encabezado y selector de operador */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <UserCheck className="h-4 w-4 text-sky-400" />
+            <UserCheck className="h-4 w-4 text-[var(--accent)]" />
             <h2 className="text-base font-semibold text-white">Desempeño por Operador</h2>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[var(--text-muted)]">
             Rendimiento por turno y motores con mayor afectación durante su operación
           </p>
         </div>
@@ -78,12 +78,12 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
                 onClick={() => setSelectedName(op.operatorName)}
                 className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   isSelected
-                    ? 'border-sky-500/50 bg-sky-500/15 text-sky-200 shadow-sm'
-                    : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:bg-slate-800/80'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]'
                 }`}
               >
                 <span>{op.operatorName}</span>
-                <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-slate-300">
+                <span className="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--text-secondary)]">
                   {op.totalMinutes}m
                 </span>
               </button>
@@ -98,8 +98,8 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
         <div className="space-y-4 lg:col-span-7">
           {/* Resumen KPI del operador */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 <span>Continuidad</span>
                 <Gauge className="h-3.5 w-3.5 text-emerald-400" />
               </div>
@@ -110,35 +110,35 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
               >
                 {activeOperator.continuityRate}%
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-[var(--text-muted)]">
                 {activeOperator.cleanLineShifts}/{activeOperator.totalLineShifts} líneas-turno limpias
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 <span>Tiempo en Parada</span>
                 <Clock className="h-3.5 w-3.5 text-amber-400" />
               </div>
               <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
                 {activeOperator.totalMinutes}
-                <span className="ml-1 text-xs font-normal text-slate-400">min</span>
+                <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">min</span>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-[var(--text-muted)]">
                 {activeOperator.stopLineShifts}{' '}
                 {activeOperator.stopLineShifts === 1 ? 'evento de parada' : 'eventos de parada'}
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 <span>Turnos Cubiertos</span>
-                <Activity className="h-3.5 w-3.5 text-sky-400" />
+                <Activity className="h-3.5 w-3.5 text-[var(--accent)]" />
               </div>
               <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
                 {activeOperator.totalReports}
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-[var(--text-muted)]">
                 {activeOperator.topMotors.length}{' '}
                 {activeOperator.topMotors.length === 1 ? 'motor afectado' : 'motores afectados'}
               </div>
@@ -146,12 +146,12 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
           </div>
 
           {/* Desglose por turno (Mañana / Tarde / Noche) */}
-          <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Desempeño por Turno · {activeOperator.operatorName}
               </h3>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[var(--text-muted)]">
                 Minutos de parada vs. continuidad operativa
               </span>
             </div>
@@ -172,8 +172,8 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
                           className="h-2.5 w-2.5 rounded-sm"
                           style={{ backgroundColor: shift.color }}
                         />
-                        <span className="font-semibold text-slate-200">{shift.label}</span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="font-semibold text-[var(--text-primary)]">{shift.label}</span>
+                        <span className="text-[11px] text-[var(--text-muted)]">
                           ({shift.reportsCount}{' '}
                           {shift.reportsCount === 1 ? 'reporte' : 'reportes'})
                         </span>
@@ -184,12 +184,12 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
                           <span className={continuityTextClass(shift.continuityRate)}>
                             {shift.continuityRate}% cont. ({shift.cleanLineShifts}/{shift.lineShifts})
                           </span>
-                          <span className="font-semibold text-slate-200">
+                          <span className="font-semibold text-[var(--text-primary)]">
                             {shift.downtimeMinutes} min
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-[var(--text-muted)]">
                           Sin actividad en este turno
                         </span>
                       )}
@@ -199,13 +199,13 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
                       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                         {/* Barra de minutos de parada */}
                         <div className="space-y-1">
-                          <div className="flex justify-between text-[10px] text-slate-400">
+                          <div className="flex justify-between text-[10px] text-[var(--text-muted)]">
                             <span>Parada acumulada</span>
                             <span className="font-mono tabular-nums">
                               {shift.downtimeMinutes}m ({shift.stopLineShifts} par.)
                             </span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                             <div
                               style={{
                                 width: `${minWidthPct}%`,
@@ -218,11 +218,11 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
 
                         {/* Barra de continuidad */}
                         <div className="space-y-1">
-                          <div className="flex justify-between text-[10px] text-slate-400">
+                          <div className="flex justify-between text-[10px] text-[var(--text-muted)]">
                             <span>Continuidad sin falla</span>
                             <span className="font-mono tabular-nums">{shift.continuityRate}%</span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                             <div
                               style={{ width: `${shift.continuityRate}%` }}
                               className={`h-full rounded-full transition-all ${continuityBarClass(
@@ -241,8 +241,8 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
 
           {/* Comparativa rápida entre operadores cuando hay más de uno */}
           {operators.length > 1 && (
-            <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-3.5">
-              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5">
+              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Comparativa General de Operadores
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -255,17 +255,17 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
                       onClick={() => setSelectedName(op.operatorName)}
                       className={`rounded-lg border p-2.5 text-left transition ${
                         isCurrent
-                          ? 'border-sky-500/40 bg-sky-500/10'
-                          : 'border-slate-800/80 bg-slate-900/60 hover:border-slate-700'
+                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--border-strong)]'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-slate-100">{op.operatorName}</span>
-                        <span className="font-mono text-[11px] tabular-nums text-slate-300">
+                        <span className="font-medium text-[var(--text-primary)]">{op.operatorName}</span>
+                        <span className="font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
                           {op.totalMinutes}m · {op.continuityRate}%
                         </span>
                       </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                         <div
                           style={{ width: `${op.continuityRate}%` }}
                           className={`h-full rounded-full transition-all ${continuityBarClass(
@@ -282,19 +282,19 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
         </div>
 
         {/* Motores con mayor afectación para el operador */}
-        <div className="flex flex-col rounded-lg border border-slate-800 bg-slate-950/50 p-4 lg:col-span-5">
+        <div className="flex flex-col rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 lg:col-span-5">
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Motores con Mayor Afectación · {activeOperator.operatorName}
             </h3>
-            <p className="mt-0.5 text-[11px] text-slate-400">
+            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
               Ranking de motores con más paradas y minutos acumulados con este operador
             </p>
           </div>
 
           <div className="mt-4 flex-1 space-y-2.5 max-h-96 overflow-y-auto pr-1">
             {activeOperator.topMotors.length === 0 ? (
-              <div className="flex h-full min-h-[160px] items-center justify-center rounded-lg border border-dashed border-slate-800 p-4 text-center text-xs text-slate-400">
+              <div className="flex h-full min-h-[160px] items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
                 Este operador no registra paradas de motor en el período seleccionado.
               </div>
             ) : (
@@ -306,17 +306,17 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
                 return (
                   <div
                     key={`${m.lineCode}-${m.motorNumber}`}
-                    className="space-y-1.5 rounded-lg border border-slate-800/80 bg-slate-900/70 px-3 py-2.5"
+                    className="space-y-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] text-slate-500">
+                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
                           #{idx + 1}
                         </span>
                         <span className="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300">
                           Motor {String(m.motorNumber).padStart(2, '0')}
                         </span>
-                        <span className="text-xs font-medium text-slate-300">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">
                           {m.lineName}
                         </span>
                       </div>
@@ -326,18 +326,18 @@ export function OperatorPerformanceCharts({ reports }: OperatorPerformanceCharts
                           className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             m.stopCount > 1
                               ? 'bg-rose-500/15 text-rose-300'
-                              : 'bg-slate-800 text-slate-300'
+                              : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
                           }`}
                         >
                           {m.stopCount} {m.stopCount === 1 ? 'parada' : 'paradas'}
                         </span>
-                        <span className="font-mono font-semibold text-slate-200">
+                        <span className="font-mono font-semibold text-[var(--text-primary)]">
                           {m.totalMinutes}m
                         </span>
                       </div>
                     </div>
 
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                       <div
                         style={{ width: `${widthPct}%` }}
                         className={`h-full rounded-full transition-all ${

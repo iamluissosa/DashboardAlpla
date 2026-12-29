@@ -398,195 +398,207 @@ export function App() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="app-header sticky top-0 z-20">
-          <div className="mx-auto max-w-[1440px] px-4 py-3.5 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5">
-                  <h1 className="truncate text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
-                    {activeModuleMeta?.label ?? 'Alpla · Control Operativo'}
-                  </h1>
-                  <span
-                    className={`hidden items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium sm:inline-flex ${
-                      source === 'supabase'
-                        ? 'border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
-                        : 'border border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                    }`}
-                  >
-                    <Database className="h-3 w-3" />
-                    {source === 'supabase' ? 'En vivo' : 'Demo local'}
-                  </span>
-                </div>
-                <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-                  {activeModuleMeta?.description ??
-                    'Monitoreo diario de líneas de envasado, paradas de motores y mantenimiento'}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {canUpload && (
-                  <button
-                    type="button"
-                    onClick={() => setImporterOpen(true)}
-                    className="app-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
-                  >
-                    <Plus className="h-4 w-4" />
-                    <span>Importar reporte</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleToggleTheme}
-                  title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                  aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                  className="app-control hidden h-9 w-9 items-center justify-center rounded-xl lg:inline-flex"
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-lg">
+                  {activeModuleMeta?.label ?? 'Alpla Planta'}
+                </h1>
+                <span
+                  className={`hidden items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium sm:inline-flex ${
+                    source === 'supabase'
+                      ? 'border-[var(--status-ok-border)] bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
+                      : 'border-[var(--status-warn-border)] bg-[var(--status-warn-soft)] text-[var(--status-warn)]'
+                  }`}
                 >
-                  {theme === 'dark' ? (
-                    <Sun className="h-4 w-4 text-[var(--accent)]" />
-                  ) : (
-                    <Moon className="h-4 w-4 text-[var(--accent)]" />
-                  )}
-                </button>
-
-                {currentUser && (
-                  <div
-                    title={`${currentUser.fullName} (${currentUser.email})`}
-                    className="app-control hidden items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs md:inline-flex"
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[11px] font-bold text-[var(--accent)]">
-                      {currentUser.fullName.charAt(0).toUpperCase()}
-                    </span>
-                    <div className="leading-tight">
-                      <span className="block font-semibold text-[var(--text-primary)]">
-                        {currentUser.fullName}
-                      </span>
-                      <span className="block text-[10px] text-[var(--text-muted)]">
-                        {getAccessSummaryLabel(currentUser)}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  title={session?.user?.email ? `Cerrar sesión (${session.user.email})` : 'Cerrar sesión'}
-                  className="app-control inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--text-secondary)]"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Salir</span>
-                </button>
+                  <Database className="h-3 w-3" />
+                  {source === 'supabase' ? 'En vivo' : 'Demo local'}
+                </span>
               </div>
+              <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">
+                {activeModuleMeta?.description ??
+                  'Monitoreo diario de líneas de envasado, paradas de motores y mantenimiento'}
+              </p>
             </div>
 
-            {/* Barra secundaria de filtros y mantenimiento de datos */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  aria-label="Tipo de filtro por fecha"
-                  value={dateMode}
-                  onChange={(e) => handleDateModeChange(e.target.value as DateFilterMode)}
-                  className="app-control rounded-xl px-3 py-1.5 text-xs font-medium"
+            <div className="flex shrink-0 items-center gap-2">
+              {canUpload && (
+                <button
+                  type="button"
+                  onClick={() => setImporterOpen(true)}
+                  className="app-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
                 >
-                  <option value="all">Todas las fechas</option>
-                  <option value="day">Por día</option>
-                  <option value="week">Por semana</option>
-                  <option value="month">Por mes</option>
-                  <option value="year">Por año</option>
-                </select>
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Importar</span>
+                </button>
+              )}
 
-                {dateMode !== 'all' && (
-                  <select
-                    aria-label="Seleccionar período"
-                    value={effectivePeriod}
-                    onChange={(e) => setSelectedPeriod(e.target.value)}
-                    disabled={dateOptions.length === 0}
-                    className="app-control rounded-xl px-3 py-1.5 text-xs font-medium disabled:opacity-50"
-                  >
-                    {dateOptions.length === 0 ? (
-                      <option value="all">Sin fechas</option>
-                    ) : (
-                      dateOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))
-                    )}
-                  </select>
+              <button
+                type="button"
+                onClick={handleToggleTheme}
+                title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+                className="app-control hidden h-8 w-8 items-center justify-center rounded-lg lg:inline-flex"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                 )}
+              </button>
 
-                <select
-                  aria-label="Filtrar por línea"
-                  value={selectedLine}
-                  onChange={(e) => setSelectedLine(e.target.value)}
-                  className="app-control rounded-xl px-3 py-1.5 text-xs font-medium"
+              {currentUser && (
+                <div
+                  title={`${currentUser.fullName} (${currentUser.email})`}
+                  className="hidden items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-1 text-xs md:inline-flex"
                 >
-                  <option value="all">Todas las líneas</option>
-                  {lines.map((line) => (
-                    <option key={line.id} value={line.code}>
-                      {line.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--accent-soft)] text-[10px] font-semibold text-[var(--accent)]">
+                    {currentUser.fullName.charAt(0).toUpperCase()}
+                  </span>
+                  <div className="leading-none">
+                    <span className="block font-medium text-[var(--text-primary)]">
+                      {currentUser.fullName}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-[var(--text-muted)]">
+                      {getAccessSummaryLabel(currentUser)}
+                    </span>
+                  </div>
+                </div>
+              )}
 
-              <div className="flex flex-wrap items-center gap-2">
-                {source === 'local' && !isAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => handleSwitchDemoUser('demo-admin-1')}
-                    title="Volver al perfil Administrador Demo"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:brightness-110"
-                  >
-                    Modo Admin Demo
-                  </button>
-                )}
-
-                {source === 'local' && canUpload && (
-                  <button
-                    type="button"
-                    onClick={handleResetDemo}
-                    title="Restaurar datos base del 24/11/26"
-                    className="app-control inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Restaurar
-                  </button>
-                )}
-
-                {canDelete && (
-                  <button
-                    type="button"
-                    onClick={() => setClearModalOpen(true)}
-                    disabled={loading || reports.length === 0}
-                    title="Eliminar reportes por día, mes, año o todos"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40 dark:text-rose-300"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Eliminar datos
-                  </button>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                title={session?.user?.email ? `Cerrar sesión (${session.user.email})` : 'Cerrar sesión'}
+                className="app-control inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-secondary)]"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Salir</span>
+              </button>
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+          {/* Barra contextual de filtros (no ocupa header sticky al hacer scroll) */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Tipo de filtro por fecha"
+                value={dateMode}
+                onChange={(e) => handleDateModeChange(e.target.value as DateFilterMode)}
+                className="app-control rounded-lg px-2.5 py-1.5 text-xs font-medium"
+              >
+                <option value="all">Todas las fechas</option>
+                <option value="day">Por día</option>
+                <option value="week">Por semana</option>
+                <option value="month">Por mes</option>
+                <option value="year">Por año</option>
+              </select>
+
+              {dateMode !== 'all' && (
+                <select
+                  aria-label="Seleccionar período"
+                  value={effectivePeriod}
+                  onChange={(e) => setSelectedPeriod(e.target.value)}
+                  disabled={dateOptions.length === 0}
+                  className="app-control rounded-lg px-2.5 py-1.5 text-xs font-medium disabled:opacity-50"
+                >
+                  {dateOptions.length === 0 ? (
+                    <option value="all">Sin fechas</option>
+                  ) : (
+                    dateOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))
+                  )}
+                </select>
+              )}
+
+              <select
+                aria-label="Filtrar por línea"
+                value={selectedLine}
+                onChange={(e) => setSelectedLine(e.target.value)}
+                className="app-control rounded-lg px-2.5 py-1.5 text-xs font-medium"
+              >
+                <option value="all">Todas las líneas</option>
+                {lines.map((line) => (
+                  <option key={line.id} value={line.code}>
+                    {line.name}
+                  </option>
+                ))}
+              </select>
+
+              {(dateMode !== 'all' || selectedLine !== 'all') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDateMode('all');
+                    setSelectedPeriod('all');
+                    setSelectedLine('all');
+                  }}
+                  className="rounded-lg px-2 py-1.5 text-xs font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)]"
+                >
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {source === 'local' && !isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleSwitchDemoUser('demo-admin-1')}
+                  title="Volver al perfil Administrador Demo"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:brightness-110"
+                >
+                  Modo Admin Demo
+                </button>
+              )}
+
+              {source === 'local' && canUpload && (
+                <button
+                  type="button"
+                  onClick={handleResetDemo}
+                  title="Restaurar datos base del 24/11/26"
+                  className="app-control inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Restaurar
+                </button>
+              )}
+
+              {canDelete && (
+                <button
+                  type="button"
+                  onClick={() => setClearModalOpen(true)}
+                  disabled={loading || reports.length === 0}
+                  title="Eliminar reportes por día, mes, año o todos"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--status-danger)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Eliminar datos
+                </button>
+              )}
+            </div>
+          </div>
+
           {bannerError && (
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-800 dark:text-amber-200">
+            <div className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-soft)] px-4 py-3 text-xs font-medium text-[var(--status-warn)]">
               {bannerError}
             </div>
           )}
 
           {loading ? (
-            <div className="space-y-6" aria-busy="true" aria-label="Cargando dashboard">
+            <div className="space-y-5" aria-busy="true" aria-label="Cargando dashboard">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="app-skeleton h-44 rounded-2xl lg:col-span-4" />
+                <div className="app-skeleton h-48 rounded-2xl lg:col-span-4" />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
-                  <div className="app-skeleton h-20 rounded-2xl" />
-                  <div className="app-skeleton h-20 rounded-2xl" />
-                  <div className="app-skeleton h-20 rounded-2xl" />
-                  <div className="app-skeleton h-20 rounded-2xl" />
+                  <div className="app-skeleton h-[90px] rounded-2xl" />
+                  <div className="app-skeleton h-[90px] rounded-2xl" />
+                  <div className="app-skeleton h-[90px] rounded-2xl" />
+                  <div className="app-skeleton h-[90px] rounded-2xl" />
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -595,7 +607,7 @@ export function App() {
               </div>
             </div>
           ) : (
-            <>
+            <div key={activeModule} className="app-enter space-y-5">
               {activeModule === 'resumen' && (
                 <>
                   <OperationalAlertsBanner
@@ -697,7 +709,7 @@ export function App() {
                   onApproveDrafts={handleSaveDrafts}
                 />
               )}
-            </>
+            </div>
           )}
         </main>
       </div>

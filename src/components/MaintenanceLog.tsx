@@ -14,7 +14,7 @@ const CATEGORY_META: Record<
 > = {
   preventivo: {
     label: 'Preventivo',
-    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    badgeClass: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]',
   },
   dano_externo: {
     label: 'Daño Externo',
@@ -56,14 +56,14 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
     <section className="app-card rounded-2xl p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-lg bg-sky-500/10 p-2 text-sky-400">
+          <span className="rounded-lg bg-[var(--accent-soft)] p-2 text-[var(--accent)]">
             <Wrench className="h-4 w-4" />
           </span>
           <div>
             <h2 className="text-base font-semibold text-white">
               Bitácora de Mantenimiento e Intervenciones
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Trabajos preventivos, limpieza de tramos, ajustes y daños reportados
             </p>
           </div>
@@ -80,16 +80,16 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
                 csv,
               );
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)] disabled:opacity-40"
           >
-            <Download className="h-3.5 w-3.5 text-sky-400" />
+            <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
             Exportar CSV
           </button>
           <select
             aria-label="Filtrar categoría de mantenimiento"
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value as 'all' | MaintenanceCategory)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           >
             <option value="all">Todas las categorías</option>
             {Object.entries(CATEGORY_META).map(([key, meta]) => (
@@ -103,7 +103,7 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
 
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
         {items.length === 0 ? (
-          <p className="col-span-full py-8 text-center text-sm text-slate-400">
+          <p className="col-span-full py-8 text-center text-sm text-[var(--text-muted)]">
             No hay actividades de mantenimiento para este filtro.
           </p>
         ) : (
@@ -115,12 +115,12 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
                 className={`rounded-lg border p-4 transition ${
                   item.isExternalDamage
                     ? 'border-rose-500/40 bg-rose-950/20'
-                    : 'border-slate-800 bg-slate-950/60'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-slate-800 px-2 py-0.5 text-xs font-semibold text-white">
+                    <span className="rounded bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-semibold text-white">
                       {item.lineName}
                     </span>
                     <span
@@ -130,14 +130,14 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-slate-400">{item.reportDate}</span>
+                    <span className="font-mono text-xs text-[var(--text-muted)]">{item.reportDate}</span>
                     {onEditReport && (
                       <button
                         type="button"
                         onClick={() => onEditReport(item.reportId, item.id)}
                         title="Modificar este reporte de mantenimiento"
                         aria-label={`Modificar actividad del ${item.reportDate} en ${item.lineName}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-300 transition hover:border-sky-500/50 hover:bg-sky-500/15 hover:text-sky-300"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                       >
                         <Pencil className="h-3 w-3" />
                         Editar
@@ -146,20 +146,20 @@ export function MaintenanceLog({ reports, onEditReport }: MaintenanceLogProps) {
                   </div>
                 </div>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-primary)]">
                   {item.description}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                   {item.allMotors && (
-                    <span className="rounded bg-slate-800/80 px-2 py-0.5 text-slate-300">
+                    <span className="rounded bg-[var(--surface-muted)] px-2 py-0.5 text-[var(--text-secondary)]">
                       Todos los motores
                     </span>
                   )}
                   {item.motorsAffected.map((m) => (
                     <span
                       key={m}
-                      className="font-mono rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-slate-300"
+                      className="font-mono rounded border border-[var(--border-subtle)] bg-[var(--surface-card)] px-1.5 py-0.5 text-[var(--text-secondary)]"
                     >
                       Tramo M{String(m).padStart(2, '0')}
                     </span>

@@ -20,7 +20,7 @@ function DeltaBadge({
 }) {
   if (Math.abs(value) < 0.05) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+      <span className="inline-flex items-center gap-0.5 rounded bg-[var(--surface-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
         <Minus className="h-3 w-3" />
         0{suffix}
       </span>
@@ -85,7 +85,7 @@ export function ComparisonKpiStrip({ entities, deltaAB }: ComparisonKpiStripProp
         <DeltaBadge value={deltaAB.mttrDeltaMin} suffix="m" lowerIsBetter />
       ) : null,
       icon: Wrench,
-      accent: 'text-sky-400',
+      accent: 'text-[var(--accent)]',
     },
     {
       label: 'Índice de Eficiencia',
@@ -111,10 +111,10 @@ export function ComparisonKpiStrip({ entities, deltaAB }: ComparisonKpiStripProp
         return (
           <article
             key={card.label}
-            className="rounded-xl border border-slate-800 bg-slate-900/80 p-4"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                 {card.label}
               </span>
               <Icon className={`h-4 w-4 ${card.accent}`} />
@@ -125,7 +125,7 @@ export function ComparisonKpiStrip({ entities, deltaAB }: ComparisonKpiStripProp
               </span>
               {card.delta}
             </div>
-            <p className="mt-1 truncate text-[11px] text-slate-400">{card.sub}</p>
+            <p className="mt-1 truncate text-[11px] text-[var(--text-muted)]">{card.sub}</p>
           </article>
         );
       })}

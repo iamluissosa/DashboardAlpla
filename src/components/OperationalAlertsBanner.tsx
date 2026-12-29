@@ -24,7 +24,7 @@ export function OperationalAlertsBanner({
   return (
     <section
       aria-label="Alertas operativas activas"
-      className="app-card overflow-hidden rounded-2xl border-l-4 border-l-amber-500 p-4"
+      className="app-card overflow-hidden rounded-2xl border-l-[3px] border-l-[var(--status-warn)] p-4"
     >
       <button
         type="button"
@@ -33,14 +33,14 @@ export function OperationalAlertsBanner({
         className="flex w-full items-center justify-between gap-3 text-left"
       >
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
-            <AlertTriangle className="h-4 w-4" />
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--status-warn-soft)] text-[var(--status-warn)]">
+            <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.9} />
           </span>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
             {alerts.length} {alerts.length === 1 ? 'alerta operativa activa' : 'alertas operativas activas'}
           </h2>
           {criticalCount > 0 && (
-            <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-300">
+            <span className="rounded-md border border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--status-danger)]">
               {criticalCount} crítica{criticalCount > 1 ? 's' : ''}
             </span>
           )}
@@ -53,7 +53,7 @@ export function OperationalAlertsBanner({
       </button>
 
       {expanded && (
-        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {alerts.slice(0, 6).map((alert) => {
             const isCritical = alert.severity === 'critica';
             return (
@@ -61,26 +61,26 @@ export function OperationalAlertsBanner({
                 key={alert.id}
                 type="button"
                 onClick={() => onNavigateModule(alert.targetModule)}
-                className={`group flex items-start justify-between gap-2.5 rounded-xl border p-3 text-left transition ${
+                className={`group flex items-start justify-between gap-2.5 rounded-xl border p-3 text-left transition-colors ${
                   isCritical
-                    ? 'border-rose-500/25 bg-rose-500/8 hover:border-rose-500/45'
-                    : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)]'
+                    ? 'border-[var(--status-danger-border)] bg-[var(--status-danger-soft)] hover:brightness-105'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]'
                 }`}
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex items-center gap-1.5">
                     <AlertOctagon
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        isCritical ? 'text-rose-500' : 'text-amber-500'
+                        isCritical ? 'text-[var(--status-danger)]' : 'text-[var(--status-warn)]'
                       }`}
                     />
-                    <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                    <span className="truncate text-xs font-medium text-[var(--text-primary)]">
                       {alert.title}
                     </span>
                   </div>
                   <p className="truncate text-[11px] text-[var(--text-muted)]">{alert.detail}</p>
                 </div>
-                <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />
+                <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />
               </button>
             );
           })}

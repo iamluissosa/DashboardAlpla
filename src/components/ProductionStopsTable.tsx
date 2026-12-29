@@ -68,7 +68,7 @@ export function ProductionStopsTable({
           aria-controls="production-stops-content"
           className="group flex flex-1 min-w-0 items-center gap-3 rounded-lg text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 cursor-pointer"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 text-slate-400 transition-colors group-hover:border-slate-700 group-hover:text-slate-200">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] transition-colors group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-primary)]">
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 ${
                 isCollapsed ? '-rotate-90' : 'rotate-0'
@@ -77,14 +77,14 @@ export function ProductionStopsTable({
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold text-white group-hover:text-sky-200 transition-colors">
+              <h2 className="text-base font-semibold text-white group-hover:text-[var(--accent)] transition-colors">
                 Bitácora de Paradas de Producción
               </h2>
-              <span className="rounded-full border border-slate-800 bg-slate-950 px-2 py-0.5 text-[11px] font-medium text-slate-400">
+              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
                 {rows.length} {rows.length === 1 ? 'registro' : 'registros'}
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Detalle por turno, operador, línea de envasado y motores afectados
             </p>
           </div>
@@ -98,12 +98,12 @@ export function ProductionStopsTable({
               const csv = buildProductionStopsCsv(reports);
               downloadCsvFile(`alpla-paradas-${new Date().toISOString().slice(0, 10)}.csv`, csv);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)] disabled:opacity-40"
           >
-            <Download className="h-3.5 w-3.5 text-sky-400" />
+            <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
             Exportar CSV
           </button>
-          <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs">
+          <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1 text-xs">
           {(
             [
               { id: 'all', label: 'Todos' },
@@ -120,8 +120,8 @@ export function ProductionStopsTable({
               }}
               className={`rounded-md px-2.5 py-1 font-medium transition ${
                 statusFilter === tab.id
-                  ? 'bg-sky-500/20 text-sky-300'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               {tab.label}
@@ -134,18 +134,18 @@ export function ProductionStopsTable({
       {!isCollapsed && (
         <div id="production-stops-content" className="mt-4 space-y-4">
         {productionReports.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs">
-            <div className="flex items-center gap-2 text-slate-300">
-              <ClipboardCheck className="h-4 w-4 text-sky-400" />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+              <ClipboardCheck className="h-4 w-4 text-[var(--accent)]" />
               <span className="font-medium">Entrega de Turno (Shift Handover):</span>
-              <span className="text-slate-400">
+              <span className="text-[var(--text-muted)]">
                 {productionReports.filter((r) => r.handoverStatus === 'recibido').length}/
                 {productionReports.length} turnos recibidos
               </span>
             </div>
             {onUpdateHandover && productionReports[0] && (
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-[var(--text-muted)]">
                   Último turno ({productionReports[0].reportDate} · {SHIFT_LABELS[productionReports[0].shift]}):
                 </span>
                 <button
@@ -170,7 +170,7 @@ export function ProductionStopsTable({
                     productionReports[0].handoverStatus === 'recibido'
                       ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
                       : productionReports[0].handoverStatus === 'entregado'
-                        ? 'border border-sky-500/30 bg-sky-500/15 text-sky-300'
+                        ? 'border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
                         : 'border border-amber-500/30 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
                   }`}
                 >
@@ -187,7 +187,7 @@ export function ProductionStopsTable({
         <div className="overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+            <tr className="border-b border-[var(--border-subtle)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
               <th className="py-3 pr-4 font-medium">Fecha</th>
               <th className="py-3 pr-4 font-medium">Turno</th>
               <th className="py-3 pr-4 font-medium">Operador</th>
@@ -199,37 +199,37 @@ export function ProductionStopsTable({
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
+          <tbody className="divide-y divide-[var(--border-subtle)]">
             {rows.length === 0 ? (
               <tr>
                 <td
                   colSpan={onEditReport || onCreateWorkOrder ? 7 : 6}
-                  className="py-8 text-center text-slate-400"
+                  className="py-8 text-center text-[var(--text-muted)]"
                 >
                   No hay registros para el filtro seleccionado.
                 </td>
               </tr>
             ) : (
               rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-800/30 transition-colors">
-                  <td className="py-3 pr-4 font-mono text-xs text-slate-300">
+                <tr key={row.id} className="hover:bg-[var(--surface-hover)] transition-colors">
+                  <td className="py-3 pr-4 font-mono text-xs text-[var(--text-secondary)]">
                     {row.reportDate}
                   </td>
                   <td className="py-3 pr-4">
                     <span
                       className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                         row.shift === 'diurno'
-                          ? 'bg-sky-500/15 text-sky-300'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                           : 'bg-indigo-500/15 text-indigo-300'
                       }`}
                     >
                       {SHIFT_LABELS[row.shift]}
                     </span>
                   </td>
-                  <td className="py-3 pr-4 text-slate-200">{row.operatorName}</td>
+                  <td className="py-3 pr-4 text-[var(--text-primary)]">{row.operatorName}</td>
                   <td className="py-3 pr-4">
                     <div className="font-medium text-white">{row.lineName}</div>
-                    <div className="text-xs text-slate-400">{row.productName}</div>
+                    <div className="text-xs text-[var(--text-muted)]">{row.productName}</div>
                   </td>
                   <td className="py-3 pr-4">
                     {row.hasStop ? (
@@ -245,18 +245,18 @@ export function ProductionStopsTable({
                             </span>
                           ))}
                           {row.stopCategory && (
-                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                            <span className="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">
                               {STOP_CATEGORY_LABELS[row.stopCategory]}
                             </span>
                           )}
                           {row.speedTierAtStop && (
-                            <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-300">
+                            <span className="rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] text-[var(--accent)]">
                               Vel. {row.speedTierAtStop}
                             </span>
                           )}
                         </div>
                         {row.rootCause && (
-                          <p className="text-[11px] text-slate-400">{row.rootCause}</p>
+                          <p className="text-[11px] text-[var(--text-muted)]">{row.rootCause}</p>
                         )}
                       </div>
                     ) : (
@@ -272,7 +272,7 @@ export function ProductionStopsTable({
                         {row.downtimeMinutes} min
                       </span>
                     ) : (
-                      <span className="text-slate-500">0 min</span>
+                      <span className="text-[var(--text-muted)]">0 min</span>
                     )}
                   </td>
                   {(onEditReport || onCreateWorkOrder) && (
@@ -309,7 +309,7 @@ export function ProductionStopsTable({
                             onClick={() => onEditReport(row.reportId, row.id)}
                             title="Modificar este reporte"
                             aria-label={`Modificar reporte del ${row.reportDate} en ${row.lineName}`}
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:border-sky-500/50 hover:bg-sky-500/15 hover:text-sky-300"
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                           >
                             <Pencil className="h-3 w-3" />
                             Editar

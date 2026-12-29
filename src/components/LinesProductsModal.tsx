@@ -336,9 +336,9 @@ export function LinesProductsModal({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto w-full max-w-4xl rounded-2xl border border-slate-800 bg-slate-950 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+      className="m-auto w-full max-w-4xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--surface-subtle)]"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-300">
             <Layers className="h-5 w-5" />
@@ -347,9 +347,9 @@ export function LinesProductsModal({
             <h2 className="text-base font-semibold text-white">
               Actualización de Líneas y Productos
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Administra el catálogo de líneas de producción, productos y sus asignaciones{' '}
-              <span className="text-slate-500">
+              <span className="text-[var(--text-muted)]">
                 ({source === 'supabase' ? 'Supabase' : 'Modo Demo Local'})
               </span>
             </p>
@@ -360,13 +360,13 @@ export function LinesProductsModal({
           type="button"
           onClick={onClose}
           aria-label="Cerrar modal de líneas y productos"
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+          className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="border-b border-slate-800 bg-slate-900/40 px-6 pt-3">
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-6 pt-3">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
           <div className="flex gap-2">
             <button
@@ -379,7 +379,7 @@ export function LinesProductsModal({
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 activeTab === 'lines'
                   ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40'
-                  : 'border border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'
+                  : 'border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Factory className="h-3.5 w-3.5" />
@@ -395,7 +395,7 @@ export function LinesProductsModal({
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 activeTab === 'products'
                   ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40'
-                  : 'border border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'
+                  : 'border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Package className="h-3.5 w-3.5" />
@@ -405,7 +405,7 @@ export function LinesProductsModal({
 
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
@@ -415,7 +415,7 @@ export function LinesProductsModal({
                     ? 'Buscar por código o nombre...'
                     : 'Buscar producto o línea...'
                 }
-                className="w-56 rounded-lg border border-slate-800 bg-slate-900 py-1.5 pl-8 pr-3 text-xs text-slate-200 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
+                className="w-56 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] py-1.5 pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-amber-500 focus:outline-none"
               />
             </div>
 
@@ -423,7 +423,7 @@ export function LinesProductsModal({
               <button
                 type="button"
                 onClick={openCreateLine}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-amber-400"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Nueva Línea
@@ -432,7 +432,7 @@ export function LinesProductsModal({
               <button
                 type="button"
                 onClick={openCreateProduct}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-amber-400"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Nuevo Producto
@@ -475,7 +475,7 @@ export function LinesProductsModal({
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmDeleteTarget(null)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
               >
                 Cancelar
               </button>
@@ -494,7 +494,7 @@ export function LinesProductsModal({
         {activeTab === 'lines' && lineFormOpen && (
           <form
             onSubmit={handleSaveLine}
-            className="space-y-4 rounded-xl border border-amber-500/30 bg-slate-900/80 p-4"
+            className="space-y-4 rounded-xl border border-amber-500/30 bg-[var(--surface-card)] p-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
@@ -503,7 +503,7 @@ export function LinesProductsModal({
               <button
                 type="button"
                 onClick={() => setLineFormOpen(false)}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Cancelar
               </button>
@@ -511,7 +511,7 @@ export function LinesProductsModal({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Código de línea
                 </label>
                 <input
@@ -520,12 +520,12 @@ export function LinesProductsModal({
                   value={lineForm.code}
                   onChange={(e) => setLineForm((prev) => ({ ...prev, code: e.target.value }))}
                   placeholder="Ej. 07, 18, fresh"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Nombre descriptivo
                 </label>
                 <input
@@ -534,20 +534,20 @@ export function LinesProductsModal({
                   value={lineForm.name}
                   onChange={(e) => setLineForm((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Ej. Línea 07"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
                 />
               </div>
             </div>
 
             {lineForm.id && (
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--text-secondary)]">
                 <input
                   type="checkbox"
                   checked={lineForm.isActive}
                   onChange={(e) =>
                     setLineForm((prev) => ({ ...prev, isActive: e.target.checked }))
                   }
-                  className="h-4 w-4 rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500"
+                  className="h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-amber-500 focus:ring-amber-500"
                 />
                 Línea activa (visible en filtros y captura de reportes)
               </label>
@@ -577,14 +577,14 @@ export function LinesProductsModal({
                 <button
                   type="button"
                   onClick={() => setLineFormOpen(false)}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                  className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-amber-400 disabled:opacity-50"
                 >
                   {submitting ? 'Guardando...' : 'Guardar Línea'}
                 </button>
@@ -596,7 +596,7 @@ export function LinesProductsModal({
         {activeTab === 'products' && productFormOpen && (
           <form
             onSubmit={handleSaveProduct}
-            className="space-y-4 rounded-xl border border-amber-500/30 bg-slate-900/80 p-4"
+            className="space-y-4 rounded-xl border border-amber-500/30 bg-[var(--surface-card)] p-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
@@ -605,14 +605,14 @@ export function LinesProductsModal({
               <button
                 type="button"
                 onClick={() => setProductFormOpen(false)}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Cancelar
               </button>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                 Nombre del producto
               </label>
               <input
@@ -621,16 +621,16 @@ export function LinesProductsModal({
                 value={productForm.name}
                 onChange={(e) => setProductForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="Ej. Agua Nevada 355 ML"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-medium text-slate-300">
+              <p className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
                 Líneas asociadas y producto por defecto
               </p>
               {lines.length === 0 ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-muted)]">
                   No hay líneas registradas para asociar.
                 </p>
               ) : (
@@ -643,8 +643,8 @@ export function LinesProductsModal({
                         key={line.id}
                         className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs ${
                           checked
-                            ? 'border-amber-500/40 bg-amber-500/10 text-slate-100'
-                            : 'border-slate-800 bg-slate-950/70 text-slate-400'
+                            ? 'border-amber-500/40 bg-amber-500/10 text-[var(--text-primary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
                         }`}
                       >
                         <label className="flex cursor-pointer items-center gap-2">
@@ -652,11 +652,11 @@ export function LinesProductsModal({
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleProductLine(line.id)}
-                            className="h-4 w-4 rounded border-slate-700 bg-slate-950 text-amber-500"
+                            className="h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-amber-500"
                           />
                           <span>
                             {line.name}{' '}
-                            <span className="text-[11px] text-slate-500">({line.code})</span>
+                            <span className="text-[11px] text-[var(--text-muted)]">({line.code})</span>
                           </span>
                         </label>
 
@@ -667,7 +667,7 @@ export function LinesProductsModal({
                           className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition ${
                             isDefault
                               ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40'
-                              : 'text-slate-500 hover:text-slate-300'
+                              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           <Star className="h-3 w-3" />
@@ -681,14 +681,14 @@ export function LinesProductsModal({
             </div>
 
             {productForm.id && (
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--text-secondary)]">
                 <input
                   type="checkbox"
                   checked={productForm.isActive}
                   onChange={(e) =>
                     setProductForm((prev) => ({ ...prev, isActive: e.target.checked }))
                   }
-                  className="h-4 w-4 rounded border-slate-700 bg-slate-950 text-amber-500"
+                  className="h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-amber-500"
                 />
                 Producto activo (visible en captura de reportes)
               </label>
@@ -718,14 +718,14 @@ export function LinesProductsModal({
                 <button
                   type="button"
                   onClick={() => setProductFormOpen(false)}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
+                  className="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-amber-400 disabled:opacity-50"
                 >
                   {submitting ? 'Guardando...' : 'Guardar Producto'}
                 </button>
@@ -735,13 +735,13 @@ export function LinesProductsModal({
         )}
 
         {loading ? (
-          <div className="py-10 text-center text-xs text-slate-400">
+          <div className="py-10 text-center text-xs text-[var(--text-muted)]">
             Cargando catálogo...
           </div>
         ) : activeTab === 'lines' ? (
-          <div className="overflow-hidden rounded-xl border border-slate-800">
+          <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-[var(--border-subtle)] bg-[var(--surface-card)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-2.5">Código</th>
                   <th className="px-4 py-2.5">Nombre</th>
@@ -749,16 +749,16 @@ export function LinesProductsModal({
                   <th className="px-4 py-2.5 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {filteredLines.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
+                    <td colSpan={4} className="px-4 py-8 text-center text-[var(--text-muted)]">
                       No se encontraron líneas de producción.
                     </td>
                   </tr>
                 ) : (
                   filteredLines.map((line) => (
-                    <tr key={line.id} className="hover:bg-slate-900/40">
+                    <tr key={line.id} className="hover:bg-[var(--surface-hover)]">
                       <td className="px-4 py-2.5 font-mono text-amber-300">{line.code}</td>
                       <td className="px-4 py-2.5 font-medium text-white">{line.name}</td>
                       <td className="px-4 py-2.5">
@@ -766,7 +766,7 @@ export function LinesProductsModal({
                           className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             line.isActive
                               ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                              : 'border border-slate-700 bg-slate-800 text-slate-400'
+                              : 'border border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-muted)]'
                           }`}
                         >
                           {line.isActive ? 'Activa' : 'Inactiva'}
@@ -777,7 +777,7 @@ export function LinesProductsModal({
                           <button
                             type="button"
                             onClick={() => openEditLine(line)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-amber-500/40 hover:text-amber-200"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] hover:border-amber-500/40 hover:text-amber-200"
                           >
                             <Pencil className="h-3 w-3" />
                             Editar
@@ -808,9 +808,9 @@ export function LinesProductsModal({
             </table>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-800">
+          <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-[var(--border-subtle)] bg-[var(--surface-card)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 <tr>
                   <th className="px-4 py-2.5">Producto</th>
                   <th className="px-4 py-2.5">Líneas asociadas</th>
@@ -818,21 +818,21 @@ export function LinesProductsModal({
                   <th className="px-4 py-2.5 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
+                    <td colSpan={4} className="px-4 py-8 text-center text-[var(--text-muted)]">
                       No se encontraron productos.
                     </td>
                   </tr>
                 ) : (
                   filteredProducts.map((product) => (
-                    <tr key={product.id} className="hover:bg-slate-900/40">
+                    <tr key={product.id} className="hover:bg-[var(--surface-hover)]">
                       <td className="px-4 py-2.5 font-medium text-white">{product.name}</td>
                       <td className="px-4 py-2.5">
                         <div className="flex flex-wrap gap-1.5">
                           {product.lineIds.length === 0 ? (
-                            <span className="text-[11px] text-slate-500">Sin líneas</span>
+                            <span className="text-[11px] text-[var(--text-muted)]">Sin líneas</span>
                           ) : (
                             product.lineIds.map((lid) => {
                               const line = lineById.get(lid);
@@ -843,7 +843,7 @@ export function LinesProductsModal({
                                   className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] ${
                                     isDefault
                                       ? 'border border-amber-500/40 bg-amber-500/15 text-amber-200'
-                                      : 'border border-slate-700 bg-slate-900 text-slate-300'
+                                      : 'border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]'
                                   }`}
                                 >
                                   {line ? line.name : lid}
@@ -859,7 +859,7 @@ export function LinesProductsModal({
                           className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             product.isActive
                               ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                              : 'border border-slate-700 bg-slate-800 text-slate-400'
+                              : 'border border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-muted)]'
                           }`}
                         >
                           {product.isActive ? 'Activo' : 'Inactivo'}
@@ -870,7 +870,7 @@ export function LinesProductsModal({
                           <button
                             type="button"
                             onClick={() => openEditProduct(product)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-amber-500/40 hover:text-amber-200"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] hover:border-amber-500/40 hover:text-amber-200"
                           >
                             <Pencil className="h-3 w-3" />
                             Editar

@@ -110,12 +110,12 @@ export function ComparisonModule({ reports }: ComparisonModuleProps) {
 
   if (reports.filter((r) => r.reportType === 'produccion').length === 0) {
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/80 px-6 py-16 text-center">
-        <GitCompareArrows className="mx-auto h-8 w-8 text-slate-500" />
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-6 py-16 text-center">
+        <GitCompareArrows className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
         <h2 className="mt-3 text-base font-semibold text-white">
           Sin reportes de producción para comparar
         </h2>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-[var(--text-muted)]">
           Importa o registra reportes diarios de producción para habilitar las comparativas y
           tendencias de fallas.
         </p>

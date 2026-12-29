@@ -96,23 +96,27 @@ export function LoginScreen({
         </button>
       )}
 
-      {/* Panel Izquierdo: Identidad Operativa */}
+      {/* Panel Izquierdo: Identidad Operativa Precision Carbon */}
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-[var(--border-subtle)] bg-[var(--surface-sidebar)] p-12 lg:flex xl:p-16">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-[var(--accent)] opacity-15 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 h-80 w-80 rounded-full bg-emerald-500 opacity-10 blur-3xl"
+          className="pointer-events-none absolute inset-0 opacity-[0.45]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, var(--border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+            maskImage: 'radial-gradient(ellipse 80% 70% at 30% 45%, #000 30%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 80% 70% at 30% 45%, #000 30%, transparent 100%)',
+          }}
         />
 
         <div className="relative flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
-            <Factory className="h-5 w-5" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Factory className="h-4.5 w-4.5" strokeWidth={1.9} />
           </div>
-          <div>
-            <p className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
+          <div className="leading-tight">
+            <p className="text-sm font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
               Alpla Planta
             </p>
             <p className="text-xs text-[var(--text-muted)]">Portal CorpJP</p>
@@ -120,28 +124,28 @@ export function LoginScreen({
         </div>
 
         <div className="relative max-w-xl space-y-6">
-          <h1 className="text-4xl leading-[1.1] font-extrabold tracking-tight text-[var(--text-primary)] xl:text-5xl">
-            Visibilidad total de líneas, paradas y motores.
+          <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--text-primary)] xl:text-[46px]">
+            Control preciso de líneas, paradas y motores.
           </h1>
-          <p className="text-base leading-relaxed text-[var(--text-secondary)]">
-            Supervisa la disponibilidad de cada turno, detecta fallas reincidentes a tiempo
-            y coordina órdenes de mantenimiento desde un solo centro operativo.
+          <p className="max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
+            Supervisa la disponibilidad de cada turno, detecta fallas reincidentes y
+            coordina órdenes de mantenimiento desde una sola consola operativa.
           </p>
 
           <div className="grid grid-cols-3 gap-3 pt-4">
-            <div className="app-card rounded-2xl p-4">
-              <ShieldCheck className="mb-2.5 h-5 w-5 text-emerald-500" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">Disponibilidad</p>
+            <div className="app-card rounded-xl p-4">
+              <ShieldCheck className="mb-2.5 h-4 w-4 text-[var(--status-ok)]" strokeWidth={1.75} />
+              <p className="text-[13px] font-semibold text-[var(--text-primary)]">Disponibilidad</p>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">Seguimiento por turno</p>
             </div>
-            <div className="app-card rounded-2xl p-4">
-              <Activity className="mb-2.5 h-5 w-5 text-[var(--accent)]" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">MTTR / MTBF</p>
+            <div className="app-card rounded-xl p-4">
+              <Activity className="mb-2.5 h-4 w-4 text-[var(--accent)]" strokeWidth={1.75} />
+              <p className="text-[13px] font-semibold text-[var(--text-primary)]">MTTR / MTBF</p>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">Análisis causa raíz</p>
             </div>
-            <div className="app-card rounded-2xl p-4">
-              <Wrench className="mb-2.5 h-5 w-5 text-amber-500" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">Órdenes OT</p>
+            <div className="app-card rounded-xl p-4">
+              <Wrench className="mb-2.5 h-4 w-4 text-[var(--status-warn)]" strokeWidth={1.75} />
+              <p className="text-[13px] font-semibold text-[var(--text-primary)]">Órdenes OT</p>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">Control de mantenimiento</p>
             </div>
           </div>

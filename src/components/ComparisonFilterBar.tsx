@@ -140,7 +140,7 @@ export function ComparisonFilterBar({
   return (
     <section
       aria-label="Filtros de comparación"
-      className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5"
+      className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 sm:p-5"
     >
       {/* Fila superior: selector de dimensión y controles de granularidad */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -167,8 +167,8 @@ export function ComparisonFilterBar({
                 }
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   active
-                    ? 'border-sky-500/50 bg-sky-500/15 text-sky-200'
-                    : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -180,7 +180,7 @@ export function ComparisonFilterBar({
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs"
+            className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1 text-xs"
             role="group"
             aria-label="Granularidad temporal"
           >
@@ -197,8 +197,8 @@ export function ComparisonFilterBar({
                 onClick={() => onChange({ ...filters, granularity: id })}
                 className={`rounded-md px-2.5 py-1 font-medium transition ${
                   filters.granularity === id
-                    ? 'bg-sky-500/20 text-sky-300'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {label}
@@ -212,7 +212,7 @@ export function ComparisonFilterBar({
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               showCrossFilters || crossFilterCount > 0
                 ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:bg-slate-800'
+                : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
             }`}
           >
             <Filter className="h-3.5 w-3.5" />
@@ -228,7 +228,7 @@ export function ComparisonFilterBar({
             type="button"
             onClick={onResetFilters}
             title="Restablecer filtros"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Limpiar
@@ -238,21 +238,21 @@ export function ComparisonFilterBar({
 
       {/* Controles específicos del modo Por Meses */}
       {filters.dimension === 'month' && (
-        <div className="space-y-3 border-t border-slate-800/80 pt-3">
+        <div className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-[11px] font-medium text-slate-300">
+              <p className="text-[11px] font-medium text-[var(--text-secondary)]">
                 Selecciona los meses a comparar (ej. Enero, Febrero, Marzo · máx.{' '}
                 <strong className="text-white">{MAX_COMPARISON_ENTITIES}</strong>):
               </p>
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[10px] text-[var(--text-muted)]">
                 Si no seleccionas ninguno, se comparan automáticamente los últimos meses con datos.
               </p>
             </div>
 
             <div className="flex flex-wrap items-end gap-2">
               <div className="space-y-1">
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Agregar otro mes
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -260,7 +260,7 @@ export function ComparisonFilterBar({
                     aria-label="Seleccionar mes"
                     value={pickerMonth}
                     onChange={(e) => setPickerMonth(Number(e.target.value))}
-                    className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                   >
                     {FULL_MONTHS_ES.map((mName, idx) => (
                       <option key={mName} value={idx + 1}>
@@ -272,7 +272,7 @@ export function ComparisonFilterBar({
                     aria-label="Seleccionar año"
                     value={pickerYear}
                     onChange={(e) => setPickerYear(Number(e.target.value))}
-                    className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                   >
                     {yearOptions.map((yr) => (
                       <option key={yr} value={yr}>
@@ -284,7 +284,7 @@ export function ComparisonFilterBar({
                     type="button"
                     onClick={handleAddCustomMonth}
                     disabled={filters.selectedEntities.length >= MAX_COMPARISON_ENTITIES}
-                    className="inline-flex items-center gap-1 rounded-lg bg-sky-500/20 px-2.5 py-1.5 text-xs font-medium text-sky-200 transition hover:bg-sky-500/30 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Agregar
@@ -296,7 +296,7 @@ export function ComparisonFilterBar({
 
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Meses disponibles">
             {allDisplayedMonths.length === 0 ? (
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--text-muted)]">
                 No hay meses con reportes aún. Usa el selector superior para agregar meses.
               </span>
             ) : (
@@ -322,8 +322,8 @@ export function ComparisonFilterBar({
                     onClick={() => toggleEntity(mKey)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${
                       isSelected
-                        ? 'border-slate-600 bg-slate-800 text-white shadow-sm'
-                        : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        ? 'border-[var(--border-strong)] bg-[var(--surface-muted)] text-white shadow-sm'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {dotColor && (
@@ -333,7 +333,7 @@ export function ComparisonFilterBar({
                       />
                     )}
                     <span>{label}</span>
-                    <span className="font-mono text-[10px] text-slate-500">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       {opt?.count ?? 0}
                     </span>
                   </button>
@@ -344,7 +344,7 @@ export function ComparisonFilterBar({
               <button
                 type="button"
                 onClick={() => onChange({ ...filters, selectedEntities: [] })}
-                className="ml-2 text-[11px] text-sky-400 hover:text-sky-300"
+                className="ml-2 text-[11px] text-[var(--accent)] hover:text-[var(--accent)]"
               >
                 Limpiar selección
               </button>
@@ -355,10 +355,10 @@ export function ComparisonFilterBar({
 
       {/* Fila de rangos de fechas y presets (para los demás modos) */}
       {filters.dimension !== 'month' && (
-        <div className="flex flex-wrap items-end gap-3 border-t border-slate-800/80 pt-3">
+        <div className="flex flex-wrap items-end gap-3 border-t border-[var(--border-subtle)] pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
                 {filters.dimension === 'period' ? 'Período A · Desde' : 'Desde'}
               </label>
               <input
@@ -371,11 +371,11 @@ export function ComparisonFilterBar({
                     rangeA: { ...filters.rangeA, from: e.target.value },
                   })
                 }
-                className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
                 {filters.dimension === 'period' ? 'Período A · Hasta' : 'Hasta'}
               </label>
               <input
@@ -388,13 +388,13 @@ export function ComparisonFilterBar({
                     rangeA: { ...filters.rangeA, to: e.target.value },
                   })
                 }
-                className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
 
           {filters.dimension === 'period' && (
-            <div className="flex flex-wrap items-center gap-2 border-l border-slate-800 pl-3">
+            <div className="flex flex-wrap items-center gap-2 border-l border-[var(--border-subtle)] pl-3">
               <div className="space-y-1">
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-amber-300">
                   Período B · Desde
@@ -412,7 +412,7 @@ export function ComparisonFilterBar({
                       },
                     })
                   }
-                  className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-amber-500 focus:outline-none"
                 />
               </div>
               <div className="space-y-1">
@@ -432,14 +432,14 @@ export function ComparisonFilterBar({
                       },
                     })
                   }
-                  className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-amber-500 focus:outline-none"
                 />
               </div>
             </div>
           )}
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[10px] uppercase tracking-wider text-slate-500">
+            <span className="mr-1 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
               Presets:
             </span>
             {PRESETS.map((preset) => (
@@ -447,7 +447,7 @@ export function ComparisonFilterBar({
                 key={preset.id}
                 type="button"
                 onClick={() => onApplyPreset(preset.id)}
-                className="rounded-md border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
               >
                 {preset.label}
               </button>
@@ -458,17 +458,17 @@ export function ComparisonFilterBar({
 
       {/* Selector de entidades (hasta 5) para Líneas / Operadores / Productos */}
       {filters.dimension !== 'period' && filters.dimension !== 'month' && (
-        <div className="space-y-2 border-t border-slate-800/80 pt-3">
+        <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-400">
-              Selecciona hasta <strong className="text-slate-200">{MAX_COMPARISON_ENTITIES}</strong>{' '}
+            <span className="text-[11px] text-[var(--text-muted)]">
+              Selecciona hasta <strong className="text-[var(--text-primary)]">{MAX_COMPARISON_ENTITIES}</strong>{' '}
               elementos para comparar (vacío = top {MAX_COMPARISON_ENTITIES} con mayor tiempo de parada):
             </span>
             {filters.selectedEntities.length > 0 && (
               <button
                 type="button"
                 onClick={() => onChange({ ...filters, selectedEntities: [] })}
-                className="text-[11px] text-sky-400 hover:text-sky-300"
+                className="text-[11px] text-[var(--accent)] hover:text-[var(--accent)]"
               >
                 Usar top automático
               </button>
@@ -476,7 +476,7 @@ export function ComparisonFilterBar({
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Entidades a comparar">
             {entityOptions.length === 0 ? (
-              <span className="text-xs text-slate-500">Sin opciones disponibles.</span>
+              <span className="text-xs text-[var(--text-muted)]">Sin opciones disponibles.</span>
             ) : (
               entityOptions.map((opt) => {
                 const selectedIdx = filters.selectedEntities.indexOf(opt.key);
@@ -495,8 +495,8 @@ export function ComparisonFilterBar({
                     onClick={() => toggleEntity(opt.key)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${
                       isSelected
-                        ? 'border-slate-600 bg-slate-800 text-white shadow-sm'
-                        : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        ? 'border-[var(--border-strong)] bg-[var(--surface-muted)] text-white shadow-sm'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {dotColor && (
@@ -506,7 +506,7 @@ export function ComparisonFilterBar({
                       />
                     )}
                     <span>{opt.label}</span>
-                    <span className="font-mono text-[10px] text-slate-500">{opt.count}</span>
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">{opt.count}</span>
                   </button>
                 );
               })
@@ -517,9 +517,9 @@ export function ComparisonFilterBar({
 
       {/* Filtros cruzados desplegables */}
       {showCrossFilters && (
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Filtrar línea
             </label>
             <select
@@ -531,7 +531,7 @@ export function ComparisonFilterBar({
                   lineFilter: e.target.value === 'all' ? [] : [e.target.value],
                 })
               }
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             >
               <option value="all">Todas las líneas</option>
               {lineOptions.map((opt) => (
@@ -543,7 +543,7 @@ export function ComparisonFilterBar({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Filtrar operador
             </label>
             <select
@@ -555,7 +555,7 @@ export function ComparisonFilterBar({
                   operatorFilter: e.target.value === 'all' ? [] : [e.target.value],
                 })
               }
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             >
               <option value="all">Todos los operadores</option>
               {operatorOptions.map((opt) => (
@@ -567,7 +567,7 @@ export function ComparisonFilterBar({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Filtrar producto
             </label>
             <select
@@ -579,7 +579,7 @@ export function ComparisonFilterBar({
                   productFilter: e.target.value === 'all' ? [] : [e.target.value],
                 })
               }
-              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             >
               <option value="all">Todos los productos</option>
               {productOptions.map((opt) => (
@@ -591,7 +591,7 @@ export function ComparisonFilterBar({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Turnos
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -605,8 +605,8 @@ export function ComparisonFilterBar({
                     onClick={() => toggleShift(shift.id)}
                     className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
                       active
-                        ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {shift.label}

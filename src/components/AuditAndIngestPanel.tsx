@@ -32,7 +32,7 @@ interface AuditAndIngestPanelProps {
 
 const ACTION_BADGE: Record<AuditAction, string> = {
   INSERT: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  UPDATE: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  UPDATE: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]',
   DELETE: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
 };
 
@@ -145,7 +145,7 @@ export function AuditAndIngestPanel({
       {needsSqlSetup && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
           Ejecuta{' '}
-          <code className="rounded bg-slate-900 px-1.5 py-0.5 text-amber-100">
+          <code className="rounded bg-[var(--surface-card)] px-1.5 py-0.5 text-amber-100">
             supabase/migrations/20261216223000_fase4_audit_logs_and_ingest.sql
           </code>{' '}
           en Supabase para activar auditoría e ingesta en la nube.
@@ -166,16 +166,16 @@ export function AuditAndIngestPanel({
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab('ingest')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 activeTab === 'ingest'
-                  ? 'border border-sky-500/30 bg-sky-500/20 text-sky-300'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Inbox className="h-3.5 w-3.5" />
@@ -189,7 +189,7 @@ export function AuditAndIngestPanel({
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   activeTab === 'audit'
                     ? 'border border-violet-500/30 bg-violet-500/20 text-violet-300'
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Shield className="h-3.5 w-3.5" />
@@ -202,7 +202,7 @@ export function AuditAndIngestPanel({
             <button
               type="button"
               onClick={() => setShowNewDraft((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
             >
               <Plus className="h-3.5 w-3.5" />
               Simular Mensaje WhatsApp
@@ -211,39 +211,39 @@ export function AuditAndIngestPanel({
         </div>
 
         {loading ? (
-          <div className="py-10 text-center text-xs text-slate-400">
+          <div className="py-10 text-center text-xs text-[var(--text-muted)]">
             Cargando trazabilidad e ingesta...
           </div>
         ) : activeTab === 'ingest' ? (
           <div className="mt-4 space-y-4">
             {showNewDraft && canUpload && (
-              <div className="space-y-3 rounded-xl border border-sky-500/30 bg-slate-950/70 p-4">
+              <div className="space-y-3 rounded-xl border border-[var(--accent-border)] bg-[var(--surface-subtle)] p-4">
                 <input
                   type="text"
                   value={newSender}
                   onChange={(e) => setNewSender(e.target.value)}
                   placeholder="Remitente (ej: César Linares - Grupo C)"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-white"
                 />
                 <textarea
                   rows={5}
                   value={newRawText}
                   onChange={(e) => setNewRawText(e.target.value)}
                   placeholder="Pega aquí el mensaje recibido..."
-                  className="w-full rounded-lg border border-slate-700 bg-slate-900 p-3 font-mono text-xs text-white"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 font-mono text-xs text-white"
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowNewDraft(false)}
-                    className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300"
+                    className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)]"
                   >
                     Cancelar
                   </button>
                   <button
                     type="button"
                     onClick={handleCreateDraft}
-                    className="rounded-lg bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950"
+                    className="rounded-lg bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-fg)]"
                   >
                     Enviar a Bandeja
                   </button>
@@ -252,7 +252,7 @@ export function AuditAndIngestPanel({
             )}
 
             {drafts.length === 0 ? (
-              <p className="py-8 text-center text-xs text-slate-400">
+              <p className="py-8 text-center text-xs text-[var(--text-muted)]">
                 No hay mensajes en la bandeja de ingesta.
               </p>
             ) : (
@@ -262,11 +262,11 @@ export function AuditAndIngestPanel({
                   return (
                     <article
                       key={item.id}
-                      className="rounded-xl border border-slate-800 bg-slate-950/60 p-4"
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] uppercase text-slate-300">
+                          <span className="rounded bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] uppercase text-[var(--text-secondary)]">
                             {item.sourceChannel}
                           </span>
                           <span className="font-semibold text-white">
@@ -277,13 +277,13 @@ export function AuditAndIngestPanel({
                               item.status === 'aprobado'
                                 ? 'bg-emerald-500/15 text-emerald-300'
                                 : item.status === 'descartado'
-                                  ? 'bg-slate-800 text-slate-400'
+                                  ? 'bg-[var(--surface-muted)] text-[var(--text-muted)]'
                                   : 'bg-amber-500/15 text-amber-300'
                             }`}
                           >
                             {item.status}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-[var(--text-muted)]">
                             {preview.length} reporte{preview.length === 1 ? '' : 's'} detectado
                             {preview.length === 1 ? '' : 's'}
                           </span>
@@ -295,7 +295,7 @@ export function AuditAndIngestPanel({
                               type="button"
                               disabled={busyId === item.id}
                               onClick={() => handleApprove(item)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:bg-emerald-400 disabled:opacity-50"
                             >
                               <FileCheck2 className="h-3.5 w-3.5" />
                               Aprobar e Importar
@@ -313,7 +313,7 @@ export function AuditAndIngestPanel({
                         )}
                       </div>
 
-                      <pre className="mt-2.5 max-h-36 overflow-y-auto rounded-lg border border-slate-800/80 bg-slate-900/70 p-2.5 font-mono text-[11px] whitespace-pre-wrap text-slate-300">
+                      <pre className="mt-2.5 max-h-36 overflow-y-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2.5 font-mono text-[11px] whitespace-pre-wrap text-[var(--text-secondary)]">
                         {item.rawText}
                       </pre>
                     </article>
@@ -325,7 +325,7 @@ export function AuditAndIngestPanel({
         ) : (
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
+              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                 <History className="h-4 w-4 text-violet-400" />
                 <span>Registro inmutable de inserciones, ediciones y eliminaciones</span>
               </div>
@@ -333,7 +333,7 @@ export function AuditAndIngestPanel({
                 aria-label="Filtrar auditoría por tabla"
                 value={tableFilter}
                 onChange={(e) => setTableFilter(e.target.value)}
-                className="rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-200"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
               >
                 <option value="all">Todas las tablas</option>
                 {distinctTables.map((t) => (
@@ -345,14 +345,14 @@ export function AuditAndIngestPanel({
             </div>
 
             {filteredLogs.length === 0 ? (
-              <p className="py-8 text-center text-xs text-slate-400">
+              <p className="py-8 text-center text-xs text-[var(--text-muted)]">
                 No hay eventos de auditoría registrados.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                    <tr className="border-b border-[var(--border-subtle)] text-[11px] uppercase text-[var(--text-muted)]">
                       <th className="py-2.5 pr-3">Fecha / Hora</th>
                       <th className="py-2.5 pr-3">Acción</th>
                       <th className="py-2.5 pr-3">Tabla</th>
@@ -360,10 +360,10 @@ export function AuditAndIngestPanel({
                       <th className="py-2.5">Registro ID</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70">
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-800/30">
-                        <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-400">
+                      <tr key={log.id} className="hover:bg-[var(--surface-hover)]">
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-[var(--text-muted)]">
                           {new Date(log.createdAt).toLocaleString()}
                         </td>
                         <td className="py-2.5 pr-3">
@@ -373,11 +373,11 @@ export function AuditAndIngestPanel({
                             {log.action}
                           </span>
                         </td>
-                        <td className="py-2.5 pr-3 font-mono text-slate-200">{log.tableName}</td>
-                        <td className="py-2.5 pr-3 text-slate-300">
+                        <td className="py-2.5 pr-3 font-mono text-[var(--text-primary)]">{log.tableName}</td>
+                        <td className="py-2.5 pr-3 text-[var(--text-secondary)]">
                           {log.performedByEmail || log.performedBy || 'Sistema'}
                         </td>
-                        <td className="py-2.5 font-mono text-[11px] text-slate-500">
+                        <td className="py-2.5 font-mono text-[11px] text-[var(--text-muted)]">
                           {log.recordId}
                         </td>
                       </tr>

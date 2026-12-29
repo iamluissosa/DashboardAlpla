@@ -89,7 +89,7 @@ export function EditReportModal({
       <dialog
         ref={dialogRef}
         onClose={onClose}
-        className="m-auto w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+        className="m-auto w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--surface-subtle)]"
       />
     );
   }
@@ -208,11 +208,11 @@ export function EditReportModal({
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="edit-report-title"
-      className="m-auto w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+      className="m-auto w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--surface-subtle)]"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-lg bg-sky-500/15 p-2 text-sky-400">
+          <span className="rounded-lg bg-[var(--accent-soft)] p-2 text-[var(--accent)]">
             <Pencil className="h-4 w-4" />
           </span>
           <div>
@@ -220,7 +220,7 @@ export function EditReportModal({
               Modificar reporte de{' '}
               {report.reportType === 'produccion' ? 'Producción' : 'Mantenimiento'}
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--text-muted)]">
               Corrige fecha, turno, operador o el detalle de los registros
             </p>
           </div>
@@ -230,7 +230,7 @@ export function EditReportModal({
           onClick={onClose}
           disabled={saving}
           aria-label="Cerrar modal"
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
+          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
         >
           <X className="h-4 w-4" />
         </button>
@@ -239,11 +239,11 @@ export function EditReportModal({
       <form onSubmit={handleSubmit}>
         <div className="max-h-[70vh] space-y-5 overflow-y-auto p-5 text-xs">
           {/* Cabecera */}
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="edit-report-date"
-                className="mb-1 block text-[11px] font-medium text-slate-400"
+                className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Fecha del reporte
               </label>
@@ -253,14 +253,14 @@ export function EditReportModal({
                 required
                 value={reportDate}
                 onChange={(e) => setReportDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="edit-report-shift"
-                className="mb-1 block text-[11px] font-medium text-slate-400"
+                className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Turno
               </label>
@@ -268,7 +268,7 @@ export function EditReportModal({
                 id="edit-report-shift"
                 value={shift}
                 onChange={(e) => setShift(e.target.value as DailyReport['shift'])}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
                 <option value="diurno">Mañana (Diurno)</option>
                 <option value="vespertino">Tarde (Vespertino)</option>
@@ -279,7 +279,7 @@ export function EditReportModal({
             <div>
               <label
                 htmlFor="edit-report-operator"
-                className="mb-1 block text-[11px] font-medium text-slate-400"
+                className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]"
               >
                 Operador / Responsable
               </label>
@@ -290,7 +290,7 @@ export function EditReportModal({
                 value={operatorName}
                 onChange={(e) => setOperatorName(e.target.value)}
                 placeholder="Nombre del operador"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
@@ -299,13 +299,13 @@ export function EditReportModal({
           {report.reportType === 'produccion' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Paradas por línea ({stops.length})
                 </h4>
                 <button
                   type="button"
                   onClick={addStop}
-                  className="inline-flex items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-sky-500/20"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Agregar línea
@@ -313,7 +313,7 @@ export function EditReportModal({
               </div>
 
               {stops.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-800 py-4 text-center text-slate-400">
+                <p className="rounded-lg border border-dashed border-[var(--border-subtle)] py-4 text-center text-[var(--text-muted)]">
                   No hay líneas registradas en este reporte.
                 </p>
               ) : (
@@ -325,15 +325,15 @@ export function EditReportModal({
                         key={stop.id}
                         className={`space-y-3 rounded-xl border p-3.5 ${
                           isFocused
-                            ? 'border-sky-500/60 bg-sky-950/20'
-                            : 'border-slate-800 bg-slate-950/50'
+                            ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold text-slate-300">
+                          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
                             Registro #{idx + 1}
                             {isFocused && (
-                              <span className="ml-2 rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">
+                              <span className="ml-2 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] text-[var(--accent)]">
                                 Seleccionado
                               </span>
                             )}
@@ -350,7 +350,7 @@ export function EditReportModal({
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div>
-                            <label className="mb-1 block text-[11px] text-slate-400">
+                            <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                               Línea
                             </label>
                             <select
@@ -364,7 +364,7 @@ export function EditReportModal({
                                   productName: meta?.defaultProduct ?? stop.productName,
                                 });
                               }}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                             >
                               {LINE_OPTIONS.map((l) => (
                                 <option key={l.code} value={l.code}>
@@ -375,7 +375,7 @@ export function EditReportModal({
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-[11px] text-slate-400">
+                            <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                               Producto
                             </label>
                             <input
@@ -385,7 +385,7 @@ export function EditReportModal({
                               onChange={(e) =>
                                 updateStop(idx, { productName: e.target.value })
                               }
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -398,11 +398,11 @@ export function EditReportModal({
                             onChange={(e) =>
                               updateStop(idx, { hasStop: e.target.checked })
                             }
-                            className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500"
+                            className="h-4 w-4 rounded border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--accent)] focus:ring-sky-500"
                           />
                           <label
                             htmlFor={`has-stop-${idx}`}
-                            className="text-xs font-medium text-slate-200"
+                            className="text-xs font-medium text-[var(--text-primary)]"
                           >
                             Tuvo parada de motor(es)
                           </label>
@@ -411,7 +411,7 @@ export function EditReportModal({
                         {stop.hasStop && (
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                                 Motores afectados (separados por coma)
                               </label>
                               <input
@@ -421,12 +421,12 @@ export function EditReportModal({
                                   updateStop(idx, { motorsText: e.target.value })
                                 }
                                 placeholder="Ej: 4, 10, 11"
-                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                               />
                             </div>
 
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                                 Tiempo de parada (minutos)
                               </label>
                               <input
@@ -438,12 +438,12 @@ export function EditReportModal({
                                     downtimeMinutes: Number(e.target.value),
                                   })
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                               />
                             </div>
 
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                                 Categoría / Causa de parada
                               </label>
                               <select
@@ -453,7 +453,7 @@ export function EditReportModal({
                                     stopCategory: e.target.value as StopCategory,
                                   })
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                               >
                                 {Object.entries(STOP_CATEGORY_LABELS).map(([val, label]) => (
                                   <option key={val} value={val}>
@@ -464,7 +464,7 @@ export function EditReportModal({
                             </div>
 
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                                 Velocidad del motor al fallar
                               </label>
                               <select
@@ -476,7 +476,7 @@ export function EditReportModal({
                                       : undefined,
                                   })
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                               >
                                 <option value="">Sin especificar</option>
                                 <option value="baja">Baja</option>
@@ -486,7 +486,7 @@ export function EditReportModal({
                             </div>
 
                             <div className="sm:col-span-2">
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                                 Causa raíz / detalle técnico
                               </label>
                               <input
@@ -496,7 +496,7 @@ export function EditReportModal({
                                   updateStop(idx, { rootCause: e.target.value })
                                 }
                                 placeholder="Ej: Sobrecarga térmica, sensor desalineado, banda rota..."
-                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                               />
                             </div>
                           </div>
@@ -513,13 +513,13 @@ export function EditReportModal({
           {report.reportType === 'mantenimiento' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Actividades de mantenimiento ({activities.length})
                 </h4>
                 <button
                   type="button"
                   onClick={addActivity}
-                  className="inline-flex items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-sky-500/20"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Agregar actividad
@@ -527,7 +527,7 @@ export function EditReportModal({
               </div>
 
               {activities.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-800 py-4 text-center text-slate-400">
+                <p className="rounded-lg border border-dashed border-[var(--border-subtle)] py-4 text-center text-[var(--text-muted)]">
                   No hay actividades registradas en este reporte.
                 </p>
               ) : (
@@ -539,15 +539,15 @@ export function EditReportModal({
                         key={act.id}
                         className={`space-y-3 rounded-xl border p-3.5 ${
                           isFocused
-                            ? 'border-sky-500/60 bg-sky-950/20'
-                            : 'border-slate-800 bg-slate-950/50'
+                            ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold text-slate-300">
+                          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
                             Actividad #{idx + 1}
                             {isFocused && (
-                              <span className="ml-2 rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] text-sky-300">
+                              <span className="ml-2 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] text-[var(--accent)]">
                                 Seleccionada
                               </span>
                             )}
@@ -564,7 +564,7 @@ export function EditReportModal({
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div>
-                            <label className="mb-1 block text-[11px] text-slate-400">
+                            <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                               Línea
                             </label>
                             <select
@@ -576,7 +576,7 @@ export function EditReportModal({
                                   lineName: formatLineLabel(code),
                                 });
                               }}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                             >
                               {LINE_OPTIONS.map((l) => (
                                 <option key={l.code} value={l.code}>
@@ -587,7 +587,7 @@ export function EditReportModal({
                           </div>
 
                           <div>
-                            <label className="mb-1 block text-[11px] text-slate-400">
+                            <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                               Categoría
                             </label>
                             <select
@@ -601,7 +601,7 @@ export function EditReportModal({
                                       : act.isExternalDamage,
                                 })
                               }
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                             >
                               {CATEGORY_OPTIONS.map((c) => (
                                 <option key={c.value} value={c.value}>
@@ -613,7 +613,7 @@ export function EditReportModal({
                         </div>
 
                         <div>
-                          <label className="mb-1 block text-[11px] text-slate-400">
+                          <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                             Descripción del trabajo
                           </label>
                           <textarea
@@ -623,24 +623,24 @@ export function EditReportModal({
                             onChange={(e) =>
                               updateActivity(idx, { description: e.target.value })
                             }
-                            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                           />
                         </div>
 
                         <div className="flex flex-wrap items-center gap-4">
-                          <label className="inline-flex items-center gap-2 text-xs text-slate-200">
+                          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-primary)]">
                             <input
                               type="checkbox"
                               checked={act.allMotors}
                               onChange={(e) =>
                                 updateActivity(idx, { allMotors: e.target.checked })
                               }
-                              className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500"
+                              className="h-4 w-4 rounded border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--accent)]"
                             />
                             Todos los motores
                           </label>
 
-                          <label className="inline-flex items-center gap-2 text-xs text-slate-200">
+                          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-primary)]">
                             <input
                               type="checkbox"
                               checked={act.isExternalDamage}
@@ -649,7 +649,7 @@ export function EditReportModal({
                                   isExternalDamage: e.target.checked,
                                 })
                               }
-                              className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-rose-500"
+                              className="h-4 w-4 rounded border-[var(--border-strong)] bg-[var(--surface-card)] text-rose-500"
                             />
                             Daño externo
                           </label>
@@ -658,7 +658,7 @@ export function EditReportModal({
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           {!act.allMotors && (
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                                 Motores / Tramos afectados
                               </label>
                               <input
@@ -668,13 +668,13 @@ export function EditReportModal({
                                   updateActivity(idx, { motorsText: e.target.value })
                                 }
                                 placeholder="Ej: 1, 2, 3"
-                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                               />
                             </div>
                           )}
 
                           <div>
-                            <label className="mb-1 block text-[11px] text-slate-400">
+                            <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                               Responsable externo (opcional)
                             </label>
                             <input
@@ -686,7 +686,7 @@ export function EditReportModal({
                                 })
                               }
                               placeholder="Ej: FEMSA (montacargas)"
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -705,19 +705,19 @@ export function EditReportModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-800 px-5 py-3.5">
+        <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)] px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-50"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-sky-400 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] shadow-sm transition hover:bg-[var(--accent-hover)] disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? 'Guardando...' : 'Guardar cambios'}

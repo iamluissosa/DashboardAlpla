@@ -38,7 +38,7 @@ function MetricModeToggle({
 }) {
   return (
     <div
-      className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs"
+      className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1 text-xs"
       role="group"
       aria-label={label}
     >
@@ -47,8 +47,8 @@ function MetricModeToggle({
         onClick={() => onChange('minutes')}
         className={`rounded-md px-2.5 py-1 font-medium transition ${
           mode === 'minutes'
-            ? 'bg-sky-500/20 text-sky-300'
-            : 'text-slate-400 hover:text-slate-200'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
         }`}
       >
         Minutos
@@ -59,7 +59,7 @@ function MetricModeToggle({
         className={`rounded-md px-2.5 py-1 font-medium transition ${
           mode === 'stops'
             ? 'bg-amber-500/20 text-amber-300'
-            : 'text-slate-400 hover:text-slate-200'
+            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
         }`}
       >
         Paradas
@@ -100,15 +100,15 @@ function VerticalBarChartCard({
   const yTicks = [1, 0.5, 0].map((ratio) => Math.round(maxValue * ratio));
 
   return (
-    <article className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-6">
+    <article className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 lg:col-span-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/80 text-sky-400">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--accent)]">
             {icon}
           </div>
           <div>
             <h2 className="text-base font-semibold text-white">{title}</h2>
-            <p className="text-xs text-slate-400">{subtitle}</p>
+            <p className="text-xs text-[var(--text-muted)]">{subtitle}</p>
           </div>
         </div>
 
@@ -120,24 +120,24 @@ function VerticalBarChartCard({
       </div>
 
       {data.length === 0 ? (
-        <p className="py-12 text-center text-sm text-slate-400">{emptyMessage}</p>
+        <p className="py-12 text-center text-sm text-[var(--text-muted)]">{emptyMessage}</p>
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2 text-xs">
-            <div className="flex items-center gap-3 text-slate-300">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs">
+            <div className="flex items-center gap-3 text-[var(--text-secondary)]">
               <span>
                 Total:{' '}
                 <strong className="font-mono tabular-nums text-white">{totalMinutes} min</strong>
               </span>
-              <span className="text-slate-600">·</span>
+              <span className="text-[var(--text-muted)]">·</span>
               <span>
                 <strong className="font-mono tabular-nums text-white">{totalStops}</strong>{' '}
                 {totalStops === 1 ? 'parada' : 'paradas'}
               </span>
             </div>
             {activeItem && (
-              <div className="font-mono text-[11px] text-slate-400">
-                <span className="font-sans font-medium text-slate-200">{activeItem.label}:</span>{' '}
+              <div className="font-mono text-[11px] text-[var(--text-muted)]">
+                <span className="font-sans font-medium text-[var(--text-primary)]">{activeItem.label}:</span>{' '}
                 {activeItem.tooltipDetail} · {activeItem.continuityRate}% continuidad
               </div>
             )}
@@ -145,7 +145,7 @@ function VerticalBarChartCard({
 
           <div className="mt-5 flex gap-3" role="img" aria-label={ariaLabel}>
             {/* Eje Y alineado con el área de barras (h-40) */}
-            <div className="mt-5 flex h-40 shrink-0 flex-col justify-between text-right font-mono text-[10px] tabular-nums text-slate-500">
+            <div className="mt-5 flex h-40 shrink-0 flex-col justify-between text-right font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
               {yTicks.map((tick, idx) => (
                 <span key={`${tick}-${idx}`}>
                   {tick}
@@ -169,8 +169,8 @@ function VerticalBarChartCard({
                       key={idx}
                       className={`w-full border-b ${
                         idx === yTicks.length - 1
-                          ? 'border-slate-700'
-                          : 'border-dashed border-slate-800'
+                          ? 'border-[var(--border-subtle)]'
+                          : 'border-dashed border-[var(--border-subtle)]'
                       }`}
                     />
                   ))}
@@ -201,10 +201,10 @@ function VerticalBarChartCard({
                         <span
                           className={`mb-1 h-4 font-mono text-xs font-semibold tabular-nums leading-4 transition ${
                             value === 0
-                              ? 'text-slate-500'
+                              ? 'text-[var(--text-muted)]'
                               : isHovered
                                 ? 'text-white'
-                                : 'text-slate-200'
+                                : 'text-[var(--text-primary)]'
                           }`}
                         >
                           {value}
@@ -229,18 +229,18 @@ function VerticalBarChartCard({
                         {/* Etiquetas inferiores */}
                         <div className="mt-2.5 w-full text-center">
                           <div
-                            className="truncate text-xs font-semibold text-slate-200"
+                            className="truncate text-xs font-semibold text-[var(--text-primary)]"
                             title={item.label}
                           >
                             {item.label}
                           </div>
-                          <div className="truncate font-mono text-[10px] tabular-nums text-slate-400">
+                          <div className="truncate font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
                             {metricMode === 'minutes'
                               ? `${item.stops} ${item.stops === 1 ? 'parada' : 'paradas'}`
                               : `${item.minutes} min`}
                           </div>
                           <div
-                            className="truncate text-[10px] text-slate-500"
+                            className="truncate text-[10px] text-[var(--text-muted)]"
                             title={item.subLabel}
                           >
                             {item.subLabel}
@@ -296,15 +296,15 @@ function HorizontalBarChartCard({
     visibleData.find((item) => item.key === hoveredKey) ?? visibleData[0] ?? null;
 
   return (
-    <article className="rounded-xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-6">
+    <article className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 lg:col-span-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/80 text-sky-400">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--accent)]">
             {icon}
           </div>
           <div>
             <h2 className="text-base font-semibold text-white">{title}</h2>
-            <p className="text-xs text-slate-400">{subtitle}</p>
+            <p className="text-xs text-[var(--text-muted)]">{subtitle}</p>
           </div>
         </div>
 
@@ -313,7 +313,7 @@ function HorizontalBarChartCard({
             <button
               type="button"
               onClick={() => setOnlyWithStops((prev) => !prev)}
-              className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               title="Alternar entre productos con paradas y catálogo completo"
             >
               {onlyWithStops
@@ -331,31 +331,31 @@ function HorizontalBarChartCard({
       </div>
 
       {visibleData.length === 0 ? (
-        <p className="py-12 text-center text-sm text-slate-400">{emptyMessage}</p>
+        <p className="py-12 text-center text-sm text-[var(--text-muted)]">{emptyMessage}</p>
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2 text-xs">
-            <div className="flex items-center gap-3 text-slate-300">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs">
+            <div className="flex items-center gap-3 text-[var(--text-secondary)]">
               <span>
                 Total:{' '}
                 <strong className="font-mono tabular-nums text-white">{totalMinutes} min</strong>
               </span>
-              <span className="text-slate-600">·</span>
+              <span className="text-[var(--text-muted)]">·</span>
               <span>
                 <strong className="font-mono tabular-nums text-white">{totalStops}</strong>{' '}
                 {totalStops === 1 ? 'parada' : 'paradas'}
               </span>
             </div>
             {activeItem && (
-              <div className="font-mono text-[11px] text-slate-400">
-                <span className="font-sans font-medium text-slate-200">{activeItem.label}:</span>{' '}
+              <div className="font-mono text-[11px] text-[var(--text-muted)]">
+                <span className="font-sans font-medium text-[var(--text-primary)]">{activeItem.label}:</span>{' '}
                 {activeItem.tooltipDetail} · {activeItem.continuityRate}% continuidad
               </div>
             )}
           </div>
 
           {/* Escala superior */}
-          <div className="mt-4 flex items-center justify-between pl-[38%] pr-1 font-mono text-[10px] tabular-nums text-slate-500">
+          <div className="mt-4 flex items-center justify-between pl-[38%] pr-1 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
             <span>0{metricMode === 'minutes' ? 'm' : ''}</span>
             <span>
               {Math.round(maxValue / 2)}
@@ -385,18 +385,18 @@ function HorizontalBarChartCard({
                   key={item.key}
                   onMouseEnter={() => setHoveredKey(item.key)}
                   onMouseLeave={() => setHoveredKey(null)}
-                  className="grid grid-cols-12 items-center gap-2 rounded-lg border border-transparent px-1.5 py-1 transition hover:border-slate-800 hover:bg-slate-950/60"
+                  className="grid grid-cols-12 items-center gap-2 rounded-lg border border-transparent px-1.5 py-1 transition hover:border-[var(--border-subtle)] hover:bg-[var(--surface-subtle)]"
                 >
                   {/* Nombre del producto y línea */}
                   <div className="col-span-5 min-w-0">
                     <div
-                      className="truncate text-xs font-semibold text-slate-100"
+                      className="truncate text-xs font-semibold text-[var(--text-primary)]"
                       title={item.label}
                     >
                       {item.label}
                     </div>
                     <div
-                      className="truncate text-[10px] text-slate-500"
+                      className="truncate text-[10px] text-[var(--text-muted)]"
                       title={item.subLabel}
                     >
                       {item.subLabel}
@@ -405,7 +405,7 @@ function HorizontalBarChartCard({
 
                   {/* Barra horizontal */}
                   <div className="col-span-5">
-                    <div className="h-3.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+                    <div className="h-3.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                       <div
                         style={{
                           width: value === 0 ? '0%' : `${widthPct}%`,
@@ -422,10 +422,10 @@ function HorizontalBarChartCard({
 
                   {/* Valor numérico */}
                   <div className="col-span-2 text-right font-mono tabular-nums">
-                    <div className="text-xs font-semibold text-slate-200">
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">
                       {metricMode === 'minutes' ? `${item.minutes}m` : item.stops}
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-[var(--text-muted)]">
                       {metricMode === 'minutes'
                         ? `${item.stops}p`
                         : `${item.minutes}m`}

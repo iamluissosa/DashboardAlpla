@@ -148,9 +148,9 @@ export function ConfirmClearReportsModal({
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="clear-reports-title"
-      className="m-auto w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+      className="m-auto w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--surface-subtle)]"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
         <div className="flex items-center gap-2.5">
           <span
             className={`rounded-lg p-2 ${
@@ -171,7 +171,7 @@ export function ConfirmClearReportsModal({
                 ? 'Confirmación visual de eliminación'
                 : 'Eliminar data por fecha'}
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--text-muted)]">
               {step === 'confirm'
                 ? 'Paso 2 de 2 · Verifica los registros antes de confirmar'
                 : 'Paso 1 de 2 · Selecciona el día, mes, año o toda la data'}
@@ -183,7 +183,7 @@ export function ConfirmClearReportsModal({
           onClick={onClose}
           disabled={deleting}
           aria-label="Cerrar modal"
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
+          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
         >
           <X className="h-4 w-4" />
         </button>
@@ -191,12 +191,12 @@ export function ConfirmClearReportsModal({
 
       {step === 'select' ? (
         <>
-          <div className="space-y-4 p-5 text-xs text-slate-300">
+          <div className="space-y-4 p-5 text-xs text-[var(--text-secondary)]">
             <div>
-              <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                 Alcance de eliminación
               </span>
-              <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-800 bg-slate-950 p-1">
+              <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1">
                 {SCOPE_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
@@ -205,7 +205,7 @@ export function ConfirmClearReportsModal({
                     className={`rounded-lg px-2.5 py-2 text-xs font-medium transition ${
                       scope === opt.id
                         ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent'
                     }`}
                   >
                     {opt.label}
@@ -218,7 +218,7 @@ export function ConfirmClearReportsModal({
               <div className="space-y-2.5">
                 <label
                   htmlFor="delete-period-select"
-                  className="block text-[11px] font-medium uppercase tracking-wider text-slate-400"
+                  className="block text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
                 >
                   {scope === 'day'
                     ? 'Selecciona un día específico'
@@ -236,7 +236,7 @@ export function ConfirmClearReportsModal({
                         : ''
                     }
                     onChange={(e) => setSelectedPeriod(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-rose-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-rose-500 focus:outline-none"
                   >
                     {periodOptions.length === 0 ? (
                       <option value="">Sin fechas registradas</option>
@@ -261,7 +261,7 @@ export function ConfirmClearReportsModal({
                       aria-label="O elige una fecha en el calendario"
                       value={/^\d{4}-\d{2}-\d{2}$/.test(selectedPeriod) ? selectedPeriod : ''}
                       onChange={(e) => setSelectedPeriod(e.target.value)}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-rose-500 focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-rose-500 focus:outline-none"
                     />
                   )}
 
@@ -271,23 +271,23 @@ export function ConfirmClearReportsModal({
                       aria-label="O elige un mes específico"
                       value={/^\d{4}-\d{2}$/.test(selectedPeriod) ? selectedPeriod : ''}
                       onChange={(e) => setSelectedPeriod(e.target.value)}
-                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-rose-500 focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-rose-500 focus:outline-none"
                     />
                   )}
                 </div>
               </div>
             )}
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   Vista previa de registros encontrados
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                     matchedReports.length > 0
                       ? 'bg-rose-500/15 text-rose-300'
-                      : 'bg-slate-800 text-slate-400'
+                      : 'bg-[var(--surface-muted)] text-[var(--text-muted)]'
                   }`}
                 >
                   {matchedReports.length}{' '}
@@ -296,30 +296,30 @@ export function ConfirmClearReportsModal({
               </div>
 
               {matchedReports.length === 0 ? (
-                <p className="mt-2.5 text-xs text-slate-400">
+                <p className="mt-2.5 text-xs text-[var(--text-muted)]">
                   No hay reportes registrados para{' '}
-                  <strong className="text-slate-200">{periodDisplayLabel}</strong>.
+                  <strong className="text-[var(--text-primary)]">{periodDisplayLabel}</strong>.
                 </p>
               ) : (
                 <div className="mt-2.5 space-y-2">
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5">
+                    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5">
                       <div className="text-sm font-bold text-white">
                         {matchedReports.length}
                       </div>
-                      <div className="text-[10px] text-slate-400">Reportes</div>
+                      <div className="text-[10px] text-[var(--text-muted)]">Reportes</div>
                     </div>
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5">
+                    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5">
                       <div className="text-sm font-bold text-amber-300">
                         {summary.totalStops}
                       </div>
-                      <div className="text-[10px] text-slate-400">Paradas</div>
+                      <div className="text-[10px] text-[var(--text-muted)]">Paradas</div>
                     </div>
-                    <div className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1.5">
-                      <div className="text-sm font-bold text-sky-300">
+                    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5">
+                      <div className="text-sm font-bold text-[var(--accent)]">
                         {summary.totalActivities}
                       </div>
-                      <div className="text-[10px] text-slate-400">Mant.</div>
+                      <div className="text-[10px] text-[var(--text-muted)]">Mant.</div>
                     </div>
                   </div>
 
@@ -327,16 +327,16 @@ export function ConfirmClearReportsModal({
                     {matchedReports.map((rep) => (
                       <li
                         key={rep.id}
-                        className="flex items-center justify-between rounded-md border border-slate-800/80 bg-slate-900/70 px-2.5 py-1.5"
+                        className="flex items-center justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1.5"
                       >
                         <div className="flex items-center gap-2 truncate">
-                          <span className="font-mono text-slate-300">{rep.reportDate}</span>
-                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                          <span className="font-mono text-[var(--text-secondary)]">{rep.reportDate}</span>
+                          <span className="rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">
                             {rep.reportType === 'produccion' ? 'Producción' : 'Mantenimiento'}
                           </span>
-                          <span className="truncate text-slate-200">{rep.operatorName}</span>
+                          <span className="truncate text-[var(--text-primary)]">{rep.operatorName}</span>
                         </div>
-                        <span className="shrink-0 text-[10px] text-slate-400">
+                        <span className="shrink-0 text-[10px] text-[var(--text-muted)]">
                           {SHIFT_LABELS[rep.shift]}
                         </span>
                       </li>
@@ -347,11 +347,11 @@ export function ConfirmClearReportsModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-800 px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)] px-5 py-3.5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
             >
               Cancelar
             </button>
@@ -367,7 +367,7 @@ export function ConfirmClearReportsModal({
         </>
       ) : (
         <>
-          <div className="space-y-4 p-5 text-xs leading-relaxed text-slate-300">
+          <div className="space-y-4 p-5 text-xs leading-relaxed text-[var(--text-secondary)]">
             <div className="rounded-xl border-2 border-rose-500/40 bg-rose-950/30 p-4">
               <div className="flex items-start gap-3">
                 <span className="mt-0.5 rounded-full bg-rose-500/20 p-2 text-rose-400">
@@ -394,7 +394,7 @@ export function ConfirmClearReportsModal({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2.5 text-[11px] text-slate-300">
+            <div className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2.5 text-[11px] text-[var(--text-secondary)]">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
               <span>
                 {source === 'supabase'
@@ -410,12 +410,12 @@ export function ConfirmClearReportsModal({
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2.5 border-t border-slate-800 px-5 py-3.5">
+          <div className="flex items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] px-5 py-3.5">
             <button
               type="button"
               onClick={() => setStep('select')}
               disabled={deleting}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Cambiar fecha

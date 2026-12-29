@@ -87,18 +87,18 @@ export function ReportImporterModal({
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      className="m-auto w-full max-w-4xl rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80"
+      className="m-auto w-full max-w-4xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-[var(--surface-subtle)]"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-lg bg-sky-500/15 p-2 text-sky-400">
+          <span className="rounded-lg bg-[var(--accent-soft)] p-2 text-[var(--accent)]">
             <Sparkles className="h-4 w-4" />
           </span>
           <div>
             <h3 className="text-base font-semibold text-white">
               Cargar Reporte Operativo Diario
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Elige entre importar texto libre o cargar paradas y mantenimientos de forma guiada
             </p>
           </div>
@@ -107,15 +107,15 @@ export function ReportImporterModal({
           type="button"
           onClick={onClose}
           aria-label="Cerrar modal"
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
       {/* Selector de modo */}
-      <div className="border-b border-slate-800 bg-slate-950/40 px-6 py-3">
-        <div className="inline-flex rounded-xl border border-slate-800 bg-slate-950 p-1">
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-6 py-3">
+        <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1">
           <button
             type="button"
             onClick={() => {
@@ -124,8 +124,8 @@ export function ReportImporterModal({
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
               mode === 'free-text'
-                ? 'bg-sky-500 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <FileText className="h-3.5 w-3.5" />
@@ -139,8 +139,8 @@ export function ReportImporterModal({
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
               mode === 'structured'
-                ? 'bg-sky-500 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <ClipboardList className="h-3.5 w-3.5" />
@@ -164,13 +164,13 @@ export function ReportImporterModal({
         <>
           <div className="space-y-4 p-6">
         <div className="flex items-center justify-between">
-          <label htmlFor="raw-report-input" className="text-xs font-medium text-slate-300">
+          <label htmlFor="raw-report-input" className="text-xs font-medium text-[var(--text-secondary)]">
             Contenido del reporte
           </label>
           <button
             type="button"
             onClick={() => setRawText(EXAMPLE_TEXT)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400 hover:text-sky-300"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:text-[var(--accent)]"
           >
             <FileText className="h-3.5 w-3.5" />
             Cargar plantilla de ejemplo
@@ -183,18 +183,18 @@ export function ReportImporterModal({
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
           placeholder="Pega aquí tu reporte diario (ej: Buenos días producción 24/11/26...)"
-          className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+          className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5 font-mono text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
         />
 
         {/* Vista previa en vivo del parser */}
-        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Vista Previa Estructurada ({drafts.length}{' '}
             {drafts.length === 1 ? 'bloque detectado' : 'bloques detectados'})
           </div>
 
           {drafts.length === 0 ? (
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-[var(--text-muted)]">
               Escribe o pega un reporte arriba para detectar automáticamente fechas, turnos,
               líneas, motores y tiempos de parada.
             </p>
@@ -203,20 +203,20 @@ export function ReportImporterModal({
               {drafts.map((d, i) => (
                 <div
                   key={i}
-                  className="rounded-lg border border-slate-800 bg-slate-900/90 p-3 text-xs"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold text-white">
                       {d.reportType === 'produccion' ? 'Producción' : 'Mantenimiento'} · Turno{' '}
                       {d.shift}
                     </span>
-                    <span className="font-mono text-slate-400">
+                    <span className="font-mono text-[var(--text-muted)]">
                       {d.reportDate} · {d.operatorName}
                     </span>
                   </div>
 
                   {d.stops.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-slate-300">
+                    <ul className="mt-2 space-y-1 text-[var(--text-secondary)]">
                       {d.stops.map((s, j) => (
                         <li key={j}>
                           • <strong>{s.lineName}</strong> ({s.productName}):{' '}
@@ -231,7 +231,7 @@ export function ReportImporterModal({
                   )}
 
                   {d.activities.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-slate-300">
+                    <ul className="mt-2 space-y-1 text-[var(--text-secondary)]">
                       {d.activities.map((a, j) => (
                         <li key={j}>
                           • [{a.category}] {a.description}
@@ -252,11 +252,11 @@ export function ReportImporterModal({
         )}
       </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-800 px-6 py-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--border-subtle)] px-6 py-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
             >
               Cancelar
             </button>
@@ -264,7 +264,7 @@ export function ReportImporterModal({
               type="button"
               disabled={drafts.length === 0 || saving}
               onClick={handleConfirmSave}
-              className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? 'Guardando...' : `Guardar ${drafts.length || ''} reporte(s)`}
             </button>

@@ -287,11 +287,11 @@ export function StructuredReportForm({
       </datalist>
 
       {/* Cabecera: Fecha, Turno y Operador */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 sm:grid-cols-3">
         <div>
           <label
             htmlFor="structured-report-date"
-            className="mb-1 block text-xs font-medium text-slate-300"
+            className="mb-1 block text-xs font-medium text-[var(--text-secondary)]"
           >
             Fecha del reporte
           </label>
@@ -301,14 +301,14 @@ export function StructuredReportForm({
             required
             value={reportDate}
             onChange={(e) => setReportDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
 
         <div>
           <label
             htmlFor="structured-shift"
-            className="mb-1 block text-xs font-medium text-slate-300"
+            className="mb-1 block text-xs font-medium text-[var(--text-secondary)]"
           >
             Turno trabajado
           </label>
@@ -316,7 +316,7 @@ export function StructuredReportForm({
             id="structured-shift"
             value={shift}
             onChange={(e) => setShift(e.target.value as ShiftType)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           >
             {SHIFT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -329,7 +329,7 @@ export function StructuredReportForm({
         <div>
           <label
             htmlFor="structured-operator"
-            className="mb-1 block text-xs font-medium text-slate-300"
+            className="mb-1 block text-xs font-medium text-[var(--text-secondary)]"
           >
             Operador / Responsable
           </label>
@@ -337,7 +337,7 @@ export function StructuredReportForm({
             id="structured-operator"
             value={selectedOperatorOption}
             onChange={(e) => setSelectedOperatorOption(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           >
             {activeOperators.map((op) => (
               <option key={op.id} value={op.fullName}>
@@ -353,7 +353,7 @@ export function StructuredReportForm({
               value={customOperatorName}
               onChange={(e) => setCustomOperatorName(e.target.value)}
               placeholder="Nombre completo del operador"
-              className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
             />
           )}
         </div>
@@ -363,10 +363,10 @@ export function StructuredReportForm({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Líneas y Paradas de Motores
             </h4>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--text-muted)]">
               Motores disponibles del 1 al 40. Puedes cargar varios motores por línea o indicar sin reporte de tiempo.
             </p>
           </div>
@@ -374,7 +374,7 @@ export function StructuredReportForm({
             type="button"
             onClick={handleAddLine}
             disabled={lines.length >= availableLines.length}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
             Agregar línea
@@ -382,7 +382,7 @@ export function StructuredReportForm({
         </div>
 
         {lines.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/50 p-4 text-center text-xs text-slate-500">
+          <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
             No hay líneas agregadas. Haz clic en &quot;Agregar línea&quot; si deseas registrar paradas de producción.
           </div>
         ) : (
@@ -395,17 +395,17 @@ export function StructuredReportForm({
               return (
                 <div
                   key={line.id}
-                  className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 space-y-3"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 space-y-3"
                 >
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
                     <div className="sm:col-span-4">
-                      <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
                         Línea afectada
                       </label>
                       <select
                         value={line.lineCode}
                         onChange={(e) => handleLineCodeChange(line.id, e.target.value)}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                       >
                         {availableLines.map((opt) => (
                           <option key={opt.code} value={opt.code}>
@@ -416,7 +416,7 @@ export function StructuredReportForm({
                     </div>
 
                     <div className="sm:col-span-5">
-                      <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
                         Producto corriendo
                       </label>
                       <input
@@ -431,12 +431,12 @@ export function StructuredReportForm({
                           )
                         }
                         placeholder="Ej: Coca-Cola 2 Lts"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                       />
                     </div>
 
                     <div className="sm:col-span-3 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-[var(--text-muted)]">
                         {line.hasReport ? `${lineTotalMin} min` : '0 min'}
                       </span>
                       <button
@@ -459,7 +459,7 @@ export function StructuredReportForm({
                       className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                         line.hasReport
                           ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                          : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200'
+                          : 'bg-[var(--surface-card)] text-[var(--text-muted)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       Con paradas de motor
@@ -470,7 +470,7 @@ export function StructuredReportForm({
                       className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                         !line.hasReport
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200'
+                          : 'bg-[var(--surface-card)] text-[var(--text-muted)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -479,14 +479,14 @@ export function StructuredReportForm({
                   </div>
 
                   {line.hasReport ? (
-                    <div className="space-y-2 rounded-lg border border-slate-800/80 bg-slate-900/50 p-3">
+                    <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3">
                       {line.motorEntries.map((motor) => (
                         <div
                           key={motor.id}
                           className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-center"
                         >
                           <div className="sm:col-span-3">
-                            <label className="mb-0.5 block text-[10px] text-slate-400">
+                            <label className="mb-0.5 block text-[10px] text-[var(--text-muted)]">
                               Motor afectado
                             </label>
                             <select
@@ -496,7 +496,7 @@ export function StructuredReportForm({
                                   motorNumber: Number(e.target.value),
                                 })
                               }
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                             >
                               {MOTOR_NUMBER_OPTIONS.map((num) => (
                                 <option key={num} value={num}>
@@ -507,7 +507,7 @@ export function StructuredReportForm({
                           </div>
 
                           <div className="sm:col-span-3">
-                            <label className="mb-0.5 block text-[10px] text-slate-400">
+                            <label className="mb-0.5 block text-[10px] text-[var(--text-muted)]">
                               Tiempo (min)
                             </label>
                             <input
@@ -521,12 +521,12 @@ export function StructuredReportForm({
                                 })
                               }
                               placeholder="Ej: 15"
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                             />
                           </div>
 
                           <div className="sm:col-span-5">
-                            <label className="mb-0.5 block text-[10px] text-slate-400">
+                            <label className="mb-0.5 block text-[10px] text-[var(--text-muted)]">
                               Observación (opcional)
                             </label>
                             <input
@@ -538,7 +538,7 @@ export function StructuredReportForm({
                                 })
                               }
                               placeholder="Ej: Atasco en banda, falla térmica..."
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                             />
                           </div>
 
@@ -548,7 +548,7 @@ export function StructuredReportForm({
                               onClick={() => handleRemoveMotor(line.id, motor.id)}
                               disabled={line.motorEntries.length <= 1}
                               title="Eliminar motor"
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-30"
+                              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-30"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -559,7 +559,7 @@ export function StructuredReportForm({
                       <button
                         type="button"
                         onClick={() => handleAddMotor(line.id)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:text-[var(--accent)]"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Agregar otro motor en esta línea
@@ -578,11 +578,11 @@ export function StructuredReportForm({
       </div>
 
       {/* Sección opcional: Actividades de Mantenimiento */}
-      <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+      <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Wrench className="h-4 w-4 text-violet-400" />
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Actividades de Mantenimiento (Opcional)
             </h4>
           </div>
@@ -601,17 +601,17 @@ export function StructuredReportForm({
             {activities.map((act) => (
               <div
                 key={act.id}
-                className="rounded-lg border border-slate-800 bg-slate-900/70 p-3 space-y-2.5"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 space-y-2.5"
               >
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
                   <div className="sm:col-span-3">
-                    <label className="mb-1 block text-[11px] text-slate-400">Línea</label>
+                    <label className="mb-1 block text-[11px] text-[var(--text-muted)]">Línea</label>
                     <select
                       value={act.lineCode}
                       onChange={(e) =>
                         handleUpdateMaintenance(act.id, { lineCode: e.target.value })
                       }
-                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                     >
                       {availableLines.map((opt) => (
                         <option key={opt.code} value={opt.code}>
@@ -622,7 +622,7 @@ export function StructuredReportForm({
                   </div>
 
                   <div className="sm:col-span-3">
-                    <label className="mb-1 block text-[11px] text-slate-400">Categoría</label>
+                    <label className="mb-1 block text-[11px] text-[var(--text-muted)]">Categoría</label>
                     <select
                       value={act.category}
                       onChange={(e) =>
@@ -630,7 +630,7 @@ export function StructuredReportForm({
                           category: e.target.value as MaintenanceCategory,
                         })
                       }
-                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                     >
                       {CATEGORY_OPTIONS.map((cat) => (
                         <option key={cat.value} value={cat.value}>
@@ -641,7 +641,7 @@ export function StructuredReportForm({
                   </div>
 
                   <div className="sm:col-span-5">
-                    <label className="mb-1 block text-[11px] text-slate-400">
+                    <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                       Motores (1-40, sep. por coma)
                     </label>
                     <div className="flex items-center gap-2">
@@ -653,16 +653,16 @@ export function StructuredReportForm({
                           handleUpdateMaintenance(act.id, { motorsText: e.target.value })
                         }
                         placeholder="Ej: 4, 12, 35"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none disabled:opacity-40"
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none disabled:opacity-40"
                       />
-                      <label className="inline-flex shrink-0 items-center gap-1 text-[11px] text-slate-300">
+                      <label className="inline-flex shrink-0 items-center gap-1 text-[11px] text-[var(--text-secondary)]">
                         <input
                           type="checkbox"
                           checked={act.allMotors}
                           onChange={(e) =>
                             handleUpdateMaintenance(act.id, { allMotors: e.target.checked })
                           }
-                          className="rounded border-slate-600 bg-slate-900"
+                          className="rounded border-[var(--border-strong)] bg-[var(--surface-card)]"
                         />
                         Todos
                       </label>
@@ -674,7 +674,7 @@ export function StructuredReportForm({
                       type="button"
                       onClick={() => handleRemoveMaintenance(act.id)}
                       title="Eliminar mantenimiento"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-rose-400"
+                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -682,7 +682,7 @@ export function StructuredReportForm({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] text-slate-400">
+                  <label className="mb-1 block text-[11px] text-[var(--text-muted)]">
                     Descripción del trabajo realizado
                   </label>
                   <input
@@ -692,19 +692,19 @@ export function StructuredReportForm({
                       handleUpdateMaintenance(act.id, { description: e.target.value })
                     }
                     placeholder="Ej: Ajuste de sensores y limpieza de banda transportadora"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
                     <input
                       type="checkbox"
                       checked={act.isExternalDamage}
                       onChange={(e) =>
                         handleUpdateMaintenance(act.id, { isExternalDamage: e.target.checked })
                       }
-                      className="rounded border-slate-600 bg-slate-900"
+                      className="rounded border-[var(--border-strong)] bg-[var(--surface-card)]"
                     />
                     Daño externo
                   </label>
@@ -717,7 +717,7 @@ export function StructuredReportForm({
                         handleUpdateMaintenance(act.id, { responsibleParty: e.target.value })
                       }
                       placeholder="Responsable (ej: FEMSA montacargas)"
-                      className="flex-1 min-w-[200px] rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                      className="flex-1 min-w-[200px] rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:border-[var(--accent)] focus:outline-none"
                     />
                   )}
                 </div>
@@ -734,9 +734,9 @@ export function StructuredReportForm({
       )}
 
       {/* Footer con resumen y acciones */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
-        <div className="text-xs text-slate-400">
-          Resumen: <strong className="text-slate-200">{lines.length}</strong> línea(s) ·{' '}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+        <div className="text-xs text-[var(--text-muted)]">
+          Resumen: <strong className="text-[var(--text-primary)]">{lines.length}</strong> línea(s) ·{' '}
           <strong className="text-amber-300">{totalMinutes} min</strong> totales ·{' '}
           <strong className="text-violet-300">{activities.length}</strong> mantenimiento(s)
         </div>
@@ -744,14 +744,14 @@ export function StructuredReportForm({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+            className="rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={saving || (lines.length === 0 && activities.length === 0)}
-            className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {saving ? 'Guardando...' : 'Guardar reporte'}
           </button>

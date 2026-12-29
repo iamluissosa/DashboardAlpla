@@ -266,13 +266,13 @@ export function MobileStopCapture({
 
   if (savedSuccess) {
     return (
-      <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-emerald-500/30 bg-slate-900/90 p-6 text-center shadow-xl">
+      <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-emerald-500/30 bg-[var(--surface-card)] p-6 text-center shadow-xl">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <div className="space-y-1.5">
           <h2 className="text-lg font-bold text-white">Parada registrada con éxito</h2>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-[var(--text-secondary)]">
             Se guardaron {savedSuccess.linesCount}{' '}
             {savedSuccess.linesCount === 1 ? 'línea' : 'líneas'} ({savedSuccess.totalMinutes} min
             totales) en el turno {shift}.
@@ -282,7 +282,7 @@ export function MobileStopCapture({
           <button
             type="button"
             onClick={() => setSavedSuccess(null)}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white transition active:scale-[0.99] hover:bg-sky-500"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition active:scale-[0.99] hover:bg-[var(--accent)]"
           >
             <Plus className="h-4 w-4" />
             Registrar otra parada
@@ -290,7 +290,7 @@ export function MobileStopCapture({
           <button
             type="button"
             onClick={onNavigateToLog}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-slate-800"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)]"
           >
             Ver bitácora de paradas
           </button>
@@ -302,14 +302,14 @@ export function MobileStopCapture({
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-lg space-y-4 pb-28">
       {/* Cabecera compacta móvil */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
             <Smartphone className="h-5 w-5" />
           </div>
           <div>
             <h2 className="text-sm font-bold text-white">Registro Rápido de Paradas</h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Borrador guardado automáticamente en este dispositivo
             </p>
           </div>
@@ -318,20 +318,20 @@ export function MobileStopCapture({
           type="button"
           onClick={handleResetForm}
           title="Limpiar formulario"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
         >
           <RotateCcw className="h-4 w-4" />
         </button>
       </div>
 
       {/* Bloque 1: Contexto del Turno */}
-      <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-        <h3 className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+      <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
+        <h3 className="text-xs font-semibold tracking-wider text-[var(--text-muted)] uppercase">
           1. Datos del turno
         </h3>
 
         <div className="space-y-1.5">
-          <label htmlFor="mob-date" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="mob-date" className="block text-xs font-medium text-[var(--text-secondary)]">
             Fecha de producción
           </label>
           <input
@@ -339,12 +339,12 @@ export function MobileStopCapture({
             type="date"
             value={reportDate}
             onChange={(e) => setReportDate(e.target.value)}
-            className="min-h-[46px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-sky-500 focus:outline-none"
+            className="min-h-[46px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base text-white focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-slate-300">Turno</span>
+          <span className="block text-xs font-medium text-[var(--text-secondary)]">Turno</span>
           <div className="grid grid-cols-3 gap-2">
             {SHIFT_OPTIONS.map((opt) => {
               const active = shift === opt.value;
@@ -355,8 +355,8 @@ export function MobileStopCapture({
                   onClick={() => setShift(opt.value)}
                   className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition ${
                     active
-                      ? 'border-sky-500 bg-sky-500/20 text-sky-200'
-                      : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   <span className="text-xs font-semibold">{opt.label}</span>
@@ -369,7 +369,7 @@ export function MobileStopCapture({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label htmlFor="mob-operator" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="mob-operator" className="block text-xs font-medium text-[var(--text-secondary)]">
               Operador / Responsable
             </label>
             {activeOperators.length > 0 && (
@@ -381,7 +381,7 @@ export function MobileStopCapture({
                     setOperatorName(activeOperators[0].fullName);
                   }
                 }}
-                className="text-[11px] font-medium text-sky-400 hover:text-sky-300"
+                className="text-[11px] font-medium text-[var(--accent)] hover:text-[var(--accent)]"
               >
                 {customOperator ? 'Elegir de lista' : 'Escribir otro nombre'}
               </button>
@@ -393,7 +393,7 @@ export function MobileStopCapture({
               id="mob-operator"
               value={operatorName}
               onChange={(e) => setOperatorName(e.target.value)}
-              className="min-h-[46px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-sky-500 focus:outline-none"
+              className="min-h-[46px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base text-white focus:border-[var(--accent)] focus:outline-none"
             >
               {activeOperators.map((op) => (
                 <option key={op.id} value={op.fullName}>
@@ -408,7 +408,7 @@ export function MobileStopCapture({
               placeholder="Nombre completo del operador"
               value={operatorName}
               onChange={(e) => setOperatorName(e.target.value)}
-              className="min-h-[46px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+              className="min-h-[46px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
           )}
         </div>
@@ -418,12 +418,12 @@ export function MobileStopCapture({
       {items.map((item, idx) => (
         <section
           key={item.id}
-          className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4"
+          className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-sky-400" />
-              <h3 className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
+              <Layers className="h-4 w-4 text-[var(--accent)]" />
+              <h3 className="text-xs font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
                 Línea #{idx + 1}
               </h3>
             </div>
@@ -441,7 +441,7 @@ export function MobileStopCapture({
 
           {/* Selector táctil de línea */}
           <div className="space-y-1.5">
-            <span className="block text-xs font-medium text-slate-300">Selecciona la línea</span>
+            <span className="block text-xs font-medium text-[var(--text-secondary)]">Selecciona la línea</span>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {availableLines.map((line) => {
                 const selected = item.lineCode === line.code;
@@ -452,8 +452,8 @@ export function MobileStopCapture({
                     onClick={() => handleSelectLine(item.id, line.code)}
                     className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                       selected
-                        ? 'border-sky-500 bg-sky-500/20 text-sky-200'
-                        : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     {line.label}
@@ -467,7 +467,7 @@ export function MobileStopCapture({
           <div className="space-y-1.5">
             <label
               htmlFor={`mob-product-${item.id}`}
-              className="block text-xs font-medium text-slate-300"
+              className="block text-xs font-medium text-[var(--text-secondary)]"
             >
               Producto en corrida
             </label>
@@ -478,7 +478,7 @@ export function MobileStopCapture({
               value={item.productName}
               onChange={(e) => updateItem(item.id, { productName: e.target.value })}
               placeholder="Ej. Coca-Cola 2 Lts"
-              className="min-h-[46px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+              className="min-h-[46px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
             <datalist id={`mob-products-list-${item.id}`}>
               {productOptions.map((prod) => (
@@ -495,7 +495,7 @@ export function MobileStopCapture({
               className={`min-h-[46px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                 item.hasStop
                   ? 'border-amber-500/60 bg-amber-500/20 text-amber-200'
-                  : 'border-slate-800 bg-slate-950 text-slate-400'
+                  : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
               }`}
             >
               Hubo parada
@@ -512,7 +512,7 @@ export function MobileStopCapture({
               className={`min-h-[46px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                 !item.hasStop
                   ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-200'
-                  : 'border-slate-800 bg-slate-950 text-slate-400'
+                  : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
               }`}
             >
               Sin parada (Normal)
@@ -520,18 +520,18 @@ export function MobileStopCapture({
           </div>
 
           {item.hasStop && (
-            <div className="space-y-4 border-t border-slate-800/80 pt-3">
+            <div className="space-y-4 border-t border-[var(--border-subtle)] pt-3">
               {/* Motores táctiles */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-300">
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">
                     Motores afectados ({item.motors.length} selec.)
                   </span>
                   {item.motors.length > 0 && (
                     <button
                       type="button"
                       onClick={() => updateItem(item.id, { motors: [] })}
-                      className="text-[11px] text-slate-400 hover:text-slate-200"
+                      className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     >
                       Limpiar
                     </button>
@@ -547,8 +547,8 @@ export function MobileStopCapture({
                         onClick={() => handleToggleMotor(item.id, num)}
                         className={`flex min-h-[42px] items-center justify-center rounded-lg border text-xs font-semibold transition ${
                           selected
-                            ? 'border-sky-400 bg-sky-500/25 text-sky-200'
-                            : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
                         }`}
                       >
                         M{num}
@@ -562,7 +562,7 @@ export function MobileStopCapture({
               <div className="space-y-2">
                 <label
                   htmlFor={`mob-mins-${item.id}`}
-                  className="flex items-center gap-1.5 text-xs font-medium text-slate-300"
+                  className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"
                 >
                   <Clock className="h-3.5 w-3.5 text-amber-400" />
                   Tiempo de parada (minutos)
@@ -580,7 +580,7 @@ export function MobileStopCapture({
                     })
                   }
                   placeholder="0"
-                  className="min-h-[48px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base font-semibold text-white focus:border-sky-500 focus:outline-none"
+                  className="min-h-[48px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base font-semibold text-white focus:border-[var(--accent)] focus:outline-none"
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_MINUTES.map((mins) => (
@@ -592,7 +592,7 @@ export function MobileStopCapture({
                           downtimeMinutes: (Number(item.downtimeMinutes) || 0) + mins,
                         })
                       }
-                      className="min-h-[38px] rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                      className="min-h-[38px] rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                     >
                       +{mins}m
                     </button>
@@ -602,7 +602,7 @@ export function MobileStopCapture({
 
               {/* Categoría de parada */}
               <div className="space-y-1.5">
-                <span className="block text-xs font-medium text-slate-300">
+                <span className="block text-xs font-medium text-[var(--text-secondary)]">
                   Categoría de la falla
                 </span>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -615,8 +615,8 @@ export function MobileStopCapture({
                         onClick={() => updateItem(item.id, { stopCategory: catKey })}
                         className={`min-h-[42px] rounded-xl border px-2.5 py-2 text-left text-xs font-medium transition ${
                           selected
-                            ? 'border-sky-500 bg-sky-500/20 text-sky-200'
-                            : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
                         }`}
                       >
                         {catLabel}
@@ -630,7 +630,7 @@ export function MobileStopCapture({
               <div className="space-y-2">
                 <label
                   htmlFor={`mob-cause-${item.id}`}
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
                 >
                   Causa raíz / Observación (opcional)
                 </label>
@@ -640,14 +640,14 @@ export function MobileStopCapture({
                   value={item.rootCause}
                   onChange={(e) => updateItem(item.id, { rootCause: e.target.value })}
                   placeholder="Ej. Sensor obstruido, cambio de banda..."
-                  className="min-h-[46px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="min-h-[46px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
                 <textarea
                   rows={2}
                   value={item.notes}
                   onChange={(e) => updateItem(item.id, { notes: e.target.value })}
                   placeholder="Notas adicionales de turno (opcional)"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
@@ -658,7 +658,7 @@ export function MobileStopCapture({
       <button
         type="button"
         onClick={handleAddItem}
-        className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 px-4 py-3 text-sm font-medium text-sky-300 transition hover:border-sky-500/50 hover:bg-slate-900"
+        className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 text-sm font-medium text-[var(--accent)] transition hover:border-[var(--accent-border)] hover:bg-[var(--surface-hover)]"
       >
         <Plus className="h-4 w-4" />
         Agregar otra línea en este turno
@@ -675,10 +675,10 @@ export function MobileStopCapture({
       )}
 
       {/* Barra fija inferior para enviar con el pulgar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-950/95 px-4 py-3 backdrop-blur lg:static lg:rounded-2xl lg:border lg:p-4">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 backdrop-blur lg:static lg:rounded-2xl lg:border lg:p-4">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--text-muted)]">
               {items.length} {items.length === 1 ? 'línea' : 'líneas'}
             </p>
             <p className="text-sm font-bold text-white">{totalMinutes} min totales</p>
@@ -686,7 +686,7 @@ export function MobileStopCapture({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[48px] flex-1 max-w-[230px] items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-lg transition active:scale-[0.99] hover:bg-sky-500 disabled:opacity-50"
+            className="inline-flex min-h-[48px] flex-1 max-w-[230px] items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white shadow-lg transition active:scale-[0.99] hover:bg-[var(--accent)] disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             {saving ? 'Guardando...' : 'Guardar Parada'}

@@ -48,9 +48,8 @@ function DonutChart({ slices, centerValue, centerLabel, ariaLabel }: DonutChartP
           cy="60"
           r={radius}
           fill="none"
-          stroke="currentColor"
-          strokeWidth="14"
-          className="text-slate-800"
+          stroke="var(--chart-track)"
+          strokeWidth="12"
         />
         {total > 0 &&
           slices.map((slice) => {
@@ -68,7 +67,7 @@ function DonutChart({ slices, centerValue, centerLabel, ariaLabel }: DonutChartP
                 r={radius}
                 fill="none"
                 stroke={slice.color}
-                strokeWidth="14"
+                strokeWidth="12"
                 strokeDasharray={dashArray}
                 strokeDashoffset={dashOffset}
                 strokeLinecap="butt"
@@ -77,10 +76,10 @@ function DonutChart({ slices, centerValue, centerLabel, ariaLabel }: DonutChartP
           })}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-mono text-xl font-bold tabular-nums text-white">
+        <span className="font-mono text-xl font-semibold tabular-nums text-[var(--text-primary)]">
           {centerValue}
         </span>
-        <span className="text-[10px] uppercase tracking-wider text-slate-400">
+        <span className="text-[11px] text-[var(--text-muted)]">
           {centerLabel}
         </span>
       </div>
@@ -128,14 +127,14 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
               <h2 className="text-base font-semibold text-white">
                 Tendencia de Paradas por Fecha
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--text-muted)]">
                 Evolución diaria de minutos improductivos y eventos registrados
               </p>
             </div>
             {activeTrendPoint && (
-              <div className="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-1.5 text-right">
-                <div className="font-mono text-xs text-slate-400">{activeTrendPoint.date}</div>
-                <div className="font-mono text-sm font-semibold tabular-nums text-sky-300">
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1.5 text-right">
+                <div className="font-mono text-xs text-[var(--text-muted)]">{activeTrendPoint.date}</div>
+                <div className="font-mono text-sm font-semibold tabular-nums text-[var(--accent)]">
                   {activeTrendPoint.totalMinutes} min · {activeTrendPoint.stopEvents}{' '}
                   {activeTrendPoint.stopEvents === 1 ? 'evento' : 'eventos'}
                 </div>
@@ -144,7 +143,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
           </div>
 
           {dailyTrend.length === 0 ? (
-            <p className="py-14 text-center text-sm text-slate-400">
+            <p className="py-14 text-center text-sm text-[var(--text-muted)]">
               No hay datos de producción en el período seleccionado.
             </p>
           ) : (
@@ -165,7 +164,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
                       y2={tick.y}
                       stroke="currentColor"
                       strokeDasharray="3 3"
-                      className="text-slate-800"
+                      className="text-[var(--surface-muted)]"
                     />
                     <text
                       x={padLeft - 6}
@@ -233,7 +232,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
 
         <article className="app-card rounded-2xl p-5 lg:col-span-4">
           <h2 className="text-base font-semibold text-white">Continuidad y Turnos</h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[var(--text-muted)]">
             Disponibilidad operativa y distribución de paradas por turno
           </p>
 
@@ -257,38 +256,38 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
             />
 
             <div className="w-full flex-1 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between text-slate-300">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                   Sin parada
                 </span>
-                <span className="font-mono tabular-nums text-slate-200">
+                <span className="font-mono tabular-nums text-[var(--text-primary)]">
                   {operational.cleanLineShifts}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-300">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
                   Con parada
                 </span>
-                <span className="font-mono tabular-nums text-slate-200">
+                <span className="font-mono tabular-nums text-[var(--text-primary)]">
                   {operational.stopLineShifts}
                 </span>
               </div>
 
-              <div className="my-2 border-t border-slate-800 pt-2">
-                <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              <div className="my-2 border-t border-[var(--border-subtle)] pt-2">
+                <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   Minutos por turno
                 </div>
                 {operational.shiftShares.map((s) => (
                   <div key={s.shift} className="mt-1.5 space-y-1">
-                    <div className="flex justify-between text-[11px] text-slate-300">
+                    <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
                       <span>{s.label}</span>
                       <span className="font-mono tabular-nums">
                         {s.minutes}m ({s.percentage}%)
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                       <div
                         style={{ width: `${s.percentage}%`, backgroundColor: s.color }}
                         className="h-full rounded-full transition-all"
@@ -310,13 +309,13 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
               <h2 className="text-base font-semibold text-white">
                 Minutos de Parada por Línea y Turno
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--text-muted)]">
                 Comparativa de impacto operativo entre turnos
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs text-slate-300">
+            <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" />
+                <span className="h-2.5 w-2.5 rounded-sm bg-[var(--accent)]" />
                 Mañana
               </span>
               <span className="flex items-center gap-1.5">
@@ -332,7 +331,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
 
           <div className="mt-5 space-y-4">
             {lineSummaries.length === 0 ? (
-              <p className="py-10 text-center text-sm text-slate-400">
+              <p className="py-10 text-center text-sm text-[var(--text-muted)]">
                 Sin registros de líneas para mostrar.
               </p>
             ) : (
@@ -345,23 +344,23 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
                   <div key={line.lineCode} className="space-y-1.5">
                     <div className="flex items-baseline justify-between text-sm">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-slate-100">{line.lineName}</span>
-                        <span className="text-xs text-slate-400">{line.productName}</span>
+                        <span className="font-semibold text-[var(--text-primary)]">{line.lineName}</span>
+                        <span className="text-xs text-[var(--text-muted)]">{line.productName}</span>
                       </div>
-                      <span className="font-mono text-xs font-medium tabular-nums text-slate-200">
+                      <span className="font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
                         {line.totalMin} min · {line.stopCount}{' '}
                         {line.stopCount === 1 ? 'parada' : 'paradas'}
                       </span>
                     </div>
 
-                    <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="flex h-3 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                       {line.totalMin === 0 ? (
                         <div className="h-full w-full bg-emerald-500/20" />
                       ) : (
                         <>
                           <div
                             style={{ width: `${amPct}%` }}
-                            className="h-full bg-sky-400 transition-all"
+                            className="h-full bg-[var(--accent)] transition-all"
                             title={`Mañana: ${line.diurnoMin} min`}
                           />
                           <div
@@ -378,7 +377,7 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
                       )}
                     </div>
 
-                    <div className="flex flex-wrap justify-between gap-2 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap justify-between gap-2 text-[11px] text-[var(--text-muted)]">
                       <span>Mañana: {line.diurnoMin} min</span>
                       {line.vespertinoMin > 0 && <span>Tarde: {line.vespertinoMin} min</span>}
                       <span>Noche: {line.nocturnoMin} min</span>
@@ -392,13 +391,13 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
 
         <article className="app-card rounded-2xl p-5 lg:col-span-6">
           <h2 className="text-base font-semibold text-white">Motores con Mayor Incidencia</h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[var(--text-muted)]">
             Tiempo acumulado y frecuencia de paradas por motor
           </p>
 
           <div className="mt-4 space-y-3 max-h-72 overflow-y-auto pr-1">
             {motorMetrics.length === 0 ? (
-              <p className="py-10 text-center text-sm text-slate-400">
+              <p className="py-10 text-center text-sm text-[var(--text-muted)]">
                 No hay motores con paradas registradas en este filtro.
               </p>
             ) : (
@@ -407,31 +406,31 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
                 return (
                   <div
                     key={`${m.lineCode}-${m.motorNumber}`}
-                    className="space-y-1.5 rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2.5"
+                    className="space-y-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <span className="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300">
                           Motor {String(m.motorNumber).padStart(2, '0')}
                         </span>
-                        <span className="text-xs font-medium text-slate-300">{m.lineName}</span>
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">{m.lineName}</span>
                       </div>
                       <div className="flex items-center gap-2.5 text-xs tabular-nums">
                         <span
                           className={`rounded-full px-2 py-0.5 font-medium ${
                             m.stopCount > 1
                               ? 'bg-rose-500/15 text-rose-300'
-                              : 'bg-slate-800 text-slate-300'
+                              : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
                           }`}
                         >
                           {m.stopCount} {m.stopCount === 1 ? 'parada' : 'paradas'}
                         </span>
-                        <span className="font-mono font-semibold text-slate-200">
+                        <span className="font-mono font-semibold text-[var(--text-primary)]">
                           {m.totalMinutes}m
                         </span>
                       </div>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                       <div
                         style={{ width: `${widthPct}%` }}
                         className={`h-full rounded-full transition-all ${
@@ -457,14 +456,14 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
             <h2 className="text-base font-semibold text-white">
               Balance de Mantenimiento por Categoría
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Proporción entre trabajos preventivos, limpiezas, ajustes y daños externos
             </p>
           </div>
         </div>
 
         {maintenanceCategories.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-400">
+          <p className="py-8 text-center text-sm text-[var(--text-muted)]">
             No hay actividades de mantenimiento registradas en este filtro.
           </p>
         ) : (
@@ -486,21 +485,21 @@ export function DowntimeCharts({ reports, motorMetrics, operators }: DowntimeCha
               {maintenanceCategories.map((cat) => (
                 <div
                   key={cat.category}
-                  className="rounded-lg border border-slate-800 bg-slate-950/60 p-3"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 font-medium text-slate-200">
+                    <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
                       <span
                         className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: cat.color }}
                       />
                       {cat.label}
                     </span>
-                    <span className="font-mono tabular-nums text-slate-400">
+                    <span className="font-mono tabular-nums text-[var(--text-muted)]">
                       {cat.count} ({cat.percentage}%)
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                     <div
                       style={{ width: `${cat.percentage}%`, backgroundColor: cat.color }}
                       className="h-full rounded-full transition-all"

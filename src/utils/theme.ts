@@ -1,8 +1,8 @@
 export type ThemeMode = 'dark' | 'light';
 
 const STORAGE_KEY = 'alpla-theme';
-const DARK_META_COLOR = '#070b14';
-const LIGHT_META_COLOR = '#f4f7fb';
+const DARK_META_COLOR = '#090a0d';
+const LIGHT_META_COLOR = '#f4f6f9';
 
 export function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
