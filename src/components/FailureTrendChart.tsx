@@ -1,6 +1,16 @@
 import { useState } from 'react';
-import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
+import {
+  Activity,
+  AreaChart,
+  BarChart3,
+  Layers,
+  Minus,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
 import type {
+  ComparisonChartType,
+  ComparisonMetricKey,
   EntityEfficiencySummary,
   MultiSeriesTrendPoint,
 } from '../utils/comparisonMetrics';
@@ -10,25 +20,74 @@ interface FailureTrendChartProps {
   points: MultiSeriesTrendPoint[];
 }
 
-type TrendMetricMode = 'downtimeMinutes' | 'stopEvents' | 'availabilityPct';
-
-const METRIC_LABELS: Record<TrendMetricMode, string> = {
-  downtimeMinutes: 'Minutos',
-  stopEvents: 'Paradas',
-  availabilityPct: 'Disponib. %',
+const METRIC_META: Record<
+  ComparisonMetricKey,
+  { label: string; unit: string; isPercent: boolean; description: string }
+> = {
+  downtimeMinutes: {
+    label: 'Minutos de parada',
+    unit: 'min',
+    isPercent: false,
+    description: 'Total de minutos detenidos por período',
+  },
+  stopEvents: {
+    label: 'Paradas (eventos)',
+    unit: 'ev.',
+    isPercent: false,
+    description: 'Cantidad de eventos de parada registrados',
+  },
+  availabilityPct: {
+    label: 'Disponibilidad %',
+    unit: '%',
+    isPercent: true,
+    description: 'Porcentaje de tiempo operativo respecto al programado',
+  },
+  continuityRate: {
+    label: 'Continuidad %',
+    unit: '%',
+    isPercent: true,
+    description: 'Porcentaje de líneas-turno sin ninguna parada',
+  },
+  mttrMinutes: {
+    label: 'MTTR (min)',
+    unit: 'min',
+    isPercent: false,
+    description: 'Tiempo medio de reparación por parada',
+  },
+  minutesPerLineShift: {
+    label: 'Min / Línea-turno',
+    unit: 'min',
+    isPercent: false,
+    description: 'Promedio de minutos perdidos por línea-turno',
+  },
 };
 
+const CHART_TYPE_OPTIONS: Array<{
+  id: ComparisonChartType;
+  label: string;
+  icon: typeof Activity;
+}> = [
+  { id: 'line', label: 'Líneas', icon: Activity },
+  { id: 'area', label: 'Área', icon: AreaChart },
+  { id: 'bar', label: 'Barras', icon: BarChart3 },
+  { id: 'stacked', label: 'Apiladas', icon: Layers },
+];
+
 export function FailureTrendChart({ entities, points }: FailureTrendChartProps) {
-  const [metric, setMetric] = useState<TrendMetricMode>('downtimeMinutes');
+  const [metric, setMetric] = useState<ComparisonMetricKey>('downtimeMinutes');
+  const [chartType, setChartType] = useState<ComparisonChartType>('line');
   const [showMovingAvg, setShowMovingAvg] = useState(false);
+  const [showDataLabels, setShowDataLabels] = useState(true);
+  const [showAverageLine, setShowAverageLine] = useState(true);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const chartWidth = 680;
-  const chartHeight = 250;
-  const padLeft = 46;
-  const padRight = 20;
-  const padTop = 20;
-  const padBottom = 34;
+  const meta = METRIC_META[metric];
+  const chartWidth = 760;
+  const chartHeight = 300;
+  const padLeft = 52;
+  const padRight = 24;
+  const padTop = 28;
+  const padBottom = 42;
   const plotWidth = chartWidth - padLeft - padRight;
   const plotHeight = chartHeight - padTop - padBottom;
 
@@ -39,96 +98,183 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
     return cell[metric];
   };
 
-  let maxVal = metric === 'availabilityPct' ? 100 : 1;
-  if (metric !== 'availabilityPct') {
+  // Valor máximo según tipo de gráfico (apilado vs normal)
+  let maxVal = meta.isPercent && chartType !== 'stacked' ? 100 : 1;
+  if (chartType === 'stacked') {
+    for (const pt of points) {
+      const sum = entities.reduce((acc, ent) => acc + getValue(pt, ent.key), 0);
+      maxVal = Math.max(maxVal, sum);
+    }
+  } else if (!meta.isPercent) {
     for (const pt of points) {
       for (const ent of entities) {
         maxVal = Math.max(maxVal, getValue(pt, ent.key));
       }
     }
   }
+  if (!meta.isPercent) {
+    maxVal = Math.ceil(maxVal * 1.12) || 1;
+  }
 
-  const getX = (idx: number) =>
-    points.length <= 1
+  // Promedio global para la línea de referencia
+  const allVals: number[] = [];
+  for (const pt of points) {
+    if (chartType === 'stacked') {
+      allVals.push(entities.reduce((acc, ent) => acc + getValue(pt, ent.key), 0));
+    } else {
+      for (const ent of entities) {
+        allVals.push(getValue(pt, ent.key));
+      }
+    }
+  }
+  const globalAvg =
+    allVals.length > 0 ? allVals.reduce((acc, v) => acc + v, 0) / allVals.length : 0;
+
+  const isDiscreteBar = chartType === 'bar' || chartType === 'stacked';
+  const getX = (idx: number) => {
+    if (isDiscreteBar) {
+      const slotW = plotWidth / Math.max(1, points.length);
+      return padLeft + slotW * idx + slotW / 2;
+    }
+    return points.length <= 1
       ? padLeft + plotWidth / 2
       : padLeft + (idx / (points.length - 1)) * plotWidth;
+  };
 
   const getY = (val: number) => {
     const ratio = maxVal > 0 ? val / maxVal : 0;
     return padTop + plotHeight * (1 - Math.max(0, Math.min(1, ratio)));
   };
 
-  const yTicks = [1, 0.5, 0].map((ratio) => ({
-    label:
-      metric === 'availabilityPct'
-        ? `${Math.round(ratio * 100)}%`
-        : String(Math.round(maxVal * ratio)),
+  const formatTick = (val: number) =>
+    meta.isPercent ? `${Math.round(val)}%` : String(Math.round(val));
+
+  const formatCompactValue = (val: number) =>
+    meta.isPercent ? `${val}%` : Number.isInteger(val) ? String(val) : val.toFixed(1);
+
+  const yTicks = [1, 0.75, 0.5, 0.25, 0].map((ratio) => ({
+    label: formatTick(maxVal * ratio),
     y: padTop + plotHeight * (1 - ratio),
   }));
 
-  const activePoint =
+  const activeIdx =
     hoveredIdx !== null && points[hoveredIdx]
-      ? points[hoveredIdx]
-      : points[points.length - 1] ?? null;
+      ? hoveredIdx
+      : Math.max(0, points.length - 1);
+  const activePoint = points[activeIdx] ?? null;
 
-  const labelStep = Math.max(1, Math.ceil(points.length / 8));
+  const labelStep = Math.max(1, Math.ceil(points.length / 10));
+  const shouldRenderPointLabels = showDataLabels && points.length <= 14;
+  const slotWidth = plotWidth / Math.max(1, points.length);
 
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Cabecera y controles de tipo de gráfico y dato */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-white">
-            Tendencias Comparativas de Fallas
+            Gráfico Comparativo y Tendencias de Fallas
           </h2>
-          <p className="text-xs text-slate-400">
-            Evolución multi-serie por período con indicador de pendiente lineal
-          </p>
+          <p className="text-xs text-slate-400">{meta.description}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {metric === 'downtimeMinutes' && (
-            <button
-              type="button"
-              aria-pressed={showMovingAvg}
-              onClick={() => setShowMovingAvg((v) => !v)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                showMovingAvg
-                  ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
-                  : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Media móvil (3)
-            </button>
-          )}
+          {/* Selector de dato a comparar */}
+          <select
+            aria-label="Tipo de dato a comparar"
+            value={metric}
+            onChange={(e) => setMetric(e.target.value as ComparisonMetricKey)}
+            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-sky-200 focus:border-sky-500 focus:outline-none"
+          >
+            {(Object.keys(METRIC_META) as ComparisonMetricKey[]).map((key) => (
+              <option key={key} value={key}>
+                Dato: {METRIC_META[key].label}
+              </option>
+            ))}
+          </select>
 
+          {/* Selector de tipo de gráfico */}
           <div
             className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1 text-xs"
             role="group"
-            aria-label="Métrica del gráfico de tendencia"
+            aria-label="Tipo de gráfico"
           >
-            {(['downtimeMinutes', 'stopEvents', 'availabilityPct'] as TrendMetricMode[]).map(
-              (m) => (
+            {CHART_TYPE_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const active = chartType === opt.id;
+              return (
                 <button
-                  key={m}
+                  key={opt.id}
                   type="button"
-                  onClick={() => setMetric(m)}
-                  className={`rounded-md px-2.5 py-1 font-medium transition ${
-                    metric === m
+                  aria-pressed={active}
+                  onClick={() => setChartType(opt.id)}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium transition ${
+                    active
                       ? 'bg-sky-500/20 text-sky-300'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {METRIC_LABELS[m]}
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{opt.label}</span>
                 </button>
-              ),
-            )}
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Leyenda y tendencia por entidad */}
-      <div className="mt-3 flex flex-wrap gap-2">
+      {/* Opciones visuales secundarias */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={showDataLabels}
+          onClick={() => setShowDataLabels((v) => !v)}
+          className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+            showDataLabels
+              ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
+              : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Etiquetas de valor
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={showAverageLine}
+          onClick={() => setShowAverageLine((v) => !v)}
+          className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+            showAverageLine
+              ? 'border-amber-500/40 bg-amber-500/15 text-amber-200'
+              : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Línea de promedio ({formatCompactValue(Number(globalAvg.toFixed(1)))}{meta.unit === '%' ? '%' : ` ${meta.unit}`})
+        </button>
+
+        {metric === 'downtimeMinutes' && (
+          <button
+            type="button"
+            aria-pressed={showMovingAvg}
+            onClick={() => setShowMovingAvg((v) => !v)}
+            className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+              showMovingAvg
+                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
+                : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Media móvil (3)
+          </button>
+        )}
+      </div>
+
+      {/* Tarjetas resumen por serie (Total / Promedio / Máximo / Tendencia) */}
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {entities.map((ent) => {
+          const vals = points.map((pt) => getValue(pt, ent.key));
+          const sum = vals.reduce((acc, v) => acc + v, 0);
+          const avg = vals.length > 0 ? sum / vals.length : 0;
+          const peak = vals.length > 0 ? Math.max(...vals) : 0;
+
           const TrendIcon =
             ent.trendDirection === 'improving'
               ? TrendingDown
@@ -145,36 +291,84 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
           return (
             <div
               key={ent.key}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1 text-xs"
+              className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px]"
             >
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: ent.color }}
-              />
-              <span className="max-w-[160px] truncate text-slate-200">{ent.label}</span>
-              <span className={`inline-flex items-center gap-0.5 font-mono text-[10px] ${trendColor}`}>
-                <TrendIcon className="h-3 w-3" />
-                {ent.trendSlopeMinutes > 0 ? '+' : ''}
-                {ent.trendSlopeMinutes}m
-              </span>
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: ent.color }}
+                  />
+                  <span className="truncate font-semibold text-white" title={ent.label}>
+                    {ent.label}
+                  </span>
+                </div>
+                <span className={`inline-flex shrink-0 items-center gap-0.5 font-mono text-[10px] ${trendColor}`}>
+                  <TrendIcon className="h-3 w-3" />
+                  {ent.trendSlopeMinutes > 0 ? '+' : ''}
+                  {ent.trendSlopeMinutes}m
+                </span>
+              </div>
+              <div className="mt-1.5 grid grid-cols-3 gap-1 font-mono text-[10px] tabular-nums text-slate-400">
+                <div>
+                  <span className="block text-[9px] uppercase text-slate-500">
+                    {meta.isPercent ? 'Prom' : 'Total'}
+                  </span>
+                  <span className="text-slate-200">
+                    {formatCompactValue(Number((meta.isPercent ? avg : sum).toFixed(1)))}
+                    {meta.unit === '%' ? '%' : ''}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[9px] uppercase text-slate-500">Prom</span>
+                  <span className="text-slate-200">
+                    {formatCompactValue(Number(avg.toFixed(1)))}
+                    {meta.unit === '%' ? '%' : ''}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[9px] uppercase text-slate-500">Máx</span>
+                  <span className="text-slate-200">
+                    {formatCompactValue(Number(peak.toFixed(1)))}
+                    {meta.unit === '%' ? '%' : ''}
+                  </span>
+                </div>
+              </div>
             </div>
           );
         })}
       </div>
 
       {points.length === 0 ? (
-        <p className="py-14 text-center text-sm text-slate-400">
+        <p className="py-16 text-center text-sm text-slate-400">
           No hay registros de producción en el rango y filtros seleccionados.
         </p>
       ) : (
         <div className="mt-4 space-y-3">
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto rounded-lg border border-slate-800/80 bg-slate-950/40 p-2">
             <svg
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-              className="h-60 w-full min-w-[420px]"
+              className="h-72 w-full min-w-[520px]"
               role="img"
-              aria-label="Gráfico comparativo de tendencias de fallas"
+              aria-label={`Gráfico ${chartType} comparando ${meta.label}`}
             >
+              <defs>
+                {entities.map((ent) => (
+                  <linearGradient
+                    key={`grad-${ent.key}`}
+                    id={`cmp-grad-${ent.key.replace(/[^a-zA-Z0-9_-]/g, '_')}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="0%" stopColor={ent.color} stopOpacity="0.32" />
+                    <stop offset="100%" stopColor={ent.color} stopOpacity="0.02" />
+                  </linearGradient>
+                ))}
+              </defs>
+
+              {/* Grid horizontal y ticks Y */}
               {yTicks.map((tick) => (
                 <g key={tick.label}>
                   <line
@@ -196,60 +390,218 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
                 </g>
               ))}
 
-              {/* Líneas por entidad */}
-              {entities.map((ent) => {
-                const path = points
-                  .map((pt, idx) => {
-                    const x = getX(idx);
-                    const y = getY(getValue(pt, ent.key));
-                    return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`;
-                  })
-                  .join(' ');
-                return (
-                  <g key={ent.key}>
-                    <path
-                      d={path}
-                      fill="none"
-                      stroke={ent.color}
-                      strokeWidth="2.2"
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                    />
-                    {points.map((pt, idx) => (
-                      <circle
-                        key={`${ent.key}-${pt.bucketKey}`}
-                        cx={getX(idx)}
-                        cy={getY(getValue(pt, ent.key))}
-                        r={hoveredIdx === idx ? 4.5 : 2.6}
-                        fill={ent.color}
-                        className="transition-all"
+              {/* Línea guía vertical del punto activo */}
+              {activePoint && (
+                <line
+                  x1={getX(activeIdx)}
+                  x2={getX(activeIdx)}
+                  y1={padTop}
+                  y2={padTop + plotHeight}
+                  stroke="#334155"
+                  strokeWidth="1"
+                  strokeDasharray="4 4"
+                />
+              )}
+
+              {/* Línea de promedio global */}
+              {showAverageLine && globalAvg > 0 && (
+                <g>
+                  <line
+                    x1={padLeft}
+                    x2={chartWidth - padRight}
+                    y1={getY(globalAvg)}
+                    y2={getY(globalAvg)}
+                    stroke="#fbbf24"
+                    strokeOpacity="0.65"
+                    strokeWidth="1.2"
+                    strokeDasharray="6 4"
+                  />
+                  <text
+                    x={chartWidth - padRight - 4}
+                    y={Math.max(padTop + 10, getY(globalAvg) - 5)}
+                    textAnchor="end"
+                    className="fill-amber-300 font-mono text-[9px]"
+                  >
+                    Prom: {formatCompactValue(Number(globalAvg.toFixed(1)))}
+                    {meta.unit === '%' ? '%' : ` ${meta.unit}`}
+                  </text>
+                </g>
+              )}
+
+              {/* Renderizado según tipo de gráfico */}
+              {(chartType === 'line' || chartType === 'area') &&
+                entities.map((ent) => {
+                  const gradId = `cmp-grad-${ent.key.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+                  const linePath = points
+                    .map((pt, idx) => {
+                      const x = getX(idx);
+                      const y = getY(getValue(pt, ent.key));
+                      return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`;
+                    })
+                    .join(' ');
+                  const areaPath =
+                    points.length > 0
+                      ? `${linePath} L ${getX(points.length - 1)} ${padTop + plotHeight} L ${getX(0)} ${padTop + plotHeight} Z`
+                      : '';
+
+                  return (
+                    <g key={ent.key}>
+                      {chartType === 'area' && areaPath && (
+                        <path d={areaPath} fill={`url(#${gradId})`} />
+                      )}
+                      <path
+                        d={linePath}
+                        fill="none"
+                        stroke={ent.color}
+                        strokeWidth="2.4"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
                       />
-                    ))}
-                  </g>
-                );
-              })}
+                      {points.map((pt, idx) => {
+                        const val = getValue(pt, ent.key);
+                        const x = getX(idx);
+                        const y = getY(val);
+                        const isHovered = activeIdx === idx;
+                        return (
+                          <g key={`${ent.key}-${pt.bucketKey}`}>
+                            <circle
+                              cx={x}
+                              cy={y}
+                              r={isHovered ? 5 : 3}
+                              fill={ent.color}
+                              stroke="#020617"
+                              strokeWidth="1.2"
+                              className="transition-all"
+                            />
+                            {shouldRenderPointLabels && val > 0 && (
+                              <text
+                                x={x}
+                                y={Math.max(padTop + 9, y - 8)}
+                                textAnchor="middle"
+                                className="font-mono text-[9px] font-medium"
+                                fill={ent.color}
+                              >
+                                {formatCompactValue(val)}
+                              </text>
+                            )}
+                          </g>
+                        );
+                      })}
+                    </g>
+                  );
+                })}
+
+              {chartType === 'bar' &&
+                points.map((pt, idx) => {
+                  const groupW = Math.min(slotWidth * 0.78, 86);
+                  const barW = Math.max(4, groupW / Math.max(1, entities.length) - 2);
+                  const startX = getX(idx) - (barW * entities.length + (entities.length - 1) * 2) / 2;
+
+                  return (
+                    <g key={`bar-group-${pt.bucketKey}`}>
+                      {entities.map((ent, eIdx) => {
+                        const val = getValue(pt, ent.key);
+                        const x = startX + eIdx * (barW + 2);
+                        const y = getY(val);
+                        const h = Math.max(0, padTop + plotHeight - y);
+                        return (
+                          <g key={`${ent.key}-${pt.bucketKey}`}>
+                            <rect
+                              x={x}
+                              y={y}
+                              width={barW}
+                              height={h}
+                              rx="2.5"
+                              fill={ent.color}
+                              fillOpacity={activeIdx === idx ? 1 : 0.82}
+                            />
+                            {shouldRenderPointLabels && val > 0 && (
+                              <text
+                                x={x + barW / 2}
+                                y={Math.max(padTop + 8, y - 4)}
+                                textAnchor="middle"
+                                className="font-mono text-[8.5px]"
+                                fill={ent.color}
+                              >
+                                {formatCompactValue(val)}
+                              </text>
+                            )}
+                          </g>
+                        );
+                      })}
+                    </g>
+                  );
+                })}
+
+              {chartType === 'stacked' &&
+                points.map((pt, idx) => {
+                  const barW = Math.min(slotWidth * 0.62, 54);
+                  const x = getX(idx) - barW / 2;
+                  let currentBottom = padTop + plotHeight;
+                  const total = entities.reduce((acc, ent) => acc + getValue(pt, ent.key), 0);
+
+                  return (
+                    <g key={`stack-group-${pt.bucketKey}`}>
+                      {entities.map((ent) => {
+                        const val = getValue(pt, ent.key);
+                        if (val <= 0) return null;
+                        const segHeight = (val / maxVal) * plotHeight;
+                        const y = currentBottom - segHeight;
+                        currentBottom = y;
+                        return (
+                          <rect
+                            key={`${ent.key}-${pt.bucketKey}`}
+                            x={x}
+                            y={y}
+                            width={barW}
+                            height={Math.max(1, segHeight)}
+                            fill={ent.color}
+                            fillOpacity={activeIdx === idx ? 1 : 0.85}
+                            stroke="#020617"
+                            strokeWidth="0.8"
+                          />
+                        );
+                      })}
+                      {shouldRenderPointLabels && total > 0 && (
+                        <text
+                          x={getX(idx)}
+                          y={Math.max(padTop + 8, currentBottom - 5)}
+                          textAnchor="middle"
+                          className="fill-slate-200 font-mono text-[9px] font-semibold"
+                        >
+                          {formatCompactValue(Number(total.toFixed(1)))}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
 
               {/* Eje X y zonas interactivas de hover */}
               {points.map((pt, idx) => {
                 const x = getX(idx);
-                const colWidth =
-                  points.length > 1 ? plotWidth / (points.length - 1) : plotWidth;
+                const hoverW = isDiscreteBar
+                  ? slotWidth
+                  : points.length > 1
+                    ? plotWidth / (points.length - 1)
+                    : plotWidth;
                 return (
                   <g key={`axis-${pt.bucketKey}`}>
                     {idx % labelStep === 0 && (
                       <text
                         x={x}
-                        y={chartHeight - 10}
+                        y={chartHeight - 14}
                         textAnchor="middle"
-                        className="fill-slate-400 text-[10px]"
+                        className={`text-[10px] ${
+                          activeIdx === idx ? 'fill-white font-semibold' : 'fill-slate-400'
+                        }`}
                       >
                         {pt.label}
                       </text>
                     )}
                     <rect
-                      x={x - colWidth / 2}
+                      x={x - hoverW / 2}
                       y={padTop}
-                      width={Math.max(12, colWidth)}
+                      width={Math.max(14, hoverW)}
                       height={plotHeight}
                       fill="transparent"
                       onMouseEnter={() => setHoveredIdx(idx)}
@@ -261,30 +613,54 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
             </svg>
           </div>
 
+          {/* Panel de detalle enriquecido para el punto seleccionado */}
           {activePoint && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
-              <span className="font-semibold text-white">{activePoint.label}</span>
-              <div className="flex flex-wrap gap-3">
+            <div className="rounded-lg border border-slate-800 bg-slate-950/75 p-3">
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="font-semibold text-white">
+                  Detalle del período: <span className="text-sky-300">{activePoint.label}</span>
+                </span>
+                <span className="text-[10px] text-slate-500">
+                  Pasa el cursor sobre el gráfico para explorar cada punto
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {entities.map((ent) => {
-                  const val = getValue(activePoint, ent.key);
-                  const suffix =
-                    metric === 'availabilityPct'
-                      ? '%'
-                      : metric === 'downtimeMinutes'
-                        ? ' min'
-                        : ' paradas';
+                  const cell = activePoint.values[ent.key];
+                  if (!cell) return null;
                   return (
-                    <span key={ent.key} className="inline-flex items-center gap-1.5 text-slate-300">
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: ent.color }}
-                      />
-                      <span className="max-w-[120px] truncate">{ent.label}:</span>
-                      <strong className="font-mono tabular-nums text-white">
-                        {val}
-                        {suffix}
-                      </strong>
-                    </span>
+                    <div
+                      key={ent.key}
+                      className="rounded-lg border border-slate-800/80 bg-slate-900/70 px-3 py-2 text-[11px]"
+                    >
+                      <div className="flex items-center gap-1.5 font-medium text-white">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: ent.color }}
+                        />
+                        <span className="truncate">{ent.label}</span>
+                      </div>
+                      <div className="mt-1.5 grid grid-cols-3 gap-x-2 gap-y-1 font-mono text-[10px] tabular-nums">
+                        <span className="text-slate-400">
+                          Parada: <strong className="text-amber-300">{cell.downtimeMinutes}m</strong>
+                        </span>
+                        <span className="text-slate-400">
+                          Ev.: <strong className="text-white">{cell.stopEvents}</strong>
+                        </span>
+                        <span className="text-slate-400">
+                          Disp.: <strong className="text-emerald-300">{cell.availabilityPct}%</strong>
+                        </span>
+                        <span className="text-slate-400">
+                          Cont.: <strong className="text-sky-300">{cell.continuityRate}%</strong>
+                        </span>
+                        <span className="text-slate-400">
+                          MTTR: <strong className="text-slate-200">{cell.mttrMinutes}m</strong>
+                        </span>
+                        <span className="text-slate-400">
+                          Turnos: <strong className="text-slate-200">{cell.totalLineShifts}</strong>
+                        </span>
+                      </div>
+                    </div>
                   );
                 })}
               </div>

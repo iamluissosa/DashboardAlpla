@@ -1,23 +1,36 @@
 import { useState } from 'react';
-import { CalendarRange, Filter, Layers, Package, RotateCcw, Users } from 'lucide-react';
+import {
+  Calendar,
+  CalendarRange,
+  Filter,
+  Layers,
+  Package,
+  Plus,
+  RotateCcw,
+  Users,
+} from 'lucide-react';
 import type { ShiftType } from '../types/alpla';
 import {
   COMPARISON_PALETTE,
+  FULL_MONTHS_ES,
   MAX_COMPARISON_ENTITIES,
   type ComparisonDimension,
   type ComparisonFilterState,
+  type ComparisonMonthOption,
   type ComparisonOption,
+  type ComparisonPresetId,
   type TrendGranularity,
 } from '../utils/comparisonMetrics';
 
 interface ComparisonFilterBarProps {
   filters: ComparisonFilterState;
   entityOptions: ComparisonOption[];
+  monthOptions: ComparisonMonthOption[];
   lineOptions: ComparisonOption[];
   operatorOptions: ComparisonOption[];
   productOptions: ComparisonOption[];
   onChange: (next: ComparisonFilterState) => void;
-  onApplyPreset: (preset: 'last7' | 'last14' | 'last30' | 'all') => void;
+  onApplyPreset: (preset: ComparisonPresetId) => void;
   onResetFilters: () => void;
 }
 
@@ -27,6 +40,7 @@ const DIMENSION_TABS: Array<{
   icon: typeof CalendarRange;
 }> = [
   { id: 'period', label: 'Fechas (A vs B)', icon: CalendarRange },
+  { id: 'month', label: 'Por Meses', icon: Calendar },
   { id: 'line', label: 'Líneas', icon: Layers },
   { id: 'operator', label: 'Operadores', icon: Users },
   { id: 'product', label: 'Productos', icon: Package },
@@ -38,9 +52,21 @@ const SHIFT_OPTIONS: Array<{ id: ShiftType; label: string }> = [
   { id: 'nocturno', label: 'Noche' },
 ];
 
+const PRESETS: Array<{ id: ComparisonPresetId; label: string }> = [
+  { id: 'last7', label: '7 días' },
+  { id: 'last14', label: '14 días' },
+  { id: 'last30', label: '30 días' },
+  { id: 'last3m', label: '3 meses' },
+  { id: 'last4m', label: '4 meses' },
+  { id: 'last5m', label: '5 meses' },
+  { id: 'last6m', label: '6 meses' },
+  { id: 'all', label: 'Todo' },
+];
+
 export function ComparisonFilterBar({
   filters,
   entityOptions,
+  monthOptions,
   lineOptions,
   operatorOptions,
   productOptions,
@@ -49,6 +75,13 @@ export function ComparisonFilterBar({
   onResetFilters,
 }: ComparisonFilterBarProps) {
   const [showCrossFilters, setShowCrossFilters] = useState(false);
+  const currentYear = new Date().getFullYear();
+  const [pickerYear, setPickerYear] = useState<number>(
+    monthOptions[0]?.year ?? currentYear,
+  );
+  const [pickerMonth, setPickerMonth] = useState<number>(
+    monthOptions[0]?.month ?? new Date().getMonth() + 1,
+  );
 
   const toggleEntity = (key: string) => {
     const exists = filters.selectedEntities.includes(key);
@@ -61,6 +94,16 @@ export function ComparisonFilterBar({
       return;
     }
     onChange({ ...filters, selectedEntities: next });
+  };
+
+  const handleAddCustomMonth = () => {
+    const key = `${pickerYear}-${String(pickerMonth).padStart(2, '0')}`;
+    if (filters.selectedEntities.includes(key)) return;
+    if (filters.selectedEntities.length >= MAX_COMPARISON_ENTITIES) return;
+    onChange({
+      ...filters,
+      selectedEntities: [...filters.selectedEntities, key],
+    });
   };
 
   const toggleShift = (shift: ShiftType) => {
@@ -76,6 +119,23 @@ export function ComparisonFilterBar({
     filters.operatorFilter.length +
     filters.productFilter.length +
     filters.shifts.length;
+
+  const yearOptions = Array.from(
+    new Set([
+      currentYear - 2,
+      currentYear - 1,
+      currentYear,
+      currentYear + 1,
+      ...monthOptions.map((m) => m.year),
+    ]),
+  ).sort((a, b) => b - a);
+
+  const allDisplayedMonths = Array.from(
+    new Set([
+      ...monthOptions.map((m) => m.key),
+      ...(filters.dimension === 'month' ? filters.selectedEntities : []),
+    ]),
+  ).sort((a, b) => b.localeCompare(a));
 
   return (
     <section
@@ -176,116 +236,228 @@ export function ComparisonFilterBar({
         </div>
       </div>
 
-      {/* Fila de rangos de fechas y presets */}
-      <div className="flex flex-wrap items-end gap-3 border-t border-slate-800/80 pt-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-              {filters.dimension === 'period' ? 'Período A · Desde' : 'Desde'}
-            </label>
-            <input
-              type="date"
-              aria-label="Fecha inicial período A"
-              value={filters.rangeA.from}
-              onChange={(e) =>
-                onChange({
-                  ...filters,
-                  rangeA: { ...filters.rangeA, from: e.target.value },
-                })
-              }
-              className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-            />
+      {/* Controles específicos del modo Por Meses */}
+      {filters.dimension === 'month' && (
+        <div className="space-y-3 border-t border-slate-800/80 pt-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-[11px] font-medium text-slate-300">
+                Selecciona los meses a comparar (ej. Enero, Febrero, Marzo · máx.{' '}
+                <strong className="text-white">{MAX_COMPARISON_ENTITIES}</strong>):
+              </p>
+              <p className="text-[10px] text-slate-500">
+                Si no seleccionas ninguno, se comparan automáticamente los últimos meses con datos.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="space-y-1">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Agregar otro mes
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    aria-label="Seleccionar mes"
+                    value={pickerMonth}
+                    onChange={(e) => setPickerMonth(Number(e.target.value))}
+                    className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                  >
+                    {FULL_MONTHS_ES.map((mName, idx) => (
+                      <option key={mName} value={idx + 1}>
+                        {mName}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Seleccionar año"
+                    value={pickerYear}
+                    onChange={(e) => setPickerYear(Number(e.target.value))}
+                    className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                  >
+                    {yearOptions.map((yr) => (
+                      <option key={yr} value={yr}>
+                        {yr}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleAddCustomMonth}
+                    disabled={filters.selectedEntities.length >= MAX_COMPARISON_ENTITIES}
+                    className="inline-flex items-center gap-1 rounded-lg bg-sky-500/20 px-2.5 py-1.5 text-xs font-medium text-sky-200 transition hover:bg-sky-500/30 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Agregar
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-              {filters.dimension === 'period' ? 'Período A · Hasta' : 'Hasta'}
-            </label>
-            <input
-              type="date"
-              aria-label="Fecha final período A"
-              value={filters.rangeA.to}
-              onChange={(e) =>
-                onChange({
-                  ...filters,
-                  rangeA: { ...filters.rangeA, to: e.target.value },
-                })
-              }
-              className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-            />
+
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Meses disponibles">
+            {allDisplayedMonths.length === 0 ? (
+              <span className="text-xs text-slate-500">
+                No hay meses con reportes aún. Usa el selector superior para agregar meses.
+              </span>
+            ) : (
+              allDisplayedMonths.map((mKey) => {
+                const opt = monthOptions.find((m) => m.key === mKey);
+                const [yrStr, moStr] = mKey.split('-');
+                const label =
+                  opt?.label ?? `${FULL_MONTHS_ES[Number(moStr) - 1] ?? moStr} ${yrStr}`;
+                const selectedIdx = filters.selectedEntities.indexOf(mKey);
+                const isSelected = selectedIdx >= 0;
+                const dotColor = isSelected
+                  ? COMPARISON_PALETTE[selectedIdx % COMPARISON_PALETTE.length]
+                  : undefined;
+                const limitReached =
+                  !isSelected && filters.selectedEntities.length >= MAX_COMPARISON_ENTITIES;
+
+                return (
+                  <button
+                    key={mKey}
+                    type="button"
+                    disabled={limitReached}
+                    aria-pressed={isSelected}
+                    onClick={() => toggleEntity(mKey)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      isSelected
+                        ? 'border-slate-600 bg-slate-800 text-white shadow-sm'
+                        : 'border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    }`}
+                  >
+                    {dotColor && (
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: dotColor }}
+                      />
+                    )}
+                    <span>{label}</span>
+                    <span className="font-mono text-[10px] text-slate-500">
+                      {opt?.count ?? 0}
+                    </span>
+                  </button>
+                );
+              })
+            )}
+            {filters.selectedEntities.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onChange({ ...filters, selectedEntities: [] })}
+                className="ml-2 text-[11px] text-sky-400 hover:text-sky-300"
+              >
+                Limpiar selección
+              </button>
+            )}
           </div>
         </div>
+      )}
 
-        {filters.dimension === 'period' && (
-          <div className="flex flex-wrap items-center gap-2 border-l border-slate-800 pl-3">
+      {/* Fila de rangos de fechas y presets (para los demás modos) */}
+      {filters.dimension !== 'month' && (
+        <div className="flex flex-wrap items-end gap-3 border-t border-slate-800/80 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-                Período B · Desde
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+                {filters.dimension === 'period' ? 'Período A · Desde' : 'Desde'}
               </label>
               <input
                 type="date"
-                aria-label="Fecha inicial período B"
-                value={filters.rangeB?.from ?? ''}
+                aria-label="Fecha inicial período A"
+                value={filters.rangeA.from}
                 onChange={(e) =>
                   onChange({
                     ...filters,
-                    rangeB: {
-                      from: e.target.value,
-                      to: filters.rangeB?.to ?? e.target.value,
-                    },
+                    rangeA: { ...filters.rangeA, from: e.target.value },
                   })
                 }
-                className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-                Período B · Hasta
+              <label className="block text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+                {filters.dimension === 'period' ? 'Período A · Hasta' : 'Hasta'}
               </label>
               <input
                 type="date"
-                aria-label="Fecha final período B"
-                value={filters.rangeB?.to ?? ''}
+                aria-label="Fecha final período A"
+                value={filters.rangeA.to}
                 onChange={(e) =>
                   onChange({
                     ...filters,
-                    rangeB: {
-                      from: filters.rangeB?.from ?? e.target.value,
-                      to: e.target.value,
-                    },
+                    rangeA: { ...filters.rangeA, to: e.target.value },
                   })
                 }
-                className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
               />
             </div>
           </div>
-        )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[10px] uppercase tracking-wider text-slate-500">
-            Presets:
-          </span>
-          {(
-            [
-              ['last7', '7 días'],
-              ['last14', '14 días'],
-              ['last30', '30 días'],
-              ['all', 'Todo el histórico'],
-            ] as const
-          ).map(([presetId, label]) => (
-            <button
-              key={presetId}
-              type="button"
-              onClick={() => onApplyPreset(presetId)}
-              className="rounded-md border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
-            >
-              {label}
-            </button>
-          ))}
+          {filters.dimension === 'period' && (
+            <div className="flex flex-wrap items-center gap-2 border-l border-slate-800 pl-3">
+              <div className="space-y-1">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                  Período B · Desde
+                </label>
+                <input
+                  type="date"
+                  aria-label="Fecha inicial período B"
+                  value={filters.rangeB?.from ?? ''}
+                  onChange={(e) =>
+                    onChange({
+                      ...filters,
+                      rangeB: {
+                        from: e.target.value,
+                        to: filters.rangeB?.to ?? e.target.value,
+                      },
+                    })
+                  }
+                  className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                  Período B · Hasta
+                </label>
+                <input
+                  type="date"
+                  aria-label="Fecha final período B"
+                  value={filters.rangeB?.to ?? ''}
+                  onChange={(e) =>
+                    onChange({
+                      ...filters,
+                      rangeB: {
+                        from: filters.rangeB?.from ?? e.target.value,
+                        to: e.target.value,
+                      },
+                    })
+                  }
+                  className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[10px] uppercase tracking-wider text-slate-500">
+              Presets:
+            </span>
+            {PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onApplyPreset(preset.id)}
+                className="rounded-md border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Selector de entidades (hasta 5) cuando no es modo Período */}
-      {filters.dimension !== 'period' && (
+      {/* Selector de entidades (hasta 5) para Líneas / Operadores / Productos */}
+      {filters.dimension !== 'period' && filters.dimension !== 'month' && (
         <div className="space-y-2 border-t border-slate-800/80 pt-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] text-slate-400">

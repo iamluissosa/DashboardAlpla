@@ -3,10 +3,13 @@ import { describe, it } from 'node:test';
 import type { DailyReport } from '../types/alpla.ts';
 import {
   buildComparisonDataset,
+  buildPresetRanges,
   classifyTrendDirection,
   computeEfficiencyScore,
   computeLinearSlope,
   extractComparisonOptions,
+  extractMonthOptions,
+  formatMonthLabel,
 } from './comparisonMetrics.ts';
 
 const MOCK_REPORTS: DailyReport[] = [
@@ -184,5 +187,86 @@ describe('comparisonMetrics', () => {
     assert.equal(ds.entities[0].downtimeMinutes, 40);
     assert.equal(ds.entities[1].downtimeMinutes, 60);
     assert.equal(ds.deltaAB?.downtimeDeltaMin, -20);
+  });
+
+  it('extrae meses en español y compara múltiples meses seleccionados', () => {
+    const multiMonthReports: DailyReport[] = [
+      ...MOCK_REPORTS,
+      {
+        id: 'r-ene',
+        reportDate: '2026-01-15',
+        shift: 'diurno',
+        reportType: 'produccion',
+        operatorName: 'Ana Pérez',
+        createdAt: '2026-01-15T12:00:00Z',
+        shiftDurationMinutes: 720,
+        stops: [
+          {
+            id: 's-ene',
+            reportId: 'r-ene',
+            lineCode: '07',
+            lineName: 'Línea 07',
+            productName: 'Agua 355ml',
+            hasStop: true,
+            motors: [1],
+            downtimeMinutes: 45,
+          },
+        ],
+        activities: [],
+      },
+      {
+        id: 'r-feb',
+        reportDate: '2026-02-10',
+        shift: 'diurno',
+        reportType: 'produccion',
+        operatorName: 'Luis Gómez',
+        createdAt: '2026-02-10T12:00:00Z',
+        shiftDurationMinutes: 720,
+        stops: [
+          {
+            id: 's-feb',
+            reportId: 'r-feb',
+            lineCode: '07',
+            lineName: 'Línea 07',
+            productName: 'Agua 355ml',
+            hasStop: false,
+            motors: [],
+            downtimeMinutes: 0,
+          },
+        ],
+        activities: [],
+      },
+    ];
+
+    const months = extractMonthOptions(multiMonthReports);
+    assert.equal(months.length, 3);
+    assert.equal(formatMonthLabel('2026-01'), 'Enero 2026');
+    assert.equal(formatMonthLabel('2026-02'), 'Febrero 2026');
+
+    const ds = buildComparisonDataset(multiMonthReports, {
+      dimension: 'month',
+      granularity: 'day',
+      rangeA: { from: '2026-01-01', to: '2026-12-31' },
+      selectedEntities: ['2026-01', '2026-02', '2026-12'],
+      lineFilter: [],
+      operatorFilter: [],
+      productFilter: [],
+      shifts: [],
+    });
+
+    assert.equal(ds.entities.length, 3);
+    assert.equal(ds.entities[0].label, 'Enero 2026');
+    assert.equal(ds.entities[1].label, 'Febrero 2026');
+    assert.equal(ds.entities[2].label, 'Diciembre 2026');
+    assert.equal(ds.trendPoints[0].values['2026-01'].mttrMinutes, 45);
+    assert.equal(ds.trendPoints[0].values['2026-02'].continuityRate, 100);
+  });
+
+  it('calcula presets de 3, 4, 5 y 6 meses correctamente', () => {
+    const p3 = buildPresetRanges(MOCK_REPORTS, 'last3m');
+    const p6 = buildPresetRanges(MOCK_REPORTS, 'last6m');
+    assert.equal(p3.rangeA.to, '2026-12-03');
+    assert.equal(p3.rangeA.from, '2026-09-03');
+    assert.equal(p6.rangeA.from, '2026-06-03');
   });
 });

@@ -5,9 +5,17 @@ import type {
   StopCategory,
 } from '../types/alpla';
 
-export type ComparisonDimension = 'period' | 'line' | 'operator' | 'product';
+export type ComparisonDimension = 'period' | 'month' | 'line' | 'operator' | 'product';
 export type TrendGranularity = 'day' | 'week' | 'month';
 export type TrendDirection = 'improving' | 'stable' | 'worsening';
+export type ComparisonChartType = 'line' | 'bar' | 'area' | 'stacked';
+export type ComparisonMetricKey =
+  | 'downtimeMinutes'
+  | 'stopEvents'
+  | 'availabilityPct'
+  | 'continuityRate'
+  | 'mttrMinutes'
+  | 'minutesPerLineShift';
 
 export interface DateRange {
   from: string; // YYYY-MM-DD
@@ -76,9 +84,13 @@ export interface MultiSeriesBucketValue {
   downtimeMinutes: number;
   stopEvents: number;
   availabilityPct: number;
+  continuityRate: number;
+  mttrMinutes: number;
+  minutesPerLineShift: number;
   movingAvgMinutes: number;
   scheduledMinutes: number;
   totalLineShifts: number;
+  cleanLineShifts: number;
 }
 
 export interface MultiSeriesTrendPoint {
@@ -150,6 +162,30 @@ const SPEED_TIER_LABELS: Record<MotorSpeedTier | 'no_especificada', string> = {
   baja: 'Baja',
   no_especificada: 'Sin especificar',
 };
+
+export interface ComparisonMonthOption {
+  key: string;       // YYYY-MM
+  year: number;
+  month: number;     // 1..12
+  monthName: string; // Enero..Diciembre
+  label: string;     // Enero 2026
+  count: number;
+}
+
+export const FULL_MONTHS_ES = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+] as const;
 
 const SHORT_MONTHS_ES = [
   'ene',
@@ -260,9 +296,81 @@ export function getAvailableDateBounds(reports: DailyReport[]): DateRange {
   };
 }
 
+export type ComparisonPresetId =
+  | 'last7'
+  | 'last14'
+  | 'last30'
+  | 'last3m'
+  | 'last4m'
+  | 'last5m'
+  | 'last6m'
+  | 'all';
+
+export function shiftIsoMonths(dateStr: string, deltaMonths: number): string {
+  const parsed = parseIsoUtc(dateStr);
+  if (!parsed) return dateStr;
+  const targetDay = parsed.getUTCDate();
+  const target = new Date(
+    Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth() + deltaMonths, 1),
+  );
+  const lastDayOfMonth = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  target.setUTCDate(Math.min(targetDay, lastDayOfMonth));
+  return toIsoDate(target);
+}
+
+export function formatMonthLabel(monthKey: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(monthKey.trim());
+  if (!match) return monthKey;
+  const monthIdx = Number(match[2]) - 1;
+  return `${FULL_MONTHS_ES[monthIdx] ?? match[2]} ${match[1]}`;
+}
+
+export function getMonthDateRange(monthKey: string): DateRange {
+  const match = /^(\d{4})-(\d{2})$/.exec(monthKey.trim());
+  if (!match) return { from: monthKey, to: monthKey };
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return {
+    from: `${match[1]}-${match[2]}-01`,
+    to: `${match[1]}-${match[2]}-${String(lastDay).padStart(2, '0')}`,
+  };
+}
+
+export function extractMonthOptions(reports: DailyReport[]): ComparisonMonthOption[] {
+  const map = new Map<string, number>();
+
+  for (const rep of reports) {
+    if (rep.reportType !== 'produccion') continue;
+    const match = /^(\d{4})-(\d{2})/.exec(rep.reportDate.trim());
+    if (!match) continue;
+    const key = `${match[1]}-${match[2]}`;
+    map.set(key, (map.get(key) ?? 0) + Math.max(1, rep.stops.length));
+  }
+
+  return Array.from(map.entries())
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([key, count]) => {
+      const [yearStr, monthStr] = key.split('-');
+      const year = Number(yearStr);
+      const month = Number(monthStr);
+      const monthName = FULL_MONTHS_ES[month - 1] ?? monthStr;
+      return {
+        key,
+        year,
+        month,
+        monthName,
+        label: `${monthName} ${year}`,
+        count,
+      };
+    });
+}
+
 export function buildPresetRanges(
   reports: DailyReport[],
-  preset: 'last7' | 'last14' | 'last30' | 'all',
+  preset: ComparisonPresetId,
 ): { rangeA: DateRange; rangeB: DateRange } {
   const bounds = getAvailableDateBounds(reports);
   if (preset === 'all') {
@@ -280,6 +388,25 @@ export function buildPresetRanges(
     const rangeA: DateRange = {
       from: shiftIsoDate(bounds.from, half),
       to: bounds.to,
+    };
+    return { rangeA, rangeB };
+  }
+
+  if (
+    preset === 'last3m' ||
+    preset === 'last4m' ||
+    preset === 'last5m' ||
+    preset === 'last6m'
+  ) {
+    const monthsCount =
+      preset === 'last3m' ? 3 : preset === 'last4m' ? 4 : preset === 'last5m' ? 5 : 6;
+    const rangeA: DateRange = {
+      from: shiftIsoMonths(bounds.to, -monthsCount),
+      to: bounds.to,
+    };
+    const rangeB: DateRange = {
+      from: shiftIsoMonths(rangeA.from, -monthsCount),
+      to: shiftIsoDate(rangeA.from, -1),
     };
     return { rangeA, rangeB };
   }
@@ -357,7 +484,7 @@ export function applyCrossFilters(
 
 export function extractComparisonOptions(
   reports: DailyReport[],
-  dimension: Exclude<ComparisonDimension, 'period'>,
+  dimension: Exclude<ComparisonDimension, 'period' | 'month'>,
 ): ComparisonOption[] {
   const records = flattenProductionStops(reports);
   const map = new Map<string, { label: string; count: number }>();
@@ -532,17 +659,19 @@ function summarizeEntityRecords(
   };
 }
 
+interface BucketAccumulator {
+  downtimeMinutes: number;
+  stopEvents: number;
+  scheduledMinutes: number;
+  totalLineShifts: number;
+  cleanLineShifts: number;
+}
+
 function buildBucketMap(
   records: NormalizedStopRecord[],
   granularity: TrendGranularity,
-): Map<
-  string,
-  { downtimeMinutes: number; stopEvents: number; scheduledMinutes: number; totalLineShifts: number }
-> {
-  const map = new Map<
-    string,
-    { downtimeMinutes: number; stopEvents: number; scheduledMinutes: number; totalLineShifts: number }
-  >();
+): Map<string, BucketAccumulator> {
+  const map = new Map<string, BucketAccumulator>();
 
   for (const rec of records) {
     const bucketKey = getTrendBucketKey(rec.reportDate, granularity);
@@ -551,17 +680,68 @@ function buildBucketMap(
       stopEvents: 0,
       scheduledMinutes: 0,
       totalLineShifts: 0,
+      cleanLineShifts: 0,
     };
     prev.scheduledMinutes += rec.shiftDurationMinutes;
     prev.totalLineShifts += 1;
     if (rec.hasStop) {
       prev.stopEvents += 1;
       prev.downtimeMinutes += rec.downtimeMinutes;
+    } else {
+      prev.cleanLineShifts += 1;
     }
     map.set(bucketKey, prev);
   }
 
   return map;
+}
+
+function toBucketValue(
+  acc: BucketAccumulator | undefined,
+  movingAvgMinutes: number,
+): MultiSeriesBucketValue {
+  if (!acc) {
+    return {
+      downtimeMinutes: 0,
+      stopEvents: 0,
+      availabilityPct: 0,
+      continuityRate: 0,
+      mttrMinutes: 0,
+      minutesPerLineShift: 0,
+      movingAvgMinutes,
+      scheduledMinutes: 0,
+      totalLineShifts: 0,
+      cleanLineShifts: 0,
+    };
+  }
+  const availabilityPct =
+    acc.scheduledMinutes > 0
+      ? round1(
+          Math.max(
+            0,
+            Math.min(100, ((acc.scheduledMinutes - acc.downtimeMinutes) / acc.scheduledMinutes) * 100),
+          ),
+        )
+      : 0;
+  const continuityRate =
+    acc.totalLineShifts > 0 ? round1((acc.cleanLineShifts / acc.totalLineShifts) * 100) : 0;
+  const mttrMinutes =
+    acc.stopEvents > 0 ? round1(acc.downtimeMinutes / acc.stopEvents) : 0;
+  const minutesPerLineShift =
+    acc.totalLineShifts > 0 ? round1(acc.downtimeMinutes / acc.totalLineShifts) : 0;
+
+  return {
+    downtimeMinutes: acc.downtimeMinutes,
+    stopEvents: acc.stopEvents,
+    availabilityPct,
+    continuityRate,
+    mttrMinutes,
+    minutesPerLineShift,
+    movingAvgMinutes,
+    scheduledMinutes: acc.scheduledMinutes,
+    totalLineShifts: acc.totalLineShifts,
+    cleanLineShifts: acc.cleanLineShifts,
+  };
 }
 
 function computeMovingAverage(values: number[], windowSize = 3): number[] {
@@ -715,35 +895,13 @@ export function buildComparisonDataset(
     const trendPoints: MultiSeriesTrendPoint[] = Array.from({ length: maxLen }, (_, idx) => {
       const a = keysA[idx] ? mapA.get(keysA[idx]) : undefined;
       const b = keysB[idx] ? mapB.get(keysB[idx]) : undefined;
-      const availA =
-        a && a.scheduledMinutes > 0
-          ? round1(Math.max(0, Math.min(100, ((a.scheduledMinutes - a.downtimeMinutes) / a.scheduledMinutes) * 100)))
-          : 0;
-      const availB =
-        b && b.scheduledMinutes > 0
-          ? round1(Math.max(0, Math.min(100, ((b.scheduledMinutes - b.downtimeMinutes) / b.scheduledMinutes) * 100)))
-          : 0;
 
       return {
         bucketKey: `slot-${idx + 1}`,
         label: `${prefix} ${idx + 1}`,
         values: {
-          periodo_a: {
-            downtimeMinutes: a?.downtimeMinutes ?? 0,
-            stopEvents: a?.stopEvents ?? 0,
-            availabilityPct: availA,
-            movingAvgMinutes: maA[idx] ?? 0,
-            scheduledMinutes: a?.scheduledMinutes ?? 0,
-            totalLineShifts: a?.totalLineShifts ?? 0,
-          },
-          periodo_b: {
-            downtimeMinutes: b?.downtimeMinutes ?? 0,
-            stopEvents: b?.stopEvents ?? 0,
-            availabilityPct: availB,
-            movingAvgMinutes: maB[idx] ?? 0,
-            scheduledMinutes: b?.scheduledMinutes ?? 0,
-            totalLineShifts: b?.totalLineShifts ?? 0,
-          },
+          periodo_a: toBucketValue(a, maA[idx] ?? 0),
+          periodo_b: toBucketValue(b, maB[idx] ?? 0),
         },
       };
     });
@@ -775,6 +933,110 @@ export function buildComparisonDataset(
       categoryRows,
       speedTierRows,
       totalRecords: recordsA.length + recordsB.length,
+    };
+  }
+
+  // Modo Meses específicos (Enero, Febrero, Marzo, ...): compara hasta 5 meses alineados por día o semana del mes
+  if (filters.dimension === 'month') {
+    const groupedMonths = new Map<string, NormalizedStopRecord[]>();
+    for (const rec of baseRecords) {
+      const mKey = rec.reportDate.slice(0, 7);
+      const list = groupedMonths.get(mKey) ?? [];
+      list.push(rec);
+      groupedMonths.set(mKey, list);
+    }
+
+    const orderedMonths =
+      filters.selectedEntities.length > 0
+        ? filters.selectedEntities.slice(0, MAX_COMPARISON_ENTITIES)
+        : Array.from(groupedMonths.keys())
+            .sort((a, b) => b.localeCompare(a))
+            .slice(0, MAX_COMPARISON_ENTITIES)
+            .sort((a, b) => a.localeCompare(b));
+
+    const monthBucketGranularity: TrendGranularity =
+      filters.granularity === 'week' ? 'week' : filters.granularity === 'month' ? 'month' : 'day';
+
+    const monthBucketMaps = new Map<string, Map<string, BucketAccumulator>>();
+    const monthBucketKeys = new Map<string, string[]>();
+    let maxLen = 0;
+
+    for (const mKey of orderedMonths) {
+      const recs = groupedMonths.get(mKey) ?? [];
+      const bMap = buildBucketMap(recs, monthBucketGranularity);
+      const keys = Array.from(bMap.keys()).sort((a, b) => a.localeCompare(b));
+      monthBucketMaps.set(mKey, bMap);
+      monthBucketKeys.set(mKey, keys);
+      maxLen = Math.max(maxLen, keys.length);
+    }
+
+    const movingAvgByMonth = new Map<string, number[]>();
+    const rawSeriesByMonth = new Map<string, number[]>();
+    for (const mKey of orderedMonths) {
+      const bMap = monthBucketMaps.get(mKey);
+      const keys = monthBucketKeys.get(mKey) ?? [];
+      const series = Array.from({ length: maxLen }, (_, idx) =>
+        keys[idx] ? (bMap?.get(keys[idx])?.downtimeMinutes ?? 0) : 0,
+      );
+      rawSeriesByMonth.set(
+        mKey,
+        keys.map((k) => bMap?.get(k)?.downtimeMinutes ?? 0),
+      );
+      movingAvgByMonth.set(mKey, computeMovingAverage(series, 3));
+    }
+
+    const prefix =
+      monthBucketGranularity === 'day'
+        ? 'Día'
+        : monthBucketGranularity === 'week'
+          ? 'Sem.'
+          : 'Total';
+
+    const trendPoints: MultiSeriesTrendPoint[] = Array.from({ length: maxLen }, (_, idx) => {
+      const values: Record<string, MultiSeriesBucketValue> = {};
+      for (const mKey of orderedMonths) {
+        const bMap = monthBucketMaps.get(mKey);
+        const keys = monthBucketKeys.get(mKey) ?? [];
+        const bucket = keys[idx] ? bMap?.get(keys[idx]) : undefined;
+        values[mKey] = toBucketValue(bucket, movingAvgByMonth.get(mKey)?.[idx] ?? 0);
+      }
+      return {
+        bucketKey: `month-slot-${idx + 1}`,
+        label: monthBucketGranularity === 'month' ? 'Mes completo' : `${prefix} ${idx + 1}`,
+        values,
+      };
+    });
+
+    const entities: EntityEfficiencySummary[] = orderedMonths.map((mKey, idx) =>
+      summarizeEntityRecords(
+        mKey,
+        formatMonthLabel(mKey),
+        COMPARISON_PALETTE[idx % COMPARISON_PALETTE.length],
+        groupedMonths.get(mKey) ?? [],
+        rawSeriesByMonth.get(mKey) ?? [],
+      ),
+    );
+
+    const { categoryRows, speedTierRows } = buildCategoryAndSpeedRows(
+      entities.map((ent) => ({
+        key: ent.key,
+        records: groupedMonths.get(ent.key) ?? [],
+        totalDowntime: ent.downtimeMinutes,
+      })),
+    );
+
+    const totalRecords = orderedMonths.reduce(
+      (sum, mKey) => sum + (groupedMonths.get(mKey)?.length ?? 0),
+      0,
+    );
+
+    return {
+      entities,
+      trendPoints,
+      deltaAB: entities.length >= 2 ? buildDelta(entities[0], entities[1]) : null,
+      categoryRows,
+      speedTierRows,
+      totalRecords,
     };
   }
 
@@ -843,18 +1105,7 @@ export function buildComparisonDataset(
     const values: Record<string, MultiSeriesBucketValue> = {};
     for (const key of orderedKeys) {
       const b = entityBucketMaps.get(key)?.get(bucketKey);
-      const avail =
-        b && b.scheduledMinutes > 0
-          ? round1(Math.max(0, Math.min(100, ((b.scheduledMinutes - b.downtimeMinutes) / b.scheduledMinutes) * 100)))
-          : 0;
-      values[key] = {
-        downtimeMinutes: b?.downtimeMinutes ?? 0,
-        stopEvents: b?.stopEvents ?? 0,
-        availabilityPct: avail,
-        movingAvgMinutes: movingAvgByEntity.get(key)?.[idx] ?? 0,
-        scheduledMinutes: b?.scheduledMinutes ?? 0,
-        totalLineShifts: b?.totalLineShifts ?? 0,
-      };
+      values[key] = toBucketValue(b, movingAvgByEntity.get(key)?.[idx] ?? 0);
     }
     return {
       bucketKey,

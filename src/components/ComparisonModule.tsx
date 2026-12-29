@@ -5,8 +5,10 @@ import {
   buildComparisonDataset,
   buildPresetRanges,
   extractComparisonOptions,
+  extractMonthOptions,
   getAvailableDateBounds,
   type ComparisonFilterState,
+  type ComparisonPresetId,
 } from '../utils/comparisonMetrics';
 import { CategoryComparisonChart } from './CategoryComparisonChart';
 import { ComparisonFilterBar } from './ComparisonFilterBar';
@@ -48,6 +50,7 @@ export function ComparisonModule({ reports }: ComparisonModuleProps) {
     () => extractComparisonOptions(reports, 'product'),
     [reports],
   );
+  const monthOptions = useMemo(() => extractMonthOptions(reports), [reports]);
 
   const entityOptions =
     filters.dimension === 'line'
@@ -63,7 +66,7 @@ export function ComparisonModule({ reports }: ComparisonModuleProps) {
     [reports, filters],
   );
 
-  const handleApplyPreset = (preset: 'last7' | 'last14' | 'last30' | 'all') => {
+  const handleApplyPreset = (preset: ComparisonPresetId) => {
     if (filters.dimension === 'period') {
       const { rangeA, rangeB } = buildPresetRanges(reports, preset);
       setFilters((prev) => ({ ...prev, rangeA, rangeB }));
@@ -97,11 +100,13 @@ export function ComparisonModule({ reports }: ComparisonModuleProps) {
   const matrixTitle =
     filters.dimension === 'period'
       ? 'Comparativa de Eficiencia entre Períodos'
-      : filters.dimension === 'line'
-        ? 'Análisis de Eficiencia por Línea'
-        : filters.dimension === 'operator'
-          ? 'Análisis de Eficiencia por Operador'
-          : 'Análisis de Eficiencia por Producto';
+      : filters.dimension === 'month'
+        ? 'Comparativa de Eficiencia por Mes'
+        : filters.dimension === 'line'
+          ? 'Análisis de Eficiencia por Línea'
+          : filters.dimension === 'operator'
+            ? 'Análisis de Eficiencia por Operador'
+            : 'Análisis de Eficiencia por Producto';
 
   if (reports.filter((r) => r.reportType === 'produccion').length === 0) {
     return (
@@ -123,6 +128,7 @@ export function ComparisonModule({ reports }: ComparisonModuleProps) {
       <ComparisonFilterBar
         filters={filters}
         entityOptions={entityOptions}
+        monthOptions={monthOptions}
         lineOptions={lineOptions}
         operatorOptions={operatorOptions}
         productOptions={productOptions}
