@@ -17,6 +17,7 @@ import { OperationalAlertsBanner } from './components/OperationalAlertsBanner';
 import { OperatorsTable } from './components/OperatorsTable';
 import { ProductionStopsTable } from './components/ProductionStopsTable';
 import { ReportImporterModal } from './components/ReportImporterModal';
+import { ShiftConfigPanel } from './components/ShiftConfigPanel';
 import { UserManagementModal } from './components/UserManagementModal';
 import {
   WorkOrdersPanel,
@@ -24,6 +25,7 @@ import {
 } from './components/WorkOrdersPanel';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { fetchConveyorRecipes } from './services/recipesService';
+import { fetchShiftConfigs } from './services/shiftConfigsService';
 import {
   deleteReportsByIds,
   fetchCatalogs,
@@ -44,8 +46,10 @@ import type {
   ParsedReportDraft,
   ProductCatalogItem,
   ProductionLine,
+  ShiftConfig,
 } from './types/alpla';
 import { computeProductionLossSummary } from './utils/productionImpact';
+import { buildShiftDurationMap, DEFAULT_SHIFT_CONFIGS } from './utils/shiftConfig';
 import type { AppUser } from './types/users';
 import {
   buildDateFilterOptions,
@@ -77,6 +81,9 @@ export function App() {
   const [recipes, setRecipes] = useState<ConveyorRecipe[]>([]);
   const [recipesNeedsSqlSetup, setRecipesNeedsSqlSetup] = useState(false);
   const [recipesLoadError, setRecipesLoadError] = useState<string | null>(null);
+  const [shiftConfigs, setShiftConfigs] = useState<ShiftConfig[]>(DEFAULT_SHIFT_CONFIGS);
+  const [shiftConfigsNeedsSqlSetup, setShiftConfigsNeedsSqlSetup] = useState(false);
+  const [shiftConfigsLoadError, setShiftConfigsLoadError] = useState<string | null>(null);
   const [source, setSource] = useState<'supabase' | 'local'>('local');
   const [selectedLine, setSelectedLine] = useState<string>('all');
   const [dateMode, setDateMode] = useState<DateFilterMode>('all');
@@ -144,11 +151,12 @@ export function App() {
     let cancelled = false;
     void (async () => {
       setLoading(true);
-      const [reportsRes, operatorsRes, catalogsRes, userRes] = await Promise.all([
+      const [reportsRes, operatorsRes, catalogsRes, userRes, shiftConfigsRes] = await Promise.all([
         fetchReports(),
         fetchOperators(),
         fetchCatalogs(),
         fetchCurrentUserProfile(session?.user ?? null),
+        fetchShiftConfigs(),
       ]);
       if (cancelled) return;
       setReports(reportsRes.reports);
@@ -158,6 +166,9 @@ export function App() {
       setSource(reportsRes.source);
       setCurrentUser(userRes.profile);
       setNeedsSqlSetup(userRes.needsSqlSetup);
+      setShiftConfigs(shiftConfigsRes.configs);
+      setShiftConfigsNeedsSqlSetup(Boolean(shiftConfigsRes.needsSqlSetup));
+      setShiftConfigsLoadError(shiftConfigsRes.error ?? null);
       if (reportsRes.error) setBannerError(reportsRes.error);
       const recipesRes = await fetchConveyorRecipes(catalogsRes.lines, catalogsRes.products);
       if (!cancelled) {
@@ -255,6 +266,11 @@ export function App() {
     );
   }, [filteredReports]);
 
+  const shiftDurationMap = useMemo(
+    () => buildShiftDurationMap(shiftConfigs),
+    [shiftConfigs],
+  );
+
   const productionLoss = useMemo(
     () =>
       computeProductionLossSummary({
@@ -262,8 +278,9 @@ export function App() {
         lines,
         products,
         recipes,
+        shiftDurationMap,
       }),
-    [filteredReports, lines, products, recipes],
+    [filteredReports, lines, products, recipes, shiftDurationMap],
   );
 
   const handleSaveDrafts = async (drafts: ParsedReportDraft[]) => {
@@ -642,6 +659,7 @@ export function App() {
                     reports={filteredReports}
                     topMotor={motorMetrics[0] ?? null}
                     productionLoss={productionLoss}
+                    shiftDurationMap={shiftDurationMap}
                   />
                   <DowntimeCharts
                     reports={filteredReports}
@@ -652,7 +670,7 @@ export function App() {
               )}
 
               {activeModule === 'comparativas' && (
-                <ComparisonModule reports={reports} />
+                <ComparisonModule reports={reports} shiftDurationMap={shiftDurationMap} />
               )}
 
               {activeModule === 'operacion' && (
@@ -729,11 +747,24 @@ export function App() {
               )}
 
               {activeModule === 'personal' && (
-                <OperatorsTable
-                  operators={operators}
-                  canEdit={canEdit}
-                  onOperatorsUpdated={(nextOperators) => setOperators(nextOperators)}
-                />
+                <div className="space-y-5">
+                  <ShiftConfigPanel
+                    configs={shiftConfigs}
+                    canEdit={canEdit}
+                    needsSqlSetup={shiftConfigsNeedsSqlSetup}
+                    loadError={shiftConfigsLoadError}
+                    onConfigsUpdated={(nextConfigs) => {
+                      setShiftConfigs(nextConfigs);
+                      setShiftConfigsNeedsSqlSetup(false);
+                      setShiftConfigsLoadError(null);
+                    }}
+                  />
+                  <OperatorsTable
+                    operators={operators}
+                    canEdit={canEdit}
+                    onOperatorsUpdated={(nextOperators) => setOperators(nextOperators)}
+                  />
+                </div>
               )}
 
               {activeModule === 'auditoria' && (

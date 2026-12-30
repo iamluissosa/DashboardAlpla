@@ -1,5 +1,15 @@
 export type ShiftType = 'diurno' | 'vespertino' | 'nocturno';
 
+export interface ShiftConfig {
+  shift: ShiftType;
+  label: string;
+  durationMinutes: number;
+  startTime?: string;
+  endTime?: string;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
 export type ReportType = 'produccion' | 'mantenimiento';
 
 export type StopCategory =

@@ -6,6 +6,11 @@ import type {
   ShiftType,
   StopCategory,
 } from '../types/alpla';
+import {
+  DEFAULT_SHIFT_MINUTES,
+  resolveShiftDurationMinutes,
+  type ShiftDurationMap,
+} from './shiftConfig.ts';
 
 export interface DailyTrendPoint {
   date: string;
@@ -645,7 +650,8 @@ export interface IndustrialKpiMetrics {
 
 export function computeIndustrialKpis(
   reports: DailyReport[],
-  defaultShiftMinutes = 720,
+  defaultShiftMinutes = DEFAULT_SHIFT_MINUTES,
+  shiftDurationMap?: ShiftDurationMap,
 ): IndustrialKpiMetrics {
   const productionReports = reports.filter((r) => r.reportType === 'produccion');
   let scheduledMinutes = 0;
@@ -656,10 +662,11 @@ export function computeIndustrialKpis(
   const speedMap = new Map<MotorSpeedTier | 'no_especificada', { events: number; minutes: number }>();
 
   for (const rep of productionReports) {
-    const shiftDur =
-      rep.shiftDurationMinutes && rep.shiftDurationMinutes > 0
-        ? rep.shiftDurationMinutes
-        : defaultShiftMinutes;
+    const shiftDur = resolveShiftDurationMinutes(rep.shift, {
+      reportDurationMinutes: rep.shiftDurationMinutes,
+      shiftDurationMap,
+      fallbackMinutes: defaultShiftMinutes,
+    });
     const lineShiftsCount = Math.max(1, rep.stops.length);
     scheduledMinutes += lineShiftsCount * shiftDur;
 

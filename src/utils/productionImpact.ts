@@ -7,6 +7,11 @@ import type {
   ProductionLossSummary,
   ShiftType,
 } from '../types/alpla';
+import {
+  DEFAULT_SHIFT_MINUTES,
+  resolveShiftDurationMinutes,
+  type ShiftDurationMap,
+} from './shiftConfig.ts';
 
 export interface ResolvedBph {
   bph?: number;
@@ -165,8 +170,16 @@ export function computeProductionLossSummary(params: {
   products: ProductCatalogItem[];
   recipes: ConveyorRecipe[];
   defaultShiftMinutes?: number;
+  shiftDurationMap?: ShiftDurationMap;
 }): ProductionLossSummary {
-  const { reports, lines, products, recipes, defaultShiftMinutes = 720 } = params;
+  const {
+    reports,
+    lines,
+    products,
+    recipes,
+    defaultShiftMinutes = DEFAULT_SHIFT_MINUTES,
+    shiftDurationMap,
+  } = params;
   const productionReports = reports.filter((r) => r.reportType === 'produccion');
 
   const byLineMap = new Map<string, LineProductionLoss>();
@@ -174,10 +187,11 @@ export function computeProductionLossSummary(params: {
   let stopsWithoutBph = 0;
 
   for (const rep of productionReports) {
-    const shiftDuration =
-      rep.shiftDurationMinutes && rep.shiftDurationMinutes > 0
-        ? rep.shiftDurationMinutes
-        : defaultShiftMinutes;
+    const shiftDuration = resolveShiftDurationMinutes(rep.shift, {
+      reportDurationMinutes: rep.shiftDurationMinutes,
+      shiftDurationMap,
+      fallbackMinutes: defaultShiftMinutes,
+    });
 
     const seenLineInReport = new Set<string>();
 

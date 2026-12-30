@@ -4,6 +4,11 @@ import type {
   ShiftType,
   StopCategory,
 } from '../types/alpla';
+import {
+  DEFAULT_SHIFT_MINUTES,
+  resolveShiftDurationMinutes,
+  type ShiftDurationMap,
+} from './shiftConfig.ts';
 
 export type ComparisonDimension = 'period' | 'month' | 'line' | 'operator' | 'product';
 export type TrendGranularity = 'day' | 'week' | 'month';
@@ -425,16 +430,18 @@ export function buildPresetRanges(
 
 export function flattenProductionStops(
   reports: DailyReport[],
-  defaultShiftMinutes = 720,
+  defaultShiftMinutes = DEFAULT_SHIFT_MINUTES,
+  shiftDurationMap?: ShiftDurationMap,
 ): NormalizedStopRecord[] {
   const records: NormalizedStopRecord[] = [];
 
   for (const rep of reports) {
     if (rep.reportType !== 'produccion') continue;
-    const shiftDurationMinutes =
-      rep.shiftDurationMinutes && rep.shiftDurationMinutes > 0
-        ? rep.shiftDurationMinutes
-        : defaultShiftMinutes;
+    const shiftDurationMinutes = resolveShiftDurationMinutes(rep.shift, {
+      reportDurationMinutes: rep.shiftDurationMinutes,
+      shiftDurationMap,
+      fallbackMinutes: defaultShiftMinutes,
+    });
     const operatorName = rep.operatorName.trim() || 'Sin operador';
 
     for (const stop of rep.stops) {
@@ -854,10 +861,11 @@ function buildDelta(
 export function buildComparisonDataset(
   reports: DailyReport[],
   filters: ComparisonFilterState,
-  defaultShiftMinutes = 720,
+  defaultShiftMinutes = DEFAULT_SHIFT_MINUTES,
+  shiftDurationMap?: ShiftDurationMap,
 ): ComparisonDataset {
   const baseRecords = applyCrossFilters(
-    flattenProductionStops(reports, defaultShiftMinutes),
+    flattenProductionStops(reports, defaultShiftMinutes, shiftDurationMap),
     filters,
   );
 

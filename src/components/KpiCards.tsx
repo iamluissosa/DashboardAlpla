@@ -10,14 +10,21 @@ import {
 } from 'lucide-react';
 import type { DailyReport, MotorMetric, ProductionLossSummary } from '../types/alpla';
 import { computeIndustrialKpis } from '../utils/chartMetrics';
+import type { ShiftDurationMap } from '../utils/shiftConfig';
 
 interface KpiCardsProps {
   reports: DailyReport[];
   topMotor: MotorMetric | null;
   productionLoss?: ProductionLossSummary;
+  shiftDurationMap?: ShiftDurationMap;
 }
 
-export function KpiCards({ reports, topMotor, productionLoss }: KpiCardsProps) {
+export function KpiCards({
+  reports,
+  topMotor,
+  productionLoss,
+  shiftDurationMap,
+}: KpiCardsProps) {
   const allStops = reports.flatMap((r) => r.stops);
   const totalDowntime = allStops.reduce((acc, s) => acc + s.downtimeMinutes, 0);
   const stopEvents = allStops.filter((s) => s.hasStop).length;
@@ -26,7 +33,7 @@ export function KpiCards({ reports, topMotor, productionLoss }: KpiCardsProps) {
   const allActivities = reports.flatMap((r) => r.activities);
   const externalDamages = allActivities.filter((a) => a.isExternalDamage).length;
 
-  const kpis = computeIndustrialKpis(reports);
+  const kpis = computeIndustrialKpis(reports, undefined, shiftDurationMap);
   const availabilityHealthy = kpis.availabilityPct >= 95;
   const cleanRatePct =
     allStops.length > 0 ? Math.round((cleanLineShifts / allStops.length) * 100) : 0;

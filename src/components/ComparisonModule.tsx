@@ -10,6 +10,7 @@ import {
   type ComparisonFilterState,
   type ComparisonPresetId,
 } from '../utils/comparisonMetrics';
+import type { ShiftDurationMap } from '../utils/shiftConfig';
 import { CategoryComparisonChart } from './CategoryComparisonChart';
 import { ComparisonFilterBar } from './ComparisonFilterBar';
 import { ComparisonKpiStrip } from './ComparisonKpiStrip';
@@ -18,9 +19,10 @@ import { FailureTrendChart } from './FailureTrendChart';
 
 interface ComparisonModuleProps {
   reports: DailyReport[];
+  shiftDurationMap?: ShiftDurationMap;
 }
 
-export function ComparisonModule({ reports }: ComparisonModuleProps) {
+export function ComparisonModule({ reports, shiftDurationMap }: ComparisonModuleProps) {
   const bounds = useMemo(() => getAvailableDateBounds(reports), [reports]);
 
   const [filters, setFilters] = useState<ComparisonFilterState>(() => {
@@ -62,8 +64,8 @@ export function ComparisonModule({ reports }: ComparisonModuleProps) {
           : [];
 
   const dataset = useMemo(
-    () => buildComparisonDataset(reports, filters),
-    [reports, filters],
+    () => buildComparisonDataset(reports, filters, undefined, shiftDurationMap),
+    [reports, filters, shiftDurationMap],
   );
 
   const handleApplyPreset = (preset: ComparisonPresetId) => {
