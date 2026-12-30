@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Calendar,
   CalendarRange,
+  Clock,
   Filter,
   Layers,
   Package,
@@ -42,14 +43,15 @@ const DIMENSION_TABS: Array<{
   { id: 'period', label: 'Fechas (A vs B)', icon: CalendarRange },
   { id: 'month', label: 'Por Meses', icon: Calendar },
   { id: 'line', label: 'Líneas', icon: Layers },
+  { id: 'shift', label: 'Turnos', icon: Clock },
   { id: 'operator', label: 'Operadores', icon: Users },
   { id: 'product', label: 'Productos', icon: Package },
 ];
 
 const SHIFT_OPTIONS: Array<{ id: ShiftType; label: string }> = [
-  { id: 'diurno', label: 'Mañana' },
-  { id: 'vespertino', label: 'Tarde' },
+  { id: 'diurno', label: 'Día' },
   { id: 'nocturno', label: 'Noche' },
+  { id: 'vespertino', label: 'Tarde' },
 ];
 
 const PRESETS: Array<{ id: ComparisonPresetId; label: string }> = [
@@ -117,8 +119,7 @@ export function ComparisonFilterBar({
   const crossFilterCount =
     filters.lineFilter.length +
     filters.operatorFilter.length +
-    filters.productFilter.length +
-    filters.shifts.length;
+    filters.productFilter.length;
 
   const yearOptions = Array.from(
     new Set([
@@ -179,6 +180,44 @@ export function ComparisonFilterBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Filtro rápido de turno siempre visible */}
+          <div
+            className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1 text-xs"
+            role="group"
+            aria-label="Filtrar por turno"
+          >
+            <button
+              type="button"
+              aria-pressed={filters.shifts.length === 0}
+              onClick={() => onChange({ ...filters, shifts: [] })}
+              className={`rounded-md px-2 py-1 font-medium transition ${
+                filters.shifts.length === 0
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Todos
+            </button>
+            {SHIFT_OPTIONS.map((shift) => {
+              const active = filters.shifts.includes(shift.id);
+              return (
+                <button
+                  key={shift.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleShift(shift.id)}
+                  className={`rounded-md px-2 py-1 font-medium transition ${
+                    active
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {shift.label}
+                </button>
+              );
+            })}
+          </div>
+
           <div
             className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1 text-xs"
             role="group"
@@ -517,7 +556,7 @@ export function ComparisonFilterBar({
 
       {/* Filtros cruzados desplegables */}
       {showCrossFilters && (
-        <div className="grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-3 sm:grid-cols-3">
           <div className="space-y-1">
             <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Filtrar línea
@@ -588,32 +627,6 @@ export function ComparisonFilterBar({
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="space-y-1">
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Turnos
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {SHIFT_OPTIONS.map((shift) => {
-                const active = filters.shifts.includes(shift.id);
-                return (
-                  <button
-                    key={shift.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleShift(shift.id)}
-                    className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
-                      active
-                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {shift.label}
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
       )}

@@ -10,7 +10,19 @@ import {
   type ShiftDurationMap,
 } from './shiftConfig.ts';
 
-export type ComparisonDimension = 'period' | 'month' | 'line' | 'operator' | 'product';
+export type ComparisonDimension =
+  | 'period'
+  | 'month'
+  | 'line'
+  | 'shift'
+  | 'operator'
+  | 'product';
+
+export const SHIFT_LABELS_ES: Record<ShiftType, string> = {
+  diurno: 'Turno Día (Mañana)',
+  nocturno: 'Turno Noche',
+  vespertino: 'Turno Tarde (Vespertino)',
+};
 export type TrendGranularity = 'day' | 'week' | 'month';
 export type TrendDirection = 'improving' | 'stable' | 'worsening';
 export type ComparisonChartType = 'line' | 'bar' | 'area' | 'stacked';
@@ -500,15 +512,19 @@ export function extractComparisonOptions(
     const key =
       dimension === 'line'
         ? rec.lineCode
-        : dimension === 'operator'
-          ? rec.operatorName
-          : rec.productName;
+        : dimension === 'shift'
+          ? rec.shift
+          : dimension === 'operator'
+            ? rec.operatorName
+            : rec.productName;
     const label =
       dimension === 'line'
         ? rec.lineName
-        : dimension === 'operator'
-          ? rec.operatorName
-          : rec.productName;
+        : dimension === 'shift'
+          ? SHIFT_LABELS_ES[rec.shift] ?? rec.shift
+          : dimension === 'operator'
+            ? rec.operatorName
+            : rec.productName;
 
     const prev = map.get(key) ?? { label, count: 0 };
     prev.count += 1;
@@ -1056,15 +1072,19 @@ export function buildComparisonDataset(
     const key =
       filters.dimension === 'line'
         ? rec.lineCode
-        : filters.dimension === 'operator'
-          ? rec.operatorName
-          : rec.productName;
+        : filters.dimension === 'shift'
+          ? rec.shift
+          : filters.dimension === 'operator'
+            ? rec.operatorName
+            : rec.productName;
     const label =
       filters.dimension === 'line'
         ? rec.lineName
-        : filters.dimension === 'operator'
-          ? rec.operatorName
-          : rec.productName;
+        : filters.dimension === 'shift'
+          ? SHIFT_LABELS_ES[rec.shift] ?? rec.shift
+          : filters.dimension === 'operator'
+            ? rec.operatorName
+            : rec.productName;
 
     const prev = grouped.get(key) ?? { label, records: [] };
     prev.records.push(rec);
@@ -1124,7 +1144,13 @@ export function buildComparisonDataset(
 
   const entities: EntityEfficiencySummary[] = orderedKeys.map((key, idx) => {
     const group = grouped.get(key);
-    const label = group?.label ?? (filters.dimension === 'line' ? `Línea ${key}` : key);
+    const label =
+      group?.label ??
+      (filters.dimension === 'line'
+        ? `Línea ${key}`
+        : filters.dimension === 'shift'
+          ? SHIFT_LABELS_ES[key as ShiftType] ?? key
+          : key);
     const color = COMPARISON_PALETTE[idx % COMPARISON_PALETTE.length];
     return summarizeEntityRecords(
       key,

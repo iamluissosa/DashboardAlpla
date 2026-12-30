@@ -269,4 +269,38 @@ describe('comparisonMetrics', () => {
     assert.equal(p3.rangeA.from, '2026-09-03');
     assert.equal(p6.rangeA.from, '2026-06-03');
   });
+
+  it('compara turnos día vs noche y filtra por turno específico', () => {
+    const shiftOptions = extractComparisonOptions(MOCK_REPORTS, 'shift');
+    assert.equal(shiftOptions.length, 2);
+
+    const ds = buildComparisonDataset(MOCK_REPORTS, {
+      dimension: 'shift',
+      granularity: 'day',
+      rangeA: { from: '2026-12-01', to: '2026-12-03' },
+      selectedEntities: [],
+      lineFilter: [],
+      operatorFilter: [],
+      productFilter: [],
+      shifts: [],
+    });
+    assert.equal(ds.entities.length, 2);
+    const diurno = ds.entities.find((e) => e.key === 'diurno');
+    const nocturno = ds.entities.find((e) => e.key === 'nocturno');
+    assert.equal(diurno?.downtimeMinutes, 90);
+    assert.equal(nocturno?.downtimeMinutes, 10);
+
+    const filtered = buildComparisonDataset(MOCK_REPORTS, {
+      dimension: 'line',
+      granularity: 'day',
+      rangeA: { from: '2026-12-01', to: '2026-12-03' },
+      selectedEntities: [],
+      lineFilter: [],
+      operatorFilter: [],
+      productFilter: [],
+      shifts: ['nocturno'],
+    });
+    assert.equal(filtered.entities.length, 1);
+    assert.equal(filtered.entities[0].downtimeMinutes, 10);
+  });
 });

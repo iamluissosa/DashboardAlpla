@@ -49,6 +49,10 @@ export function ComparisonModule({
     () => extractComparisonOptions(reports, 'line'),
     [reports],
   );
+  const shiftOptions = useMemo(
+    () => extractComparisonOptions(reports, 'shift'),
+    [reports],
+  );
   const operatorOptions = useMemo(
     () => extractComparisonOptions(reports, 'operator'),
     [reports],
@@ -62,11 +66,13 @@ export function ComparisonModule({
   const entityOptions =
     filters.dimension === 'line'
       ? lineOptions
-      : filters.dimension === 'operator'
-        ? operatorOptions
-        : filters.dimension === 'product'
-          ? productOptions
-          : [];
+      : filters.dimension === 'shift'
+        ? shiftOptions
+        : filters.dimension === 'operator'
+          ? operatorOptions
+          : filters.dimension === 'product'
+            ? productOptions
+            : [];
 
   const dataset = useMemo(
     () => buildComparisonDataset(reports, filters, undefined, shiftDurationMap),
@@ -111,9 +117,11 @@ export function ComparisonModule({
         ? 'Comparativa de Eficiencia por Mes'
         : filters.dimension === 'line'
           ? 'Análisis de Eficiencia por Línea'
-          : filters.dimension === 'operator'
-            ? 'Análisis de Eficiencia por Operador'
-            : 'Análisis de Eficiencia por Producto';
+          : filters.dimension === 'shift'
+            ? 'Análisis de Eficiencia por Turno (Día vs Noche)'
+            : filters.dimension === 'operator'
+              ? 'Análisis de Eficiencia por Operador'
+              : 'Análisis de Eficiencia por Producto';
 
   if (reports.filter((r) => r.reportType === 'produccion').length === 0) {
     return (

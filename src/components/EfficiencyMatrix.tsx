@@ -215,21 +215,23 @@ export function EfficiencyMatrix({
 
                 const entityLineCode =
                   dimension === 'line' ? ent.key : activeLineCode;
+                const entityShift =
+                  dimension === 'shift' ? (ent.key as ShiftType) : activeShift;
                 const availTarget = resolveKpiTarget(kpiTargets, 'availabilityPct', {
                   lineCode: entityLineCode,
-                  shift: activeShift,
+                  shift: entityShift,
                 });
                 const contTarget = resolveKpiTarget(kpiTargets, 'continuityRate', {
                   lineCode: entityLineCode,
-                  shift: activeShift,
+                  shift: entityShift,
                 });
                 const downTarget = resolveKpiTarget(kpiTargets, 'downtimeMinutes', {
                   lineCode: entityLineCode,
-                  shift: activeShift,
+                  shift: entityShift,
                 });
                 const mttrTarget = resolveKpiTarget(kpiTargets, 'mttrMinutes', {
                   lineCode: entityLineCode,
-                  shift: activeShift,
+                  shift: entityShift,
                 });
 
                 const renderKpiDot = (ok: boolean, label: string) => (
