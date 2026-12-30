@@ -12,6 +12,7 @@ import {
   Shield,
   Smartphone,
   Sun,
+  Target,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ interface AppSidebarProps {
 const MODULE_ICONS: Record<AppModuleId, typeof LayoutDashboard> = {
   resumen: LayoutDashboard,
   comparativas: GitCompareArrows,
+  kpis: Target,
   operacion: Activity,
   captura: Smartphone,
   mantenimiento: Wrench,

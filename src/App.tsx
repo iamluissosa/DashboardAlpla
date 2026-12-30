@@ -8,6 +8,7 @@ import { ConfirmClearReportsModal, type DeleteScope } from './components/Confirm
 import { DowntimeCharts } from './components/DowntimeCharts';
 import { EditReportModal } from './components/EditReportModal';
 import { KpiCards } from './components/KpiCards';
+import { KpiConfigPanel } from './components/KpiConfigPanel';
 import { LinesProductsModal } from './components/LinesProductsModal';
 import { LoginScreen } from './components/LoginScreen';
 import { MaintenanceLog } from './components/MaintenanceLog';
@@ -25,6 +26,7 @@ import {
 } from './components/WorkOrdersPanel';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { fetchConveyorRecipes } from './services/recipesService';
+import { fetchKpiTargets } from './services/kpiTargetsService';
 import { fetchShiftConfigs } from './services/shiftConfigsService';
 import {
   deleteReportsByIds,
@@ -41,6 +43,7 @@ import type {
   ConveyorRecipe,
   DailyReport,
   HandoverStatus,
+  KpiTarget,
   MotorMetric,
   OperatorProfile,
   ParsedReportDraft,
@@ -49,6 +52,7 @@ import type {
   ShiftConfig,
 } from './types/alpla';
 import { computeProductionLossSummary } from './utils/productionImpact';
+import { DEFAULT_KPI_TARGETS } from './utils/kpiTargets';
 import { buildShiftDurationMap, DEFAULT_SHIFT_CONFIGS } from './utils/shiftConfig';
 import type { AppUser } from './types/users';
 import {
@@ -84,6 +88,9 @@ export function App() {
   const [shiftConfigs, setShiftConfigs] = useState<ShiftConfig[]>(DEFAULT_SHIFT_CONFIGS);
   const [shiftConfigsNeedsSqlSetup, setShiftConfigsNeedsSqlSetup] = useState(false);
   const [shiftConfigsLoadError, setShiftConfigsLoadError] = useState<string | null>(null);
+  const [kpiTargets, setKpiTargets] = useState<KpiTarget[]>(DEFAULT_KPI_TARGETS);
+  const [kpiTargetsNeedsSqlSetup, setKpiTargetsNeedsSqlSetup] = useState(false);
+  const [kpiTargetsLoadError, setKpiTargetsLoadError] = useState<string | null>(null);
   const [source, setSource] = useState<'supabase' | 'local'>('local');
   const [selectedLine, setSelectedLine] = useState<string>('all');
   const [dateMode, setDateMode] = useState<DateFilterMode>('all');
@@ -151,12 +158,13 @@ export function App() {
     let cancelled = false;
     void (async () => {
       setLoading(true);
-      const [reportsRes, operatorsRes, catalogsRes, userRes, shiftConfigsRes] = await Promise.all([
+      const [reportsRes, operatorsRes, catalogsRes, userRes, shiftConfigsRes, kpiTargetsRes] = await Promise.all([
         fetchReports(),
         fetchOperators(),
         fetchCatalogs(),
         fetchCurrentUserProfile(session?.user ?? null),
         fetchShiftConfigs(),
+        fetchKpiTargets(),
       ]);
       if (cancelled) return;
       setReports(reportsRes.reports);
@@ -169,6 +177,9 @@ export function App() {
       setShiftConfigs(shiftConfigsRes.configs);
       setShiftConfigsNeedsSqlSetup(Boolean(shiftConfigsRes.needsSqlSetup));
       setShiftConfigsLoadError(shiftConfigsRes.error ?? null);
+      setKpiTargets(kpiTargetsRes.targets);
+      setKpiTargetsNeedsSqlSetup(Boolean(kpiTargetsRes.needsSqlSetup));
+      setKpiTargetsLoadError(kpiTargetsRes.error ?? null);
       if (reportsRes.error) setBannerError(reportsRes.error);
       const recipesRes = await fetchConveyorRecipes(catalogsRes.lines, catalogsRes.products);
       if (!cancelled) {
@@ -670,7 +681,27 @@ export function App() {
               )}
 
               {activeModule === 'comparativas' && (
-                <ComparisonModule reports={reports} shiftDurationMap={shiftDurationMap} />
+                <ComparisonModule
+                  reports={reports}
+                  shiftDurationMap={shiftDurationMap}
+                  kpiTargets={kpiTargets}
+                />
+              )}
+
+              {activeModule === 'kpis' && (
+                <KpiConfigPanel
+                  targets={kpiTargets}
+                  lines={lines}
+                  canEdit={canEdit}
+                  canDelete={canDelete}
+                  needsSqlSetup={kpiTargetsNeedsSqlSetup}
+                  loadError={kpiTargetsLoadError}
+                  onTargetsUpdated={(nextTargets) => {
+                    setKpiTargets(nextTargets);
+                    setKpiTargetsNeedsSqlSetup(false);
+                    setKpiTargetsLoadError(null);
+                  }}
+                />
               )}
 
               {activeModule === 'operacion' && (

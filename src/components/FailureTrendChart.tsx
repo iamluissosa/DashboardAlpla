@@ -5,19 +5,29 @@ import {
   BarChart3,
   Layers,
   Minus,
+  Target,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
+import type { KpiTarget, ShiftType } from '../types/alpla';
 import type {
   ComparisonChartType,
   ComparisonMetricKey,
   EntityEfficiencySummary,
   MultiSeriesTrendPoint,
 } from '../utils/comparisonMetrics';
+import {
+  evaluateKpiTarget,
+  formatKpiRule,
+  resolveKpiTarget,
+} from '../utils/kpiTargets';
 
 interface FailureTrendChartProps {
   entities: EntityEfficiencySummary[];
   points: MultiSeriesTrendPoint[];
+  kpiTargets?: KpiTarget[];
+  activeLineCode?: string;
+  activeShift?: ShiftType;
 }
 
 const METRIC_META: Record<
@@ -73,15 +83,34 @@ const CHART_TYPE_OPTIONS: Array<{
   { id: 'stacked', label: 'Apiladas', icon: Layers },
 ];
 
-export function FailureTrendChart({ entities, points }: FailureTrendChartProps) {
+export function FailureTrendChart({
+  entities,
+  points,
+  kpiTargets = [],
+  activeLineCode,
+  activeShift,
+}: FailureTrendChartProps) {
   const [metric, setMetric] = useState<ComparisonMetricKey>('downtimeMinutes');
   const [chartType, setChartType] = useState<ComparisonChartType>('line');
   const [showMovingAvg, setShowMovingAvg] = useState(false);
   const [showDataLabels, setShowDataLabels] = useState(true);
   const [showAverageLine, setShowAverageLine] = useState(true);
+  const [showKpiLine, setShowKpiLine] = useState(true);
+  const [selectedKpiId, setSelectedKpiId] = useState<string>('auto');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const meta = METRIC_META[metric];
+  const metricKpiOptions = kpiTargets.filter(
+    (t) => t.isActive && t.metricKey === metric,
+  );
+  const autoKpiTarget = resolveKpiTarget(kpiTargets, metric, {
+    lineCode: activeLineCode,
+    shift: activeShift,
+  });
+  const activeKpiTarget =
+    selectedKpiId !== 'auto'
+      ? metricKpiOptions.find((t) => t.id === selectedKpiId) ?? autoKpiTarget
+      : autoKpiTarget;
   const chartWidth = 760;
   const chartHeight = 300;
   const padLeft = 52;
@@ -113,7 +142,24 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
     }
   }
   if (!meta.isPercent) {
+    if (showKpiLine && activeKpiTarget) {
+      maxVal = Math.max(maxVal, activeKpiTarget.targetValue);
+    }
     maxVal = Math.ceil(maxVal * 1.12) || 1;
+  }
+
+  // Conteo de cumplimiento KPI sobre los puntos visibles
+  let kpiPassCount = 0;
+  let kpiTotalCount = 0;
+  if (showKpiLine && activeKpiTarget && chartType !== 'stacked') {
+    for (const pt of points) {
+      for (const ent of entities) {
+        kpiTotalCount += 1;
+        if (evaluateKpiTarget(getValue(pt, ent.key), activeKpiTarget)) {
+          kpiPassCount += 1;
+        }
+      }
+    }
   }
 
   // Promedio global para la línea de referencia
@@ -264,6 +310,53 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
           >
             Media móvil (3)
           </button>
+        )}
+
+        {activeKpiTarget && (
+          <>
+            <button
+              type="button"
+              aria-pressed={showKpiLine}
+              onClick={() => setShowKpiLine((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+                showKpiLine
+                  ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200'
+                  : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Target className="h-3 w-3" />
+              Meta KPI ({formatKpiRule(activeKpiTarget)})
+            </button>
+
+            {showKpiLine && metricKpiOptions.length > 1 && (
+              <select
+                aria-label="Seleccionar objetivo KPI a graficar"
+                value={selectedKpiId}
+                onChange={(e) => setSelectedKpiId(e.target.value)}
+                className="rounded-md border border-cyan-500/30 bg-[var(--surface-subtle)] px-2 py-1 text-[11px] text-cyan-200 focus:border-cyan-400 focus:outline-none"
+              >
+                <option value="auto">KPI automático (más específico)</option>
+                {metricKpiOptions.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {showKpiLine && kpiTotalCount > 0 && (
+              <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[10px] text-[var(--text-secondary)]">
+                Cumplimiento:{' '}
+                <strong
+                  className={
+                    kpiPassCount === kpiTotalCount ? 'text-emerald-300' : 'text-amber-300'
+                  }
+                >
+                  {kpiPassCount}/{kpiTotalCount} ({Math.round((kpiPassCount / kpiTotalCount) * 100)}%)
+                </strong>
+              </span>
+            )}
+          </>
         )}
       </div>
 
@@ -424,6 +517,30 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
                   >
                     Prom: {formatCompactValue(Number(globalAvg.toFixed(1)))}
                     {meta.unit === '%' ? '%' : ` ${meta.unit}`}
+                  </text>
+                </g>
+              )}
+
+              {/* Línea de referencia del KPI objetivo */}
+              {showKpiLine && activeKpiTarget && chartType !== 'stacked' && (
+                <g>
+                  <line
+                    x1={padLeft}
+                    x2={chartWidth - padRight}
+                    y1={getY(activeKpiTarget.targetValue)}
+                    y2={getY(activeKpiTarget.targetValue)}
+                    stroke="#22d3ee"
+                    strokeOpacity="0.88"
+                    strokeWidth="1.6"
+                    strokeDasharray="5 3"
+                  />
+                  <text
+                    x={padLeft + 6}
+                    y={Math.max(padTop + 10, getY(activeKpiTarget.targetValue) - 5)}
+                    textAnchor="start"
+                    className="fill-cyan-300 font-mono text-[9px] font-semibold"
+                  >
+                    KPI: {formatKpiRule(activeKpiTarget)}
                   </text>
                 </g>
               )}
@@ -633,12 +750,28 @@ export function FailureTrendChart({ entities, points }: FailureTrendChartProps) 
                       key={ent.key}
                       className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-[11px]"
                     >
-                      <div className="flex items-center gap-1.5 font-medium text-white">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: ent.color }}
-                        />
-                        <span className="truncate">{ent.label}</span>
+                      <div className="flex items-center justify-between gap-2 font-medium text-white">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: ent.color }}
+                          />
+                          <span className="truncate">{ent.label}</span>
+                        </div>
+                        {showKpiLine && activeKpiTarget && chartType !== 'stacked' && (() => {
+                          const ok = evaluateKpiTarget(getValue(activePoint, ent.key), activeKpiTarget);
+                          return (
+                            <span
+                              className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold ${
+                                ok
+                                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                                  : 'border-rose-500/30 bg-rose-500/15 text-rose-300'
+                              }`}
+                            >
+                              {ok ? 'Cumple KPI' : 'Excede KPI'}
+                            </span>
+                          );
+                        })()}
                       </div>
                       <div className="mt-1.5 grid grid-cols-3 gap-x-2 gap-y-1 font-mono text-[10px] tabular-nums">
                         <span className="text-[var(--text-muted)]">

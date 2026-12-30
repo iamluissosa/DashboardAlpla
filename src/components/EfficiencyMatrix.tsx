@@ -4,15 +4,25 @@ import {
   ArrowUpDown,
   Download,
   Minus,
+  Target,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import type { EntityEfficiencySummary } from '../utils/comparisonMetrics';
+import type { KpiTarget, ShiftType } from '../types/alpla';
+import type {
+  ComparisonDimension,
+  EntityEfficiencySummary,
+} from '../utils/comparisonMetrics';
 import { buildComparisonCsv, downloadCsvFile } from '../utils/csvExport';
+import { evaluateKpiTarget, formatKpiRule, resolveKpiTarget } from '../utils/kpiTargets';
 
 interface EfficiencyMatrixProps {
   entities: EntityEfficiencySummary[];
   title: string;
+  kpiTargets?: KpiTarget[];
+  dimension?: ComparisonDimension;
+  activeLineCode?: string;
+  activeShift?: ShiftType;
 }
 
 type SortKey =
@@ -24,9 +34,18 @@ type SortKey =
   | 'mtbfMinutes'
   | 'stopsPer100h';
 
-export function EfficiencyMatrix({ entities, title }: EfficiencyMatrixProps) {
+export function EfficiencyMatrix({
+  entities,
+  title,
+  kpiTargets = [],
+  dimension,
+  activeLineCode,
+  activeShift,
+}: EfficiencyMatrixProps) {
   const [sortKey, setSortKey] = useState<SortKey>('efficiencyScore');
   const [sortDesc, setSortDesc] = useState(true);
+  const [showKpiBadges, setShowKpiBadges] = useState(true);
+  const hasActiveKpis = kpiTargets.some((t) => t.isActive);
 
   const sorted = useMemo(() => {
     const copy = [...entities];
@@ -61,15 +80,32 @@ export function EfficiencyMatrix({ entities, title }: EfficiencyMatrixProps) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={sorted.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)] disabled:opacity-40"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Exportar CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {hasActiveKpis && (
+            <button
+              type="button"
+              aria-pressed={showKpiBadges}
+              onClick={() => setShowKpiBadges((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                showKpiBadges
+                  ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200'
+                  : 'border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Target className="h-3.5 w-3.5" />
+              Comparar KPI
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={sorted.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--surface-hover)] disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Exportar CSV
+          </button>
+        </div>
       </div>
 
       {sorted.length === 0 ? (
@@ -177,6 +213,34 @@ export function EfficiencyMatrix({ entities, title }: EfficiencyMatrixProps) {
                       ? 'Empeorando'
                       : 'Estable';
 
+                const entityLineCode =
+                  dimension === 'line' ? ent.key : activeLineCode;
+                const availTarget = resolveKpiTarget(kpiTargets, 'availabilityPct', {
+                  lineCode: entityLineCode,
+                  shift: activeShift,
+                });
+                const contTarget = resolveKpiTarget(kpiTargets, 'continuityRate', {
+                  lineCode: entityLineCode,
+                  shift: activeShift,
+                });
+                const downTarget = resolveKpiTarget(kpiTargets, 'downtimeMinutes', {
+                  lineCode: entityLineCode,
+                  shift: activeShift,
+                });
+                const mttrTarget = resolveKpiTarget(kpiTargets, 'mttrMinutes', {
+                  lineCode: entityLineCode,
+                  shift: activeShift,
+                });
+
+                const renderKpiDot = (ok: boolean, label: string) => (
+                  <span
+                    title={`${ok ? 'Cumple' : 'Excede'} meta KPI (${label})`}
+                    className={`ml-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${
+                      ok ? 'bg-emerald-400' : 'bg-rose-400'
+                    }`}
+                  />
+                );
+
                 return (
                   <tr key={ent.key} className="transition hover:bg-[var(--surface-hover)]">
                     <td className="py-3 pr-3">
@@ -216,16 +280,40 @@ export function EfficiencyMatrix({ entities, title }: EfficiencyMatrixProps) {
                       </div>
                     </td>
                     <td className="px-2 py-3 font-mono tabular-nums text-emerald-300">
-                      {ent.availabilityPct}%
+                      <span>{ent.availabilityPct}%</span>
+                      {showKpiBadges &&
+                        availTarget &&
+                        renderKpiDot(
+                          evaluateKpiTarget(ent.availabilityPct, availTarget),
+                          formatKpiRule(availTarget),
+                        )}
                     </td>
                     <td className="px-2 py-3 font-mono tabular-nums text-[var(--text-primary)]">
-                      {ent.continuityRate}%
+                      <span>{ent.continuityRate}%</span>
+                      {showKpiBadges &&
+                        contTarget &&
+                        renderKpiDot(
+                          evaluateKpiTarget(ent.continuityRate, contTarget),
+                          formatKpiRule(contTarget),
+                        )}
                     </td>
                     <td className="px-2 py-3 font-mono tabular-nums text-amber-300">
-                      {ent.downtimeMinutes}m
+                      <span>{ent.downtimeMinutes}m</span>
+                      {showKpiBadges &&
+                        downTarget &&
+                        renderKpiDot(
+                          evaluateKpiTarget(ent.downtimeMinutes, downTarget),
+                          formatKpiRule(downTarget),
+                        )}
                     </td>
                     <td className="px-2 py-3 font-mono tabular-nums text-[var(--accent)]">
-                      {ent.mttrMinutes}m
+                      <span>{ent.mttrMinutes}m</span>
+                      {showKpiBadges &&
+                        mttrTarget &&
+                        renderKpiDot(
+                          evaluateKpiTarget(ent.mttrMinutes, mttrTarget),
+                          formatKpiRule(mttrTarget),
+                        )}
                     </td>
                     <td className="px-2 py-3 font-mono tabular-nums text-[var(--text-secondary)]">
                       {ent.mtbfMinutes}m

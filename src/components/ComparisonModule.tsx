@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { GitCompareArrows } from 'lucide-react';
-import type { DailyReport } from '../types/alpla';
+import type { DailyReport, KpiTarget } from '../types/alpla';
 import {
   buildComparisonDataset,
   buildPresetRanges,
@@ -20,9 +20,14 @@ import { FailureTrendChart } from './FailureTrendChart';
 interface ComparisonModuleProps {
   reports: DailyReport[];
   shiftDurationMap?: ShiftDurationMap;
+  kpiTargets?: KpiTarget[];
 }
 
-export function ComparisonModule({ reports, shiftDurationMap }: ComparisonModuleProps) {
+export function ComparisonModule({
+  reports,
+  shiftDurationMap,
+  kpiTargets = [],
+}: ComparisonModuleProps) {
   const bounds = useMemo(() => getAvailableDateBounds(reports), [reports]);
 
   const [filters, setFilters] = useState<ComparisonFilterState>(() => {
@@ -125,6 +130,14 @@ export function ComparisonModule({ reports, shiftDurationMap }: ComparisonModule
     );
   }
 
+  const activeLineCode =
+    filters.lineFilter.length === 1
+      ? filters.lineFilter[0]
+      : filters.dimension === 'line' && filters.selectedEntities.length === 1
+        ? filters.selectedEntities[0]
+        : undefined;
+  const activeShift = filters.shifts.length === 1 ? filters.shifts[0] : undefined;
+
   return (
     <div className="space-y-5">
       <ComparisonFilterBar
@@ -141,9 +154,22 @@ export function ComparisonModule({ reports, shiftDurationMap }: ComparisonModule
 
       <ComparisonKpiStrip entities={dataset.entities} deltaAB={dataset.deltaAB} />
 
-      <FailureTrendChart entities={dataset.entities} points={dataset.trendPoints} />
+      <FailureTrendChart
+        entities={dataset.entities}
+        points={dataset.trendPoints}
+        kpiTargets={kpiTargets}
+        activeLineCode={activeLineCode}
+        activeShift={activeShift}
+      />
 
-      <EfficiencyMatrix entities={dataset.entities} title={matrixTitle} />
+      <EfficiencyMatrix
+        entities={dataset.entities}
+        title={matrixTitle}
+        kpiTargets={kpiTargets}
+        dimension={filters.dimension}
+        activeLineCode={activeLineCode}
+        activeShift={activeShift}
+      />
 
       <CategoryComparisonChart
         entities={dataset.entities}

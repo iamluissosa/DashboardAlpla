@@ -343,3 +343,27 @@ export interface ProductionLossSummary {
   byLine: LineProductionLoss[];
 }
 
+export type KpiMetricKey =
+  | 'downtimeMinutes'
+  | 'stopEvents'
+  | 'availabilityPct'
+  | 'continuityRate'
+  | 'mttrMinutes'
+  | 'minutesPerLineShift';
+
+export type KpiOperator = 'lte' | 'lt' | 'gte' | 'gt';
+
+export interface KpiTarget {
+  id: string;
+  metricKey: KpiMetricKey;
+  lineCode?: string; // undefined = aplica a todas las líneas
+  shift?: ShiftType; // undefined = aplica a todos los turnos
+  operator: KpiOperator;
+  targetValue: number;
+  label: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+
