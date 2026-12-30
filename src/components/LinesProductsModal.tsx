@@ -39,6 +39,7 @@ interface LineFormState {
   code: string;
   name: string;
   isActive: boolean;
+  defaultBph: string;
 }
 
 interface ProductFormState {
@@ -47,6 +48,7 @@ interface ProductFormState {
   isActive: boolean;
   lineIds: string[];
   defaultLineIds: string[];
+  targetBphByLineId: Record<string, string>;
 }
 
 const EMPTY_LINE_FORM: LineFormState = {
@@ -54,6 +56,7 @@ const EMPTY_LINE_FORM: LineFormState = {
   code: '',
   name: '',
   isActive: true,
+  defaultBph: '',
 };
 
 const EMPTY_PRODUCT_FORM: ProductFormState = {
@@ -62,6 +65,7 @@ const EMPTY_PRODUCT_FORM: ProductFormState = {
   isActive: true,
   lineIds: [],
   defaultLineIds: [],
+  targetBphByLineId: {},
 };
 
 export function LinesProductsModal({
@@ -173,6 +177,7 @@ export function LinesProductsModal({
       code: line.code,
       name: line.name,
       isActive: line.isActive,
+      defaultBph: line.defaultBph !== undefined ? String(line.defaultBph) : '',
     });
     setLineFormOpen(true);
   };
@@ -183,12 +188,17 @@ export function LinesProductsModal({
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    const parsedBph = lineForm.defaultBph.trim()
+      ? Number(lineForm.defaultBph.trim())
+      : undefined;
+
     try {
       if (lineForm.id) {
         const updated = await updateProductionLine(lineForm.id, {
           code: lineForm.code,
           name: lineForm.name,
           isActive: lineForm.isActive,
+          defaultBph: parsedBph !== undefined && Number.isFinite(parsedBph) ? parsedBph : undefined,
         });
         setSuccessMsg(`Línea "${updated.name}" actualizada correctamente.`);
       } else {
@@ -196,6 +206,7 @@ export function LinesProductsModal({
           code: lineForm.code,
           name: lineForm.name,
           isActive: true,
+          defaultBph: parsedBph !== undefined && Number.isFinite(parsedBph) ? parsedBph : undefined,
         });
         setSuccessMsg(`Línea "${created.name}" creada correctamente.`);
       }
@@ -218,12 +229,19 @@ export function LinesProductsModal({
   const openEditProduct = (product: ProductCatalogItem) => {
     setErrorMsg(null);
     setSuccessMsg(null);
+    const bphStrings: Record<string, string> = {};
+    if (product.targetBphByLineId) {
+      for (const [lineId, val] of Object.entries(product.targetBphByLineId)) {
+        bphStrings[lineId] = String(val);
+      }
+    }
     setProductForm({
       id: product.id,
       name: product.name,
       isActive: product.isActive,
       lineIds: [...product.lineIds],
       defaultLineIds: [...product.defaultLineIds],
+      targetBphByLineId: bphStrings,
     });
     setProductFormOpen(true);
   };
@@ -267,6 +285,16 @@ export function LinesProductsModal({
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    const parsedBphByLine: Record<string, number> = {};
+    for (const lineId of productForm.lineIds) {
+      const raw = productForm.targetBphByLineId[lineId]?.trim();
+      if (!raw) continue;
+      const num = Number(raw);
+      if (Number.isFinite(num) && num >= 0) {
+        parsedBphByLine[lineId] = num;
+      }
+    }
+
     try {
       if (productForm.id) {
         const updated = await updateProduct(productForm.id, {
@@ -274,6 +302,7 @@ export function LinesProductsModal({
           isActive: productForm.isActive,
           lineIds: productForm.lineIds,
           defaultLineIds: productForm.defaultLineIds,
+          targetBphByLineId: parsedBphByLine,
         });
         setSuccessMsg(`Producto "${updated.name}" actualizado correctamente.`);
       } else {
@@ -282,6 +311,7 @@ export function LinesProductsModal({
           isActive: true,
           lineIds: productForm.lineIds,
           defaultLineIds: productForm.defaultLineIds,
+          targetBphByLineId: parsedBphByLine,
         });
         setSuccessMsg(`Producto "${created.name}" creado correctamente.`);
       }
@@ -509,7 +539,7 @@ export function LinesProductsModal({
               </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
                   Código de línea
@@ -535,6 +565,23 @@ export function LinesProductsModal({
                   onChange={(e) => setLineForm((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Ej. Línea 07"
                   className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                  Prod. por hora (BPH default)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={lineForm.defaultBph}
+                  onChange={(e) =>
+                    setLineForm((prev) => ({ ...prev, defaultBph: e.target.value }))
+                  }
+                  placeholder="Ej. 12000"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-mono text-white focus:border-amber-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -641,38 +688,67 @@ export function LinesProductsModal({
                     return (
                       <div
                         key={line.id}
-                        className={`flex items-center justify-between rounded-lg border px-3 py-2 text-xs ${
+                        className={`flex flex-col gap-2 rounded-lg border px-3 py-2 text-xs ${
                           checked
                             ? 'border-amber-500/40 bg-amber-500/10 text-[var(--text-primary)]'
                             : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
                         }`}
                       >
-                        <label className="flex cursor-pointer items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleProductLine(line.id)}
-                            className="h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-amber-500"
-                          />
-                          <span>
-                            {line.name}{' '}
-                            <span className="text-[11px] text-[var(--text-muted)]">({line.code})</span>
-                          </span>
-                        </label>
+                        <div className="flex items-center justify-between">
+                          <label className="flex cursor-pointer items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleProductLine(line.id)}
+                              className="h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-amber-500"
+                            />
+                            <span>
+                              {line.name}{' '}
+                              <span className="text-[11px] text-[var(--text-muted)]">({line.code})</span>
+                            </span>
+                          </label>
 
-                        <button
-                          type="button"
-                          onClick={() => toggleDefaultLine(line.id)}
-                          title="Marcar como producto por defecto de esta línea"
-                          className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition ${
-                            isDefault
-                              ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40'
-                              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                          }`}
-                        >
-                          <Star className="h-3 w-3" />
-                          Default
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleDefaultLine(line.id)}
+                            title="Marcar como producto por defecto de esta línea"
+                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition ${
+                              isDefault
+                                ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40'
+                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            <Star className="h-3 w-3" />
+                            Default
+                          </button>
+                        </div>
+
+                        {checked && (
+                          <div className="flex items-center gap-2 pl-6">
+                            <span className="text-[11px] text-[var(--text-muted)]">
+                              BPH específico:
+                            </span>
+                            <input
+                              type="number"
+                              min={0}
+                              step="any"
+                              value={productForm.targetBphByLineId[line.id] ?? ''}
+                              onChange={(e) =>
+                                setProductForm((prev) => ({
+                                  ...prev,
+                                  targetBphByLineId: {
+                                    ...prev.targetBphByLineId,
+                                    [line.id]: e.target.value,
+                                  },
+                                }))
+                              }
+                              placeholder={
+                                line.defaultBph ? `Default: ${line.defaultBph}` : 'Ej. 12000'
+                              }
+                              className="w-32 rounded border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-1 font-mono text-[11px] text-white focus:border-amber-500 focus:outline-none"
+                            />
+                          </div>
+                        )}
                       </div>
                     );
                   })}

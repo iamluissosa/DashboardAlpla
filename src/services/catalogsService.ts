@@ -14,6 +14,7 @@ interface SupabaseLineRow {
   code: string;
   name: string;
   is_active: boolean;
+  default_bph?: number | null;
 }
 
 interface SupabaseProductRow {
@@ -26,6 +27,7 @@ interface SupabaseLineProductRow {
   line_id: string;
   product_id: string;
   is_default: boolean;
+  target_bph?: number | null;
 }
 
 export function readLocalCatalogs(): LocalCatalogsStore {
@@ -66,6 +68,7 @@ function buildProductCatalogItems(
 ): ProductCatalogItem[] {
   const lineIdsByProduct = new Map<string, string[]>();
   const defaultLineIdsByProduct = new Map<string, string[]>();
+  const targetBphByProduct = new Map<string, Record<string, number>>();
 
   for (const rel of relations) {
     const list = lineIdsByProduct.get(rel.product_id) ?? [];
@@ -77,6 +80,12 @@ function buildProductCatalogItems(
       defList.push(rel.line_id);
       defaultLineIdsByProduct.set(rel.product_id, defList);
     }
+
+    if (rel.target_bph !== null && rel.target_bph !== undefined) {
+      const map = targetBphByProduct.get(rel.product_id) ?? {};
+      map[rel.line_id] = Number(rel.target_bph);
+      targetBphByProduct.set(rel.product_id, map);
+    }
   }
 
   return rawProducts.map((p) => ({
@@ -85,6 +94,7 @@ function buildProductCatalogItems(
     isActive: p.is_active,
     lineIds: lineIdsByProduct.get(p.id) ?? [],
     defaultLineIds: defaultLineIdsByProduct.get(p.id) ?? [],
+    targetBphByLineId: targetBphByProduct.get(p.id),
   }));
 }
 
@@ -95,11 +105,39 @@ export async function fetchAllCatalogsForAdmin(): Promise<{
   error?: string;
 }> {
   if (isSupabaseConfigured && supabase) {
-    const [linesRes, productsRes, relationsRes] = await Promise.all([
-      supabase.from('production_lines').select('id, code, name, is_active').order('code'),
-      supabase.from('products').select('id, name, is_active').order('name'),
-      supabase.from('line_products').select('line_id, product_id, is_default'),
-    ]);
+    const primaryLinesRes = await supabase
+      .from('production_lines')
+      .select('id, code, name, is_active, default_bph')
+      .order('code');
+    const linesRes: {
+      data: SupabaseLineRow[] | null;
+      error: { message: string } | null;
+    } =
+      primaryLinesRes.error && primaryLinesRes.error.message.includes('default_bph')
+        ? await supabase
+            .from('production_lines')
+            .select('id, code, name, is_active')
+            .order('code')
+        : primaryLinesRes;
+
+    const productsRes = await supabase
+      .from('products')
+      .select('id, name, is_active')
+      .order('name');
+
+    const primaryRelationsRes = await supabase
+      .from('line_products')
+      .select('line_id, product_id, is_default, target_bph');
+    const relationsRes: {
+      data: SupabaseLineProductRow[] | null;
+      error: { message: string } | null;
+    } =
+      primaryRelationsRes.error &&
+      primaryRelationsRes.error.message.includes('target_bph')
+        ? await supabase
+            .from('line_products')
+            .select('line_id, product_id, is_default')
+        : primaryRelationsRes;
 
     if (linesRes.error) {
       return {
@@ -117,6 +155,10 @@ export async function fetchAllCatalogsForAdmin(): Promise<{
           code: l.code,
           name: l.name,
           isActive: l.is_active,
+          defaultBph:
+            l.default_bph !== null && l.default_bph !== undefined
+              ? Number(l.default_bph)
+              : undefined,
         })),
         products: [],
         source: 'supabase',
@@ -129,6 +171,10 @@ export async function fetchAllCatalogsForAdmin(): Promise<{
       code: l.code,
       name: l.name,
       isActive: l.is_active,
+      defaultBph:
+        l.default_bph !== null && l.default_bph !== undefined
+          ? Number(l.default_bph)
+          : undefined,
     }));
 
     const relations =
@@ -156,6 +202,7 @@ export interface SaveLineInput {
   code: string;
   name: string;
   isActive?: boolean;
+  defaultBph?: number;
 }
 
 export async function createProductionLine(input: SaveLineInput): Promise<ProductionLine> {
@@ -166,15 +213,34 @@ export async function createProductionLine(input: SaveLineInput): Promise<Produc
   if (!name) throw new Error('El nombre de la línea es obligatorio.');
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    const insertPayload: Record<string, unknown> = {
+      code,
+      name,
+      is_active: input.isActive ?? true,
+    };
+    if (input.defaultBph !== undefined) {
+      insertPayload.default_bph = input.defaultBph;
+    }
+
+    const primaryInsert = await supabase
       .from('production_lines')
-      .insert({
-        code,
-        name,
-        is_active: input.isActive ?? true,
-      })
-      .select('id, code, name, is_active')
+      .insert(insertPayload)
+      .select('id, code, name, is_active, default_bph')
       .single();
+
+    let data: SupabaseLineRow | null = primaryInsert.data as SupabaseLineRow | null;
+    let error: { message: string } | null = primaryInsert.error;
+
+    if (error && error.message.includes('default_bph')) {
+      delete insertPayload.default_bph;
+      const fallback = await supabase
+        .from('production_lines')
+        .insert(insertPayload)
+        .select('id, code, name, is_active')
+        .single();
+      data = fallback.data as SupabaseLineRow | null;
+      error = fallback.error;
+    }
 
     if (error || !data) {
       throw new Error(error?.message ?? 'No se pudo crear la línea de producción.');
@@ -186,6 +252,10 @@ export async function createProductionLine(input: SaveLineInput): Promise<Produc
       code: row.code,
       name: row.name,
       isActive: row.is_active,
+      defaultBph:
+        row.default_bph !== null && row.default_bph !== undefined
+          ? Number(row.default_bph)
+          : input.defaultBph,
     };
   }
 
@@ -199,6 +269,7 @@ export async function createProductionLine(input: SaveLineInput): Promise<Produc
     code,
     name,
     isActive: input.isActive ?? true,
+    defaultBph: input.defaultBph,
   };
   writeLocalCatalogs({
     ...store,
@@ -218,16 +289,34 @@ export async function updateProductionLine(
   if (!name) throw new Error('El nombre de la línea es obligatorio.');
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    const updatePayload: Record<string, unknown> = {
+      code,
+      name,
+      is_active: input.isActive,
+      default_bph: input.defaultBph ?? null,
+    };
+
+    const primaryUpdate = await supabase
       .from('production_lines')
-      .update({
-        code,
-        name,
-        is_active: input.isActive,
-      })
+      .update(updatePayload)
       .eq('id', id)
-      .select('id, code, name, is_active')
+      .select('id, code, name, is_active, default_bph')
       .single();
+
+    let data: SupabaseLineRow | null = primaryUpdate.data as SupabaseLineRow | null;
+    let error: { message: string } | null = primaryUpdate.error;
+
+    if (error && error.message.includes('default_bph')) {
+      delete updatePayload.default_bph;
+      const fallback = await supabase
+        .from('production_lines')
+        .update(updatePayload)
+        .eq('id', id)
+        .select('id, code, name, is_active')
+        .single();
+      data = fallback.data as SupabaseLineRow | null;
+      error = fallback.error;
+    }
 
     if (error || !data) {
       throw new Error(error?.message ?? 'No se pudo actualizar la línea de producción.');
@@ -239,6 +328,10 @@ export async function updateProductionLine(
       code: row.code,
       name: row.name,
       isActive: row.is_active,
+      defaultBph:
+        row.default_bph !== null && row.default_bph !== undefined
+          ? Number(row.default_bph)
+          : input.defaultBph,
     };
   }
 
@@ -252,6 +345,7 @@ export async function updateProductionLine(
     code,
     name,
     isActive: input.isActive,
+    defaultBph: input.defaultBph,
   };
   writeLocalCatalogs({
     ...store,
@@ -267,6 +361,7 @@ export interface SaveProductInput {
   isActive?: boolean;
   lineIds: string[];
   defaultLineIds: string[];
+  targetBphByLineId?: Record<string, number>;
 }
 
 export async function createProduct(input: SaveProductInput): Promise<ProductCatalogItem> {
@@ -292,13 +387,24 @@ export async function createProduct(input: SaveProductInput): Promise<ProductCat
 
     const row = data as SupabaseProductRow;
     if (uniqueLineIds.length > 0) {
-      const { error: relErr } = await supabase.from('line_products').insert(
+      let { error: relErr } = await supabase.from('line_products').insert(
         uniqueLineIds.map((lineId) => ({
           line_id: lineId,
           product_id: row.id,
           is_default: defaultSet.has(lineId),
+          target_bph: input.targetBphByLineId?.[lineId] ?? null,
         })),
       );
+      if (relErr && relErr.message.includes('target_bph')) {
+        const fallback = await supabase.from('line_products').insert(
+          uniqueLineIds.map((lineId) => ({
+            line_id: lineId,
+            product_id: row.id,
+            is_default: defaultSet.has(lineId),
+          })),
+        );
+        relErr = fallback.error;
+      }
       if (relErr) {
         throw new Error(`Producto creado, pero falló la asignación de líneas: ${relErr.message}`);
       }
@@ -310,6 +416,7 @@ export async function createProduct(input: SaveProductInput): Promise<ProductCat
       isActive: row.is_active,
       lineIds: uniqueLineIds,
       defaultLineIds: Array.from(defaultSet),
+      targetBphByLineId: input.targetBphByLineId,
     };
   }
 
@@ -324,6 +431,7 @@ export async function createProduct(input: SaveProductInput): Promise<ProductCat
     isActive: input.isActive ?? true,
     lineIds: uniqueLineIds,
     defaultLineIds: Array.from(defaultSet),
+    targetBphByLineId: input.targetBphByLineId,
   };
 
   writeLocalCatalogs({
@@ -369,13 +477,24 @@ export async function updateProduct(
     }
 
     if (uniqueLineIds.length > 0) {
-      const { error: insErr } = await supabase.from('line_products').insert(
+      let { error: insErr } = await supabase.from('line_products').insert(
         uniqueLineIds.map((lineId) => ({
           line_id: lineId,
           product_id: id,
           is_default: defaultSet.has(lineId),
+          target_bph: input.targetBphByLineId?.[lineId] ?? null,
         })),
       );
+      if (insErr && insErr.message.includes('target_bph')) {
+        const fallback = await supabase.from('line_products').insert(
+          uniqueLineIds.map((lineId) => ({
+            line_id: lineId,
+            product_id: id,
+            is_default: defaultSet.has(lineId),
+          })),
+        );
+        insErr = fallback.error;
+      }
       if (insErr) {
         throw new Error(`Producto actualizado, pero falló asignar líneas: ${insErr.message}`);
       }
@@ -388,6 +507,7 @@ export async function updateProduct(
       isActive: row.is_active,
       lineIds: uniqueLineIds,
       defaultLineIds: Array.from(defaultSet),
+      targetBphByLineId: input.targetBphByLineId,
     };
   }
 
@@ -402,6 +522,7 @@ export async function updateProduct(
     isActive: input.isActive,
     lineIds: uniqueLineIds,
     defaultLineIds: Array.from(defaultSet),
+    targetBphByLineId: input.targetBphByLineId,
   };
 
   writeLocalCatalogs({

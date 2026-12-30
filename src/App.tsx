@@ -23,6 +23,7 @@ import {
   type StopToWorkOrderDraft,
 } from './components/WorkOrdersPanel';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
+import { fetchConveyorRecipes } from './services/recipesService';
 import {
   deleteReportsByIds,
   fetchCatalogs,
@@ -35,6 +36,7 @@ import {
 } from './services/reportsService';
 import { fetchCurrentUserProfile, setActiveDemoUserId } from './services/usersService';
 import type {
+  ConveyorRecipe,
   DailyReport,
   HandoverStatus,
   MotorMetric,
@@ -43,6 +45,7 @@ import type {
   ProductCatalogItem,
   ProductionLine,
 } from './types/alpla';
+import { computeProductionLossSummary } from './utils/productionImpact';
 import type { AppUser } from './types/users';
 import {
   buildDateFilterOptions,
@@ -71,6 +74,9 @@ export function App() {
   const [operators, setOperators] = useState<OperatorProfile[]>([]);
   const [lines, setLines] = useState<ProductionLine[]>([]);
   const [products, setProducts] = useState<ProductCatalogItem[]>([]);
+  const [recipes, setRecipes] = useState<ConveyorRecipe[]>([]);
+  const [recipesNeedsSqlSetup, setRecipesNeedsSqlSetup] = useState(false);
+  const [recipesLoadError, setRecipesLoadError] = useState<string | null>(null);
   const [source, setSource] = useState<'supabase' | 'local'>('local');
   const [selectedLine, setSelectedLine] = useState<string>('all');
   const [dateMode, setDateMode] = useState<DateFilterMode>('all');
@@ -153,6 +159,12 @@ export function App() {
       setCurrentUser(userRes.profile);
       setNeedsSqlSetup(userRes.needsSqlSetup);
       if (reportsRes.error) setBannerError(reportsRes.error);
+      const recipesRes = await fetchConveyorRecipes(catalogsRes.lines, catalogsRes.products);
+      if (!cancelled) {
+        setRecipes(recipesRes.recipes);
+        setRecipesNeedsSqlSetup(Boolean(recipesRes.needsSqlSetup));
+        setRecipesLoadError(recipesRes.error ?? null);
+      }
       setLoading(false);
     })();
     return () => {
@@ -242,6 +254,17 @@ export function App() {
       (a, b) => b.stopCount - a.stopCount || b.totalMinutes - a.totalMinutes,
     );
   }, [filteredReports]);
+
+  const productionLoss = useMemo(
+    () =>
+      computeProductionLossSummary({
+        reports: filteredReports,
+        lines,
+        products,
+        recipes,
+      }),
+    [filteredReports, lines, products, recipes],
+  );
 
   const handleSaveDrafts = async (drafts: ParsedReportDraft[]) => {
     const updated = await saveParsedDrafts(drafts);
@@ -615,7 +638,11 @@ export function App() {
                     motorMetrics={motorMetrics}
                     onNavigateModule={handleSelectModule}
                   />
-                  <KpiCards reports={filteredReports} topMotor={motorMetrics[0] ?? null} />
+                  <KpiCards
+                    reports={filteredReports}
+                    topMotor={motorMetrics[0] ?? null}
+                    productionLoss={productionLoss}
+                  />
                   <DowntimeCharts
                     reports={filteredReports}
                     motorMetrics={motorMetrics}
@@ -631,6 +658,9 @@ export function App() {
               {activeModule === 'operacion' && (
                 <ProductionStopsTable
                   reports={filteredReports}
+                  lines={lines}
+                  products={products}
+                  recipes={recipes}
                   onEditReport={
                     canEdit
                       ? (reportId, itemId) => setEditingTarget({ reportId, itemId })
@@ -686,9 +716,14 @@ export function App() {
                   inline
                   source={source}
                   lines={lines}
+                  products={products}
+                  recipes={recipes}
+                  recipesNeedsSqlSetup={recipesNeedsSqlSetup}
+                  recipesLoadError={recipesLoadError}
                   motorMetrics={motorMetrics}
                   canEdit={canEdit}
                   canDelete={canDelete}
+                  onRecipesUpdated={(nextRecipes) => setRecipes(nextRecipes)}
                   onClose={() => handleSelectModule('resumen')}
                 />
               )}

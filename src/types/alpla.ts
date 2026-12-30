@@ -27,6 +27,7 @@ export interface ProductionLine {
   code: string;
   name: string;
   isActive: boolean;
+  defaultBph?: number;
 }
 
 export interface ProductCatalogItem {
@@ -35,6 +36,7 @@ export interface ProductCatalogItem {
   isActive: boolean;
   lineIds: string[];
   defaultLineIds: string[];
+  targetBphByLineId?: Record<string, number>;
 }
 
 export interface ProductionStop {
@@ -267,5 +269,67 @@ export interface IncomingReportDraft {
   reviewedBy?: string;
   reviewedAt?: string;
   createdAt: string;
+}
+
+export type ConveyorRecipeStatus = 'borrador' | 'activa' | 'archivada';
+
+export interface ConveyorRecipeRow {
+  id?: string;
+  recipeId?: string;
+  motorNumber: number;
+  hmiVr?: number;
+  hmiVMinus?: number;
+  hmiVPlus?: number;
+  hmiVPlusPlus?: number;
+  sensorLogic?: string;
+  timeT1?: number;
+  timeT2?: number;
+  timeT3?: number;
+  timeT4?: number;
+}
+
+export interface ConveyorRecipe {
+  id: string;
+  lineId: string;
+  lineCode: string;
+  lineName: string;
+  productId: string;
+  productName: string;
+  referenceName?: string;
+  recipeDate: string; // YYYY-MM-DD
+  shift?: ShiftType;
+  effectivePeriod: string; // ej: '02/10/26'
+  status: ConveyorRecipeStatus;
+  motorCount: number;
+  targetBph?: number;
+  notes?: string;
+  rows: ConveyorRecipeRow[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface LineProductionLoss {
+  lineCode: string;
+  lineName: string;
+  productName: string;
+  bph?: number;
+  bphSource?: 'receta' | 'linea_producto' | 'linea_default';
+  scheduledMinutes: number;
+  downtimeMinutes: number;
+  theoreticalBottles: number;
+  lostBottles: number;
+  estimatedProducedBottles: number;
+  stopEvents: number;
+  hasRecipeForPeriod: boolean;
+}
+
+export interface ProductionLossSummary {
+  totalTheoreticalBottles: number;
+  totalLostBottles: number;
+  totalEstimatedProducedBottles: number;
+  stopsWithBph: number;
+  stopsWithoutBph: number;
+  hasAnyBphConfigured: boolean;
+  byLine: LineProductionLoss[];
 }
 

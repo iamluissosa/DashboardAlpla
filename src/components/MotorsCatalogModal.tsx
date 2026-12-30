@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Cpu,
+  FileSpreadsheet,
   Gauge,
   Pencil,
   Plus,
@@ -14,6 +15,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { ConveyorRecipesPanel } from './ConveyorRecipesPanel';
 import {
   createLineMotor,
   deleteLineMotor,
@@ -21,12 +23,14 @@ import {
   updateLineMotor,
 } from '../services/motorsService';
 import type {
+  ConveyorRecipe,
   LineMotor,
   MotorCriticality,
   MotorDriveType,
   MotorMetric,
   MotorSpeedTier,
   MotorType,
+  ProductCatalogItem,
   ProductionLine,
 } from '../types/alpla';
 import {
@@ -48,9 +52,14 @@ interface MotorsCatalogModalProps {
   inline?: boolean;
   source: 'supabase' | 'local';
   lines: ProductionLine[];
+  products: ProductCatalogItem[];
+  recipes: ConveyorRecipe[];
+  recipesNeedsSqlSetup?: boolean;
+  recipesLoadError?: string | null;
   motorMetrics: MotorMetric[];
   canEdit: boolean;
   canDelete: boolean;
+  onRecipesUpdated: (next: ConveyorRecipe[]) => void;
   onClose: () => void;
 }
 
@@ -166,12 +175,18 @@ export function MotorsCatalogModal({
   inline = false,
   source,
   lines,
+  products,
+  recipes,
+  recipesNeedsSqlSetup,
+  recipesLoadError,
   motorMetrics,
   canEdit,
   canDelete,
+  onRecipesUpdated,
   onClose,
 }: MotorsCatalogModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [activeTab, setActiveTab] = useState<'motors' | 'recipes'>('motors');
   const [motors, setMotors] = useState<LineMotor[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -417,7 +432,47 @@ export function MotorsCatalogModal({
         )}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] px-6 py-2.5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('motors')}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            activeTab === 'motors'
+              ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
+          }`}
+        >
+          <Cpu className="h-3.5 w-3.5" />
+          Ficha de Motores ({motors.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('recipes')}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            activeTab === 'recipes'
+              ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
+          }`}
+        >
+          <FileSpreadsheet className="h-3.5 w-3.5" />
+          Recetas de Transportador ({recipes.length})
+        </button>
+      </div>
+
       <div className={`${inline ? 'space-y-4 p-6' : 'max-h-[78vh] space-y-4 overflow-y-auto px-6 py-5'}`}>
+        {activeTab === 'recipes' ? (
+          <ConveyorRecipesPanel
+            lines={lines}
+            products={products}
+            recipes={recipes}
+            needsSqlSetup={recipesNeedsSqlSetup}
+            loadError={recipesLoadError}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            onRecipesUpdated={onRecipesUpdated}
+          />
+        ) : (
+        <>
         {needsSqlSetup && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
             Ejecuta la migración{' '}
@@ -1185,6 +1240,8 @@ export function MotorsCatalogModal({
               </button>
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     </>

@@ -4,18 +4,20 @@ import {
   CheckCircle2,
   Clock,
   Gauge,
+  PackageCheck,
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
-import type { DailyReport, MotorMetric } from '../types/alpla';
+import type { DailyReport, MotorMetric, ProductionLossSummary } from '../types/alpla';
 import { computeIndustrialKpis } from '../utils/chartMetrics';
 
 interface KpiCardsProps {
   reports: DailyReport[];
   topMotor: MotorMetric | null;
+  productionLoss?: ProductionLossSummary;
 }
 
-export function KpiCards({ reports, topMotor }: KpiCardsProps) {
+export function KpiCards({ reports, topMotor, productionLoss }: KpiCardsProps) {
   const allStops = reports.flatMap((r) => r.stops);
   const totalDowntime = allStops.reduce((acc, s) => acc + s.downtimeMinutes, 0);
   const stopEvents = allStops.filter((s) => s.hasStop).length;
@@ -235,6 +237,94 @@ export function KpiCards({ reports, topMotor }: KpiCardsProps) {
           </article>
         </div>
       </div>
+
+      {/* Resumen de producción estimada y botellas dejadas de producir */}
+      {productionLoss && (
+        <div className="app-card rounded-2xl p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <PackageCheck className="h-4 w-4 text-[var(--accent)]" />
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                Impacto en Producción (Botellas / Hora)
+              </h3>
+            </div>
+            {!productionLoss.hasAnyBphConfigured && (
+              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                Configura BPH en Líneas/Productos o en la Receta para activar el cálculo
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-4 py-3">
+              <span className="block text-[11px] font-medium text-[var(--text-muted)]">
+                Producción teórica del período
+              </span>
+              <span className="mt-1 block font-mono text-xl font-bold text-[var(--text-primary)]">
+                {productionLoss.hasAnyBphConfigured
+                  ? productionLoss.totalTheoreticalBottles.toLocaleString()
+                  : '—'}
+              </span>
+              <span className="text-[11px] text-[var(--text-muted)]">botellas programadas</span>
+            </div>
+
+            <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3">
+              <span className="block text-[11px] font-medium text-rose-300">
+                Botellas dejadas de producir
+              </span>
+              <span className="mt-1 block font-mono text-xl font-bold text-rose-200">
+                {productionLoss.hasAnyBphConfigured
+                  ? productionLoss.totalLostBottles.toLocaleString()
+                  : '—'}
+              </span>
+              <span className="text-[11px] text-rose-300/80">
+                por paradas registradas
+                {productionLoss.stopsWithoutBph > 0
+                  ? ` (${productionLoss.stopsWithoutBph} sin BPH)`
+                  : ''}
+              </span>
+            </div>
+
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3">
+              <span className="block text-[11px] font-medium text-emerald-300">
+                Producción neta estimada
+              </span>
+              <span className="mt-1 block font-mono text-xl font-bold text-emerald-200">
+                {productionLoss.hasAnyBphConfigured
+                  ? productionLoss.totalEstimatedProducedBottles.toLocaleString()
+                  : '—'}
+              </span>
+              <span className="text-[11px] text-emerald-300/80">
+                botellas efectivamente producidas
+              </span>
+            </div>
+          </div>
+
+          {productionLoss.byLine.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {productionLoss.byLine.map((line) => (
+                <div
+                  key={line.lineCode}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[11px]"
+                >
+                  <span className="font-semibold text-[var(--text-primary)]">{line.lineName}</span>{' '}
+                  <span className="text-[var(--text-muted)]">· {line.productName}</span>
+                  {line.hasRecipeForPeriod && (
+                    <span className="ml-1.5 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]">
+                      Receta
+                    </span>
+                  )}
+                  <span className="ml-2 font-mono text-[var(--text-secondary)]">
+                    {line.bph
+                      ? `${line.lostBottles.toLocaleString()} perd. (${line.bph.toLocaleString()} bot/h)`
+                      : 'Sin BPH'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Pareto de causas raíz y distribución por velocidad */}
       {kpis.paretoByCategory.length > 0 && (

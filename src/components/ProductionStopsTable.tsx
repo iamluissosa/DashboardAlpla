@@ -8,13 +8,27 @@ import {
   Download,
   Wrench,
 } from 'lucide-react';
-import type { DailyReport, HandoverStatus } from '../types/alpla';
+import type {
+  ConveyorRecipe,
+  DailyReport,
+  HandoverStatus,
+  ProductCatalogItem,
+  ProductionLine,
+} from '../types/alpla';
 import { STOP_CATEGORY_LABELS } from '../utils/chartMetrics';
 import { buildProductionStopsCsv, downloadCsvFile } from '../utils/csvExport';
+import {
+  computeLostBottles,
+  findRecipeForStop,
+  resolveTargetBph,
+} from '../utils/productionImpact';
 import type { StopToWorkOrderDraft } from './WorkOrdersPanel';
 
 interface ProductionStopsTableProps {
   reports: DailyReport[];
+  lines?: ProductionLine[];
+  products?: ProductCatalogItem[];
+  recipes?: ConveyorRecipe[];
   onEditReport?: (reportId: string, stopId?: string) => void;
   onUpdateHandover?: (
     reportId: string,
@@ -32,6 +46,9 @@ const SHIFT_LABELS: Record<DailyReport['shift'], string> = {
 
 export function ProductionStopsTable({
   reports,
+  lines = [],
+  products = [],
+  recipes = [],
   onEditReport,
   onUpdateHandover,
   onCreateWorkOrder,
@@ -57,6 +74,16 @@ export function ProductionStopsTable({
       if (statusFilter === 'clean') return !row.hasStop;
       return true;
     });
+
+  // Recetas cargadas cuyas líneas no tuvieron paradas registradas en los reportes mostrados
+  const linesWithStopsOrReports = new Set(rows.map((r) => r.lineCode));
+  const recipesWithoutStops =
+    statusFilter === 'stops'
+      ? []
+      : recipes.filter(
+          (rec) =>
+            rec.status === 'activa' && !linesWithStopsOrReports.has(rec.lineCode),
+        );
 
   return (
     <section className="app-card rounded-2xl p-5">
@@ -193,14 +220,14 @@ export function ProductionStopsTable({
               <th className="py-3 pr-4 font-medium">Operador</th>
               <th className="py-3 pr-4 font-medium">Línea / Producto</th>
               <th className="py-3 pr-4 font-medium">Estado / Motores</th>
-              <th className="py-3 pr-4 text-right font-medium">Tiempo</th>
+              <th className="py-3 pr-4 text-right font-medium">Tiempo / Pérdida</th>
               {(onEditReport || onCreateWorkOrder) && (
                 <th className="py-3 text-right font-medium">Acción</th>
               )}
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
-            {rows.length === 0 ? (
+            {rows.length === 0 && recipesWithoutStops.length === 0 ? (
               <tr>
                 <td
                   colSpan={onEditReport || onCreateWorkOrder ? 7 : 6}
@@ -210,7 +237,32 @@ export function ProductionStopsTable({
                 </td>
               </tr>
             ) : (
-              rows.map((row) => (
+              <>
+              {rows.map((row) => {
+                const matchedRecipe = findRecipeForStop({
+                  lineCode: row.lineCode,
+                  lineId: row.lineId,
+                  productName: row.productName,
+                  productId: row.productId,
+                  reportDate: row.reportDate,
+                  shift: row.shift,
+                  recipes,
+                });
+                const resolvedBph = resolveTargetBph({
+                  lineId: row.lineId,
+                  lineCode: row.lineCode,
+                  productId: row.productId,
+                  productName: row.productName,
+                  reportDate: row.reportDate,
+                  shift: row.shift,
+                  lines,
+                  products,
+                  recipes,
+                });
+                const lostBottles = row.hasStop
+                  ? computeLostBottles(row.downtimeMinutes, resolvedBph.bph)
+                  : 0;
+                return (
                 <tr key={row.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                   <td className="py-3 pr-4 font-mono text-xs text-[var(--text-secondary)]">
                     {row.reportDate}
@@ -228,7 +280,17 @@ export function ProductionStopsTable({
                   </td>
                   <td className="py-3 pr-4 text-[var(--text-primary)]">{row.operatorName}</td>
                   <td className="py-3 pr-4">
-                    <div className="font-medium text-white">{row.lineName}</div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-medium text-white">{row.lineName}</span>
+                      {matchedRecipe && (
+                        <span
+                          className="rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]"
+                          title={`Receta: ${matchedRecipe.referenceName || matchedRecipe.effectivePeriod}`}
+                        >
+                          Receta
+                        </span>
+                      )}
+                    </div>
                     <div className="text-xs text-[var(--text-muted)]">{row.productName}</div>
                   </td>
                   <td className="py-3 pr-4">
@@ -268,9 +330,16 @@ export function ProductionStopsTable({
                   </td>
                   <td className="py-3 pr-4 text-right font-mono text-xs tabular-nums">
                     {row.hasStop ? (
-                      <span className="font-semibold text-amber-300">
-                        {row.downtimeMinutes} min
-                      </span>
+                      <div>
+                        <span className="font-semibold text-amber-300">
+                          {row.downtimeMinutes} min
+                        </span>
+                        {resolvedBph.bph ? (
+                          <span className="block text-[10px] text-rose-300">
+                            −{lostBottles.toLocaleString()} bot.
+                          </span>
+                        ) : null}
+                      </div>
                     ) : (
                       <span className="text-[var(--text-muted)]">0 min</span>
                     )}
@@ -319,7 +388,49 @@ export function ProductionStopsTable({
                     </td>
                   )}
                 </tr>
-              ))
+                );
+              })}
+              {recipesWithoutStops.map((rec) => (
+                <tr
+                  key={`rec-${rec.id}`}
+                  className="bg-emerald-500/[0.03] hover:bg-[var(--surface-hover)] transition-colors"
+                >
+                  <td className="py-3 pr-4 font-mono text-xs text-[var(--text-secondary)]">
+                    {rec.recipeDate}
+                  </td>
+                  <td className="py-3 pr-4">
+                    <span className="inline-flex rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                      {rec.shift ? SHIFT_LABELS[rec.shift] : 'General'}
+                    </span>
+                  </td>
+                  <td className="py-3 pr-4 text-xs text-[var(--text-muted)]">—</td>
+                  <td className="py-3 pr-4">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-medium text-white">{rec.lineName}</span>
+                      <span className="rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]">
+                        Receta activa
+                      </span>
+                    </div>
+                    <div className="text-xs text-[var(--text-muted)]">
+                      {rec.productName}
+                      {rec.referenceName ? ` · ${rec.referenceName}` : ''}
+                    </div>
+                  </td>
+                  <td className="py-3 pr-4">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Receta cargada · Sin paradas
+                    </span>
+                  </td>
+                  <td className="py-3 pr-4 text-right font-mono text-xs text-[var(--text-muted)]">
+                    0 min
+                  </td>
+                  {(onEditReport || onCreateWorkOrder) && (
+                    <td className="py-3 text-right text-[11px] text-[var(--text-muted)]">—</td>
+                  )}
+                </tr>
+              ))}
+              </>
             )}
           </tbody>
         </table>
