@@ -177,9 +177,11 @@ export function countFilledRecipeRows(rows: ConveyorRecipeRow[]): number {
 export function buildConveyorRecipeCsv(recipe: ConveyorRecipe): string {
   const escape = (val: string | number | undefined | null) => {
     const str = val === undefined || val === null ? '' : String(val);
-    return str.includes(',') || str.includes('"') || str.includes('\n')
-      ? `"${str.replace(/"/g, '""')}"`
-      : str;
+    const safeStr =
+      typeof val !== 'number' && /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return safeStr.includes(',') || safeStr.includes('"') || safeStr.includes('\n')
+      ? `"${safeStr.replace(/"/g, '""')}"`
+      : safeStr;
   };
 
   const shiftLabel =

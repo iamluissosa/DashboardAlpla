@@ -14,10 +14,14 @@ const CATEGORY_LABELS: Record<StopCategory, string> = {
 
 function escapeCsvCell(value: string | number | boolean | undefined | null): string {
   const str = value === undefined || value === null ? '' : String(value);
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
+  // Neutraliza inyección de fórmulas CSV (CWE-1236) al abrir en Excel/Sheets,
+  // manteniendo intactos valores numéricos puros.
+  const isNumeric = typeof value === 'number';
+  const safeStr = !isNumeric && /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\n\r]/.test(safeStr)) {
+    return `"${safeStr.replace(/"/g, '""')}"`;
   }
-  return str;
+  return safeStr;
 }
 
 function toCsvLines(headers: string[], rows: Array<Array<string | number | boolean | undefined | null>>): string {

@@ -4,11 +4,25 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
+const allowedOrigin = Deno.env.get('ALLOWED_ORIGIN') ?? '*';
+
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': allowedOrigin,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-ingest-secret',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+
+function timingSafeEqual(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const bufA = encoder.encode(a);
+  const bufB = encoder.encode(b);
+  if (bufA.length !== bufB.length) return false;
+  let diff = 0;
+  for (let i = 0; i < bufA.length; i += 1) {
+    diff |= bufA[i] ^ bufB[i];
+  }
+  return diff === 0;
+}
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
@@ -38,7 +52,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const providedSecret = req.headers.get('x-ingest-secret');
-  const hasValidSecret = Boolean(webhookSecret && providedSecret && providedSecret === webhookSecret);
+  const hasValidSecret = Boolean(
+    webhookSecret && providedSecret && timingSafeEqual(providedSecret, webhookSecret),
+  );
 
   if (!hasValidSecret) {
     return jsonResponse({ error: 'No autorizado. Se requiere x-ingest-secret válido.' }, 401);
